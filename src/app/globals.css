@@ -1,0 +1,62 @@
+@import "tailwindcss";
+
+:root {
+  --background: #faf7f2;
+  --foreground: #1c1730;
+
+  --color-ink-950: #120e24;
+  --color-ink-900: #1c1730;
+  --color-ink-700: #3a3157;
+  --color-ink-500: #665c8c;
+
+  --color-brand-600: #5b21b6;
+  --color-brand-500: #6d28d9;
+  --color-brand-400: #8b5cf6;
+  --color-brand-100: #ede9fe;
+  --color-brand-50: #f5f3ff;
+
+  --color-accent-500: #f59e0b;
+  --color-accent-400: #fbbf24;
+  --color-accent-100: #fef3c7;
+
+  --color-cream-50: #fffdf9;
+  --color-cream-100: #faf7f2;
+  --color-cream-200: #f1ebe0;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-jakarta);
+
+  --color-ink-950: var(--color-ink-950);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-700: var(--color-ink-700);
+  --color-ink-500: var(--color-ink-500);
+
+  --color-brand-600: var(--color-brand-600);
+  --color-brand-500: var(--color-brand-500);
+  --color-brand-400: var(--color-brand-400);
+  --color-brand-100: var(--color-brand-100);
+  --color-brand-50: var(--color-brand-50);
+
+  --color-accent-500: var(--color-accent-500);
+  --color-accent-400: var(--color-accent-400);
+  --color-accent-100: var(--color-accent-100);
+
+  --color-cream-50: var(--color-cream-50);
+  --color-cream-100: var(--color-cream-100);
+  --color-cream-200: var(--color-cream-200);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-brand-400);
+  color: white;
+}

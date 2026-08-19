@@ -1,0 +1,32 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Platform {
+  SHOPEE
+  TIKTOK_SHOP
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  name          String
+  category      String
+  platform      Platform
+  price         Int
+  compareAtPrice Int?
+  badge         String?
+  imageUrl      String
+  affiliateUrl  String
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([category])
+  @@index([platform])
+  @@index([sortOrder])
+}
