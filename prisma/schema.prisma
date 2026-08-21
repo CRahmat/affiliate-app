@@ -7,26 +7,194 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum Platform {
-  SHOPEE
-  TIKTOK_SHOP
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  roleId       String
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  role Role @relation(fields: [roleId], references: [id])
+
+  @@index([roleId])
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users      AdminUser[]
+  privileges RolePrivilege[]
+
+  @@index([sortOrder])
+}
+
+model Privilege {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  label     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles RolePrivilege[]
+
+  @@index([sortOrder])
+}
+
+model RolePrivilege {
+  roleId      String
+  privilegeId String
+
+  role      Role      @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  privilege Privilege @relation(fields: [privilegeId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, privilegeId])
+  @@index([privilegeId])
+}
+
+model Category {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  detailTemplate String   @default("standard")
+  themeKey       String   @default("fresh-green")
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  products Product[]
+
+  @@index([sortOrder])
+}
+
+model Platform {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  color     String   @default("ink")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products        Product[]
+  affiliateClicks AffiliateClick[]
+
+  @@index([sortOrder])
 }
 
 model Product {
-  id            String   @id @default(cuid())
-  name          String
-  category      String
-  platform      Platform
-  price         Int
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  categoryId     String
+  platformId     String
+  price          Int
   compareAtPrice Int?
-  badge         String?
-  imageUrl      String
-  affiliateUrl  String
-  sortOrder     Int      @default(0)
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  badge          String?
+  imageUrl       String
+  affiliateUrl   String
+  description    String?  @db.Text
+  highlights     Json?
+  specifications Json?
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  @@index([category])
-  @@index([platform])
+  category        Category         @relation(fields: [categoryId], references: [id])
+  platform        Platform         @relation(fields: [platformId], references: [id])
+  images          ProductImage[]
+  reviews         ProductReview[]
+  pageViews       PageView[]
+  affiliateClicks AffiliateClick[]
+
+  @@index([categoryId])
+  @@index([platformId])
   @@index([sortOrder])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model ProductReview {
+  id           String   @id @default(cuid())
+  productId    String
+  reviewerName String
+  rating       Int
+  comment      String   @db.Text
+  reviewedAt   DateTime @default(now())
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+}
+
+model PageView {
+  id                String   @id @default(cuid())
+  path              String
+  pageType          String
+  productId         String?
+  referrerHost      String?
+  referrerSource    String   @default("direct")
+  device            String   @default("desktop")
+  country           String?
+  city              String?
+  searchTerm        String?
+  searchResultCount Int?
+  visitorHash       String
+  createdAt         DateTime @default(now())
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([productId])
+  @@index([visitorHash, createdAt])
+  @@index([referrerSource])
+}
+
+model AffiliateClick {
+  id          String   @id @default(cuid())
+  productId   String
+  platformId  String
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  platform Platform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([productId])
+  @@index([platformId])
+}
+
+model SiteSetting {
+  id                String   @id @default("singleton")
+  siteName          String   @default("Affiliate App")
+  tagline           String   @default("Kurasi Belanja Harian")
+  heroDescription   String   @db.Text
+  footerDescription String   @db.Text
+  contactWhatsapp   String?
+  contactEmail      String?
+  homepageTemplate  String   @default("minimal")
+  updatedAt         DateTime @updatedAt
 }

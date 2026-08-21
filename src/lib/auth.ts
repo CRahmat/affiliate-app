@@ -1,3 +1,5 @@
+import bcrypt from "bcryptjs";
+
 export const SESSION_COOKIE_NAME = "admin_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 hari
 
@@ -28,27 +30,28 @@ async function sign(payload: string): Promise<string> {
 }
 
 /** Buat token session baru untuk cookie httpOnly setelah login berhasil. */
-export async function createSessionToken(): Promise<string> {
+export async function createSessionToken(userId: string): Promise<string> {
   const expiresAt = Date.now() + SESSION_MAX_AGE_SECONDS * 1000;
-  const payload = `admin.${expiresAt}`;
+  const payload = `${userId}.${expiresAt}`;
   const signature = await sign(payload);
   return `${payload}.${signature}`;
 }
 
-/** Verifikasi token dari cookie. Mengembalikan true kalau valid & belum kedaluwarsa. */
-export async function verifySessionToken(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
+/** Verifikasi token dari cookie. Mengembalikan id admin kalau valid & belum kedaluwarsa. */
+export async function verifySessionToken(token: string | undefined): Promise<string | null> {
+  if (!token) return null;
   const parts = token.split(".");
-  if (parts.length !== 3) return false;
-  const [scope, expiresAtStr, signature] = parts;
-  const payload = `${scope}.${expiresAtStr}`;
+  if (parts.length !== 3) return null;
+  const [userId, expiresAtStr, signature] = parts;
+  const payload = `${userId}.${expiresAtStr}`;
   const expectedSignature = await sign(payload);
-  if (signature !== expectedSignature) return false;
+  if (signature !== expectedSignature) return null;
 
   const expiresAt = Number(expiresAtStr);
-  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return false;
+  if (!Number.isFinite(expiresAt) || Date.now() > expiresAt) return null;
+  if (!userId) return null;
 
-  return scope === "admin";
+  return userId;
 }
 
 export const sessionCookieOptions = {
@@ -58,3 +61,11 @@ export const sessionCookieOptions = {
   path: "/",
   maxAge: SESSION_MAX_AGE_SECONDS,
 };
+
+export function hashPassword(password: string): Promise<string> {
+  return bcrypt.hash(password, 10);
+}
+
+export function verifyPassword(password: string, hash: string): Promise<boolean> {
+  return bcrypt.compare(password, hash);
+}

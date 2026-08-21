@@ -1,60 +1,78 @@
 import Image from "next/image";
+import Link from "next/link";
+import { Star, ArrowUpRight } from "lucide-react";
 import type { ProductCardData } from "@/lib/products";
-import { discountPercent, formatPrice, platformLabel } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
+import { getCategoryTheme } from "@/lib/categoryThemes";
+import { WishlistButton } from "@/components/catalog/WishlistButton";
+import { AffiliateLink } from "@/components/catalog/AffiliateLink";
 
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const discount = discountPercent(product.price, product.compareAtPrice);
+  const theme = getCategoryTheme(product.category.themeKey);
 
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl bg-cream-50 shadow-sm ring-1 ring-ink-900/5 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink-900/10">
-      <div className="relative aspect-square overflow-hidden bg-ink-900/5">
-        <Image
-          src={product.imageUrl}
-          alt={product.name}
-          fill
-          sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
-          className="object-cover transition duration-300 group-hover:scale-105"
-        />
-        <div className="absolute left-2 top-2 flex flex-wrap gap-1.5">
-          {product.badge && (
-            <span className="rounded-full bg-ink-900/90 px-2.5 py-1 text-[11px] font-semibold text-white">
-              {product.badge}
-            </span>
-          )}
-          {discount && (
-            <span className="rounded-full bg-accent-500 px-2.5 py-1 text-[11px] font-bold text-ink-950">
-              -{discount}%
-            </span>
-          )}
+    <div className="group flex flex-col overflow-hidden rounded-3xl bg-neutral-100 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink-900/10">
+      <Link href={`/produk/${product.slug}`} className="relative block aspect-square overflow-hidden p-6 sm:p-8">
+        <div className="relative h-full w-full">
+          <Image
+            src={product.imageUrl}
+            alt={product.name}
+            fill
+            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 45vw, 92vw"
+            className="object-contain transition duration-500 group-hover:scale-105"
+          />
         </div>
-        <span className="absolute right-2 top-2 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-ink-700">
-          {platformLabel(product.platform)}
-        </span>
-      </div>
 
-      <div className="flex flex-1 flex-col gap-1.5 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-500">
-          {product.category}
+        {product.ratingAverage !== null && (
+          <span className="absolute left-4 top-4 flex items-center gap-1 rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-ink-900 shadow-sm">
+            <Star size={12} className="fill-accent-400 text-accent-400" />
+            {product.ratingAverage.toFixed(1)}
+          </span>
+        )}
+
+        <div className="absolute right-4 top-4">
+          <WishlistButton productId={product.id} />
+        </div>
+
+        {product.badge && (
+          <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-semibold text-ink-900 shadow-sm">
+            {product.badge}
+          </span>
+        )}
+      </Link>
+
+      <div className="flex flex-1 flex-col gap-1.5 px-5 pb-5 sm:px-6 sm:pb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.accent }}>
+          {product.category.name}
         </p>
-        <h3 className="line-clamp-2 min-h-[2.4rem] text-sm font-semibold leading-snug text-ink-900">
-          {product.name}
-        </h3>
-        <div className="mt-auto flex items-baseline gap-2 pt-1">
-          <span className="text-base font-bold text-ink-900">{formatPrice(product.price)}</span>
+        <Link href={`/produk/${product.slug}`}>
+          <h3 className="line-clamp-1 text-base font-semibold leading-snug text-ink-900 transition group-hover:opacity-70">
+            {product.name}
+          </h3>
+        </Link>
+
+        <div className="mt-1 flex items-baseline gap-2">
+          <span className="text-xl font-extrabold tracking-tight text-ink-900">{formatPrice(product.price)}</span>
           {product.compareAtPrice && (
-            <span className="text-xs text-ink-500 line-through">
-              {formatPrice(product.compareAtPrice)}
-            </span>
+            <span className="text-xs text-ink-400 line-through">{formatPrice(product.compareAtPrice)}</span>
           )}
         </div>
-        <a
-          href={product.affiliateUrl}
-          target="_blank"
-          rel="noopener noreferrer sponsored"
-          className="mt-1.5 inline-flex items-center justify-center rounded-xl bg-ink-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-600"
-        >
-          Lihat Produk
-        </a>
+
+        <div className="mt-3 flex items-center gap-2">
+          <Link
+            href={`/produk/${product.slug}`}
+            className="flex-1 rounded-full border border-ink-900/15 py-2.5 text-center text-xs font-semibold text-ink-700 transition hover:border-ink-900/30 hover:bg-white"
+          >
+            Lihat Detail
+          </Link>
+          <AffiliateLink
+            href={product.affiliateUrl}
+            productId={product.id}
+            className="flex flex-1 items-center justify-center gap-1 rounded-full bg-ink-950 py-2.5 text-xs font-semibold text-white transition hover:opacity-85 active:scale-[0.98]"
+          >
+            Beli Sekarang <ArrowUpRight size={13} />
+          </AffiliateLink>
+        </div>
       </div>
     </div>
   );

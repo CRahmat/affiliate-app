@@ -4,18 +4,18 @@ export function CategoryFilter({
   categories,
   active,
 }: {
-  categories: string[];
+  categories: { name: string; slug: string }[];
   active?: string;
 }) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <div className="flex flex-wrap justify-center gap-2">
       <FilterPill href="/" active={!active} label="Semua" />
       {categories.map((category) => (
         <FilterPill
-          key={category}
-          href={`/?category=${encodeURIComponent(category)}`}
-          active={active === category}
-          label={category}
+          key={category.slug}
+          href={`/kategori/${encodeURIComponent(category.slug)}`}
+          active={active === category.slug}
+          label={category.name}
         />
       ))}
     </div>
@@ -26,10 +26,10 @@ function FilterPill({ href, active, label }: { href: string; active: boolean; la
   return (
     <Link
       href={href}
-      className={`shrink-0 rounded-full px-4 py-2 text-sm font-medium transition ${
+      className={`shrink-0 rounded-full px-5 py-2 text-sm font-medium transition ${
         active
-          ? "bg-ink-900 text-white"
-          : "bg-cream-50 text-ink-700 ring-1 ring-ink-900/10 hover:bg-ink-900/5"
+          ? "bg-ink-950 text-white shadow-sm"
+          : "border border-ink-900/15 bg-white text-ink-700 hover:border-ink-900/30"
       }`}
     >
       {label}

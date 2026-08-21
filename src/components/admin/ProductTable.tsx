@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
-import Link from "next/link";
+import { useState, useTransition } from "react";
 import Image from "next/image";
+import { GripVertical, Pencil, MessageSquareText } from "lucide-react";
+import { Button } from "@/components/ui/Button";
 import {
   DndContext,
   closestCenter,
@@ -18,32 +19,57 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import type { Platform } from "@prisma/client";
-import { reorderProductsAction } from "@/app/admin/actions";
-import { formatPrice, platformLabel } from "@/lib/format";
+import { reorderProductsAction } from "@/app/admin/(dashboard)/products/actions";
+import { formatPrice } from "@/lib/format";
+import { platformBadgeClass } from "@/lib/platformColors";
 import { DeleteProductButton } from "@/components/admin/DeleteProductButton";
 
 export type ProductListItem = {
   id: string;
   name: string;
-  category: string;
-  platform: Platform;
   price: number;
   compareAtPrice: number | null;
   badge: string | null;
   imageUrl: string;
+  affiliateUrl: string;
+  categoryId: string;
+  platformId: string;
+  description: string | null;
+  highlights: string[];
+  specifications: { label: string; value: string }[];
+  images: string[];
+  category: { name: string };
+  platform: { name: string; color: string };
+  reviews: {
+    id: string;
+    reviewerName: string;
+    rating: number;
+    comment: string;
+    reviewedAt: Date;
+  }[];
 };
 
-export function ProductTable({ products }: { products: ProductListItem[] }) {
+export function ProductTable({
+  products,
+  draggable = true,
+  onEdit,
+  onReviews,
+}: {
+  products: ProductListItem[];
+  draggable?: boolean;
+  onEdit: (product: ProductListItem) => void;
+  onReviews: (product: ProductListItem) => void;
+}) {
+  const [prevProducts, setPrevProducts] = useState(products);
   const [items, setItems] = useState(products);
+  if (products !== prevProducts) {
+    setPrevProducts(products);
+    setItems(products);
+  }
   const [isPending, startTransition] = useTransition();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
   );
-
-  useEffect(() => {
-    setItems(products);
-  }, [products]);
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
@@ -61,34 +87,59 @@ export function ProductTable({ products }: { products: ProductListItem[] }) {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-cream-50 p-10 text-center text-ink-500">
+      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
         Belum ada produk. Klik &quot;Tambah Produk&quot; untuk mulai mengisi katalog.
       </div>
     );
   }
 
+  const rows = items.map((product) => (
+    <SortableRow
+      key={product.id}
+      product={product}
+      draggable={draggable}
+      onEdit={onEdit}
+      onReviews={onReviews}
+    />
+  ));
+
   return (
-    <div className="overflow-hidden rounded-2xl border border-ink-900/10 bg-cream-50">
-      <div className="flex items-center justify-between border-b border-ink-900/10 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-500">
-        <span>Seret ⠿ untuk atur urutan tampil di katalog{isPending && " · menyimpan..."}</span>
+    <div className="overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5">
+      <div className="flex items-center justify-between border-b border-ink-900/8 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-400">
+        <span>
+          {draggable
+            ? `Seret untuk atur urutan tampil di katalog${isPending ? " · menyimpan..." : ""}`
+            : "Daftar produk"}
+        </span>
         <span>{items.length} produk</span>
       </div>
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={items.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-          <ul className="divide-y divide-ink-900/10">
-            {items.map((product) => (
-              <SortableRow key={product.id} product={product} />
-            ))}
-          </ul>
-        </SortableContext>
-      </DndContext>
+      {draggable ? (
+        <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+          <SortableContext items={items.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+            <ul className="divide-y divide-ink-900/8">{rows}</ul>
+          </SortableContext>
+        </DndContext>
+      ) : (
+        <ul className="divide-y divide-ink-900/8">{rows}</ul>
+      )}
     </div>
   );
 }
 
-function SortableRow({ product }: { product: ProductListItem }) {
+function SortableRow({
+  product,
+  draggable,
+  onEdit,
+  onReviews,
+}: {
+  product: ProductListItem;
+  draggable: boolean;
+  onEdit: (product: ProductListItem) => void;
+  onReviews: (product: ProductListItem) => void;
+}) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: product.id,
+    disabled: !draggable,
   });
 
   const style = {
@@ -100,17 +151,19 @@ function SortableRow({ product }: { product: ProductListItem }) {
     <li
       ref={setNodeRef}
       style={style}
-      className={`flex items-center gap-3 bg-cream-50 px-4 py-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
+      className={`flex items-center gap-3 bg-white px-4 py-3 ${isDragging ? "z-10 shadow-lg" : ""}`}
     >
-      <button
-        type="button"
-        {...attributes}
-        {...listeners}
-        className="cursor-grab touch-none rounded p-1.5 text-lg text-ink-500 hover:bg-ink-900/5 active:cursor-grabbing"
-        aria-label="Seret untuk atur urutan"
-      >
-        ⠿
-      </button>
+      {draggable && (
+        <button
+          type="button"
+          {...attributes}
+          {...listeners}
+          className="cursor-grab touch-none rounded p-1.5 text-ink-500 hover:bg-ink-900/5 active:cursor-grabbing"
+          aria-label="Seret untuk atur urutan"
+        >
+          <GripVertical size={16} />
+        </button>
+      )}
 
       <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-ink-900/5">
         <Image src={product.imageUrl} alt={product.name} fill sizes="48px" className="object-cover" />
@@ -118,9 +171,14 @@ function SortableRow({ product }: { product: ProductListItem }) {
 
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-ink-900">{product.name}</p>
-        <p className="text-xs text-ink-500">
-          {product.category} · {platformLabel(product.platform)}
-          {product.badge && ` · ${product.badge}`}
+        <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
+          {product.category.name}
+          <span
+            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${platformBadgeClass(product.platform.color)}`}
+          >
+            {product.platform.name}
+          </span>
+          {product.badge && <span>· {product.badge}</span>}
         </p>
       </div>
 
@@ -134,12 +192,12 @@ function SortableRow({ product }: { product: ProductListItem }) {
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Link
-          href={`/admin/products/${product.id}/edit`}
-          className="rounded-lg border border-ink-900/10 px-2.5 py-1.5 text-xs font-medium text-ink-700 transition hover:bg-ink-900/5"
-        >
-          Edit
-        </Link>
+        <Button type="button" variant="secondary" size="sm" onClick={() => onReviews(product)}>
+          <MessageSquareText size={12} /> Review{product.reviews.length > 0 ? ` (${product.reviews.length})` : ""}
+        </Button>
+        <Button type="button" variant="secondary" size="sm" onClick={() => onEdit(product)}>
+          <Pencil size={12} /> Edit
+        </Button>
         <DeleteProductButton id={product.id} name={product.name} />
       </div>
     </li>

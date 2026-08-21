@@ -2,17 +2,24 @@
 
 import { useState, useTransition } from "react";
 import { ProductCard } from "@/components/catalog/ProductCard";
+import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { loadMoreProductsAction } from "@/app/actions";
-import type { ProductCardData } from "@/lib/products";
+import type { ProductCardData, ProductSortKey } from "@/lib/products";
 
 export function ProductGrid({
   initialItems,
   initialHasMore,
   category,
+  platform,
+  q,
+  sort,
 }: {
   initialItems: ProductCardData[];
   initialHasMore: boolean;
   category?: string;
+  platform?: string;
+  q?: string;
+  sort?: ProductSortKey;
 }) {
   const [items, setItems] = useState(initialItems);
   const [hasMore, setHasMore] = useState(initialHasMore);
@@ -22,7 +29,7 @@ export function ProductGrid({
   function handleLoadMore() {
     startTransition(async () => {
       const nextPage = page + 1;
-      const result = await loadMoreProductsAction(category, nextPage);
+      const result = await loadMoreProductsAction(category, nextPage, q, platform, sort);
       setItems((prev) => [...prev, ...result.items]);
       setHasMore(result.hasMore);
       setPage(nextPage);
@@ -32,16 +39,18 @@ export function ProductGrid({
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-ink-900/15 bg-cream-50 p-12 text-center text-ink-500">
-        Belum ada produk di kategori ini.
+        {q ? `Tidak ada produk yang cocok dengan "${q}".` : "Belum ada produk yang cocok dengan filter ini."}
       </div>
     );
   }
 
   return (
     <div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
-        {items.map((product) => (
-          <ProductCard key={product.id} product={product} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 lg:gap-6">
+        {items.map((product, index) => (
+          <ScrollReveal key={product.id} delay={(index % 6) * 60}>
+            <ProductCard product={product} />
+          </ScrollReveal>
         ))}
       </div>
 
@@ -51,7 +60,7 @@ export function ProductGrid({
             type="button"
             onClick={handleLoadMore}
             disabled={isPending}
-            className="rounded-xl bg-ink-900 px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-full bg-ink-950 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-85 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100"
           >
             {isPending ? "Memuat..." : "Muat Lebih Banyak"}
           </button>

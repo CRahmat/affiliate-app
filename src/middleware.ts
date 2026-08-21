@@ -9,9 +9,9 @@ export async function middleware(request: NextRequest) {
   }
 
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const isAuthed = await verifySessionToken(token);
+  const userId = await verifySessionToken(token);
 
-  if (!isAuthed) {
+  if (!userId) {
     const loginUrl = new URL("/admin/login", request.url);
     loginUrl.searchParams.set("next", pathname);
     return NextResponse.redirect(loginUrl);

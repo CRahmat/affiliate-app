@@ -1,46 +1,56 @@
 @import "tailwindcss";
 
 :root {
-  --background: #faf7f2;
-  --foreground: #1c1730;
+  --background: #f8f5ee;
+  --foreground: #2b2318;
 
-  --color-ink-950: #120e24;
-  --color-ink-900: #1c1730;
-  --color-ink-700: #3a3157;
-  --color-ink-500: #665c8c;
+  --color-ink-950: #201a12;
+  --color-ink-900: #2b2318;
+  --color-ink-700: #574a37;
+  --color-ink-500: #8a7a63;
+  --color-ink-400: #ab9d87;
 
-  --color-brand-600: #5b21b6;
-  --color-brand-500: #6d28d9;
-  --color-brand-400: #8b5cf6;
-  --color-brand-100: #ede9fe;
-  --color-brand-50: #f5f3ff;
+  --color-brand-700: #33691e;
+  --color-brand-600: #558b2f;
+  --color-brand-500: #6ba838;
+  --color-brand-400: #8bc34a;
+  --color-brand-100: #dcefc4;
+  --color-brand-50: #f1f8e9;
 
+  --color-accent-600: #d97706;
   --color-accent-500: #f59e0b;
   --color-accent-400: #fbbf24;
   --color-accent-100: #fef3c7;
 
-  --color-cream-50: #fffdf9;
-  --color-cream-100: #faf7f2;
-  --color-cream-200: #f1ebe0;
+  --color-cream-50: #fdfcf8;
+  --color-cream-100: #f8f5ee;
+  --color-cream-200: #efe8d8;
+
+  --color-canvas-50: #f1f8e9;
+  --color-canvas-100: #e6f2d9;
+  --color-canvas-200: #d8ecc4;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-jakarta);
-  --font-display: var(--font-jakarta);
+  --font-sans: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), sans-serif;
+  --font-display: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), sans-serif;
 
   --color-ink-950: var(--color-ink-950);
   --color-ink-900: var(--color-ink-900);
   --color-ink-700: var(--color-ink-700);
   --color-ink-500: var(--color-ink-500);
+  --color-ink-400: var(--color-ink-400);
 
+  --color-brand-700: var(--color-brand-700);
   --color-brand-600: var(--color-brand-600);
   --color-brand-500: var(--color-brand-500);
   --color-brand-400: var(--color-brand-400);
   --color-brand-100: var(--color-brand-100);
   --color-brand-50: var(--color-brand-50);
 
+  --color-accent-600: var(--color-accent-600);
   --color-accent-500: var(--color-accent-500);
   --color-accent-400: var(--color-accent-400);
   --color-accent-100: var(--color-accent-100);
@@ -48,15 +58,47 @@
   --color-cream-50: var(--color-cream-50);
   --color-cream-100: var(--color-cream-100);
   --color-cream-200: var(--color-cream-200);
+
+  --color-canvas-50: var(--color-canvas-50);
+  --color-canvas-100: var(--color-canvas-100);
+  --color-canvas-200: var(--color-canvas-200);
+}
+
+html {
+  /* Skala dasar 12px (75% dari default 16px) — semua ukuran rem (teks, padding,
+     radius) ikut menyusut secara proporsional untuk tampilan yang lebih padat. */
+  font-size: 90%;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  font-family: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  accent-color: var(--color-ink-950);
 }
 
+/* Default publik: netral, senada bahasa tombol hitam situs publik. Halaman admin
+   punya scope-nya sendiri lewat kelas `selection:*`/`accent-*` di AdminShell. */
 ::selection {
-  background: var(--color-brand-400);
-  color: white;
+  background: var(--color-ink-900);
+  color: #fff;
+}
+
+/* Tombol "x" bawaan browser pada <input type="search"> ikut warna aksen sistem
+   (sering biru di Windows) dan tidak bisa diwarnai lewat accent-color — dimatikan
+   di sini, ProductSearchBox punya ikon & interaksi clear sendiri. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -150% 0;
+  }
 }
