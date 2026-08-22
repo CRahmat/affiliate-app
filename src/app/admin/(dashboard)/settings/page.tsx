@@ -1,7 +1,9 @@
 import { getSiteSettings } from "@/lib/settings";
 import { requireAdmin, hasPrivilege } from "@/lib/session";
+import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { SiteSettingForm } from "@/components/admin/SiteSettingForm";
 import { AccessDenied } from "@/components/admin/AccessDenied";
+import { platformUpdateSiteSettingsAction } from "@/app/platform/(dashboard)/organizations/[id]/settings/actions";
 
 export const metadata = { title: "Pengaturan Situs — Affiliate App CMS" };
 export const dynamic = "force-dynamic";
@@ -10,6 +12,7 @@ export default async function AdminSettingsPage() {
   const admin = await requireAdmin();
   if (!hasPrivilege(admin, "settings")) return <AccessDenied />;
   const settings = await getSiteSettings();
+  const override = getPlatformOverrideContext();
 
   return (
     <div>
@@ -29,6 +32,8 @@ export default async function AdminSettingsPage() {
           contactWhatsapp: settings.contactWhatsapp,
           contactEmail: settings.contactEmail,
         }}
+        action={override ? platformUpdateSiteSettingsAction.bind(null, override.organizationId) : undefined}
+        theme={override ? "platform" : "tenant"}
       />
     </div>
   );

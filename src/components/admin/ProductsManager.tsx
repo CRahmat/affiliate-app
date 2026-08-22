@@ -8,11 +8,16 @@ import { ProductTable, type ProductListItem } from "@/components/admin/ProductTa
 import { ProductForm } from "@/components/admin/ProductForm";
 import { ProductSearchBox } from "@/components/admin/ProductSearchBox";
 import { ProductReviewsModal } from "@/components/admin/ProductReviewsModal";
-import { createProductAction, updateProductAction } from "@/app/admin/(dashboard)/products/actions";
+import {
+  createProductAction,
+  updateProductAction,
+  type ProductFormState,
+} from "@/app/admin/(dashboard)/products/actions";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 
 type ModalState = { mode: "create" } | { mode: "edit"; product: ProductListItem } | null;
+type ProductAction = (prevState: ProductFormState, formData: FormData) => Promise<ProductFormState>;
 
 export function ProductsManager({
   products,
@@ -20,13 +25,27 @@ export function ProductsManager({
   platforms,
   brands,
   search,
+  basePath = "/admin/products",
+  createAction = createProductAction,
+  updateAction = updateProductAction,
+  deleteAction,
+  reorderAction,
+  theme = "tenant",
 }: {
   products: ProductListItem[];
   categories: { id: string; name: string; brandId: string }[];
   platforms: { id: string; name: string }[];
   brands: { id: string; name: string }[];
   search?: string;
+  basePath?: string;
+  createAction?: ProductAction;
+  updateAction?: ProductAction;
+  deleteAction?: (formData: FormData) => Promise<void>;
+  reorderAction?: (orderedIds: string[]) => Promise<void>;
+  theme?: "tenant" | "platform";
 }) {
+  const buttonVariant = theme === "platform" ? "platform" : "primary";
+  const linkClass = theme === "platform" ? "text-indigo-600" : "text-brand-600";
   const router = useRouter();
   const searchParams = useSearchParams();
   const wantsNew = searchParams.get("new");
@@ -35,9 +54,9 @@ export function ProductsManager({
 
   useEffect(() => {
     if (wantsNew) {
-      router.replace(search ? `/admin/products?search=${encodeURIComponent(search)}` : "/admin/products");
+      router.replace(search ? `${basePath}?search=${encodeURIComponent(search)}` : basePath);
     }
-  }, [wantsNew, router, search]);
+  }, [wantsNew, router, search, basePath]);
 
   function handleSuccess() {
     setModal(null);
@@ -53,19 +72,19 @@ export function ProductsManager({
             Kelola produk yang tampil di katalog. Urutan di sini menentukan urutan tampil.
           </p>
         </div>
-        <Button type="button" className="shrink-0" onClick={() => setModal({ mode: "create" })}>
+        <Button type="button" variant={buttonVariant} className="shrink-0" onClick={() => setModal({ mode: "create" })}>
           <Plus size={16} /> Tambah Produk
         </Button>
       </div>
 
       <div className="mb-4">
-        <ProductSearchBox defaultValue={search} />
+        <ProductSearchBox defaultValue={search} basePath={basePath} />
       </div>
 
       {search && (
         <p className="mb-4 text-sm text-ink-500">
           Menampilkan {products.length} hasil untuk &quot;{search}&quot; ·{" "}
-          <Link href="/admin/products" className="font-medium text-brand-600 hover:underline">
+          <Link href={basePath} className={`font-medium hover:underline ${linkClass}`}>
             Hapus filter
           </Link>
         </p>
@@ -76,6 +95,8 @@ export function ProductsManager({
         draggable={!search}
         onEdit={(product) => setModal({ mode: "edit", product })}
         onReviews={(product) => setReviewsProduct(product)}
+        reorderAction={reorderAction}
+        deleteAction={deleteAction}
       />
 
       <Modal
@@ -87,8 +108,9 @@ export function ProductsManager({
         {modal?.mode === "edit" ? (
           <ProductForm
             key={modal.product.id}
-            action={updateProductAction}
+            action={updateAction}
             submitLabel="Simpan Perubahan"
+            submitVariant={buttonVariant}
             categories={categories}
             platforms={platforms}
             brands={brands}
@@ -116,8 +138,9 @@ export function ProductsManager({
         ) : (
           <ProductForm
             key="new"
-            action={createProductAction}
+            action={createAction}
             submitLabel="Simpan Produk"
+            submitVariant={buttonVariant}
             categories={categories}
             platforms={platforms}
             brands={brands}

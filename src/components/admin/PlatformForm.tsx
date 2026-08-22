@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 type PlatformFormProps = {
   action: (prevState: PlatformFormState, formData: FormData) => Promise<PlatformFormState>;
   submitLabel: string;
+  submitVariant?: "primary" | "platform";
   defaultValues?: { id?: string; name: string; color: string };
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -18,7 +19,14 @@ type PlatformFormProps = {
 
 const initialState: PlatformFormState = {};
 
-export function PlatformForm({ action, submitLabel, defaultValues, onSuccess, onCancel }: PlatformFormProps) {
+export function PlatformForm({
+  action,
+  submitLabel,
+  submitVariant = "primary",
+  defaultValues,
+  onSuccess,
+  onCancel,
+}: PlatformFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
 
@@ -58,7 +66,7 @@ export function PlatformForm({ action, submitLabel, defaultValues, onSuccess, on
       </FormField>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant={submitVariant} disabled={pending}>
           {pending ? "Menyimpan..." : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>

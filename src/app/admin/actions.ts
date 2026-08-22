@@ -3,7 +3,13 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
-import { createSessionToken, sessionCookieOptions, SESSION_COOKIE_NAME, verifyPassword } from "@/lib/auth";
+import {
+  createSessionToken,
+  sessionCookieOptions,
+  SESSION_COOKIE_NAME,
+  IMPERSONATION_COOKIE_NAME,
+  verifyPassword,
+} from "@/lib/auth";
 import { loginSchema, flattenZodError } from "@/lib/validation";
 
 export type LoginState = { error?: string };
@@ -31,6 +37,7 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
   const token = await createSessionToken(user.id);
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, sessionCookieOptions);
+  cookieStore.delete(IMPERSONATION_COOKIE_NAME);
 
   const next = (formData.get("next") ?? "").toString();
   const safeNext = next.startsWith("/admin") ? next : "/admin";
@@ -40,5 +47,6 @@ export async function loginAction(_prevState: LoginState, formData: FormData): P
 export async function logoutAction() {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.delete(IMPERSONATION_COOKIE_NAME);
   redirect("/admin/login");
 }

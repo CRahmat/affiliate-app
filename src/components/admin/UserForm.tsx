@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/Button";
 type UserFormProps = {
   action: (prevState: UserFormState, formData: FormData) => Promise<UserFormState>;
   submitLabel: string;
+  submitVariant?: "primary" | "platform";
   roles: { id: string; name: string }[];
   passwordOptional?: boolean;
   defaultValues?: { id?: string; name: string; email: string; roleId: string };
@@ -22,6 +23,7 @@ const initialState: UserFormState = {};
 export function UserForm({
   action,
   submitLabel,
+  submitVariant = "primary",
   roles,
   passwordOptional,
   defaultValues,
@@ -87,7 +89,7 @@ export function UserForm({
       </FormField>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant={submitVariant} disabled={pending}>
           {pending ? "Menyimpan..." : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>

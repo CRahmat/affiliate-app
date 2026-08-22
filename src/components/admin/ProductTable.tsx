@@ -57,11 +57,15 @@ export function ProductTable({
   draggable = true,
   onEdit,
   onReviews,
+  reorderAction = reorderProductsAction,
+  deleteAction,
 }: {
   products: ProductListItem[];
   draggable?: boolean;
   onEdit: (product: ProductListItem) => void;
   onReviews: (product: ProductListItem) => void;
+  reorderAction?: (orderedIds: string[]) => Promise<void>;
+  deleteAction?: (formData: FormData) => Promise<void>;
 }) {
   const [prevProducts, setPrevProducts] = useState(products);
   const [items, setItems] = useState(products);
@@ -84,7 +88,7 @@ export function ProductTable({
     setItems(reordered);
 
     startTransition(() => {
-      reorderProductsAction(reordered.map((p) => p.id));
+      reorderAction(reordered.map((p) => p.id));
     });
   }
 
@@ -103,6 +107,7 @@ export function ProductTable({
       draggable={draggable}
       onEdit={onEdit}
       onReviews={onReviews}
+      deleteAction={deleteAction}
     />
   ));
 
@@ -134,11 +139,13 @@ function SortableRow({
   draggable,
   onEdit,
   onReviews,
+  deleteAction,
 }: {
   product: ProductListItem;
   draggable: boolean;
   onEdit: (product: ProductListItem) => void;
   onReviews: (product: ProductListItem) => void;
+  deleteAction?: (formData: FormData) => Promise<void>;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: product.id,
@@ -204,7 +211,7 @@ function SortableRow({
         <Button type="button" variant="secondary" size="sm" onClick={() => onEdit(product)}>
           <Pencil size={12} /> Edit
         </Button>
-        <DeleteProductButton id={product.id} name={product.name} />
+        <DeleteProductButton id={product.id} name={product.name} action={deleteAction} />
       </div>
     </li>
   );

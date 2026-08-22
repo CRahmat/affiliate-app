@@ -20,7 +20,7 @@ import {
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { reorderBrandsAction, deleteBrandAction } from "@/app/admin/(dashboard)/brands/actions";
+import { reorderBrandsAction, deleteBrandAction } from "@/app/admin/(dashboard)/pages/actions";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
 import { getCategoryTheme } from "@/lib/categoryThemes";
 
@@ -36,9 +36,15 @@ export type BrandListItem = {
 export function BrandTable({
   brands,
   onEdit,
+  builderBasePath = "/admin/pages",
+  reorderAction = reorderBrandsAction,
+  deleteAction = deleteBrandAction,
 }: {
   brands: BrandListItem[];
   onEdit: (brand: BrandListItem) => void;
+  builderBasePath?: string;
+  reorderAction?: (orderedIds: string[]) => Promise<void>;
+  deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
   const [prevBrands, setPrevBrands] = useState(brands);
   const [items, setItems] = useState(brands);
@@ -59,14 +65,14 @@ export function BrandTable({
     setItems(reordered);
 
     startTransition(() => {
-      reorderBrandsAction(reordered.map((b) => b.id));
+      reorderAction(reordered.map((b) => b.id));
     });
   }
 
   if (items.length === 0) {
     return (
       <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Belum ada merek. Klik &quot;Tambah Merek&quot; untuk membuat merek pertama.
+        Belum ada halaman. Klik &quot;Tambah Page&quot; untuk membuat halaman pertama.
       </div>
     );
   }
@@ -75,13 +81,19 @@ export function BrandTable({
     <div className="overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5">
       <div className="flex items-center justify-between border-b border-ink-900/8 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-ink-400">
         <span>Seret untuk atur urutan{isPending && " · menyimpan..."}</span>
-        <span>{items.length} merek</span>
+        <span>{items.length} page</span>
       </div>
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={items.map((b) => b.id)} strategy={verticalListSortingStrategy}>
           <ul className="divide-y divide-ink-900/8">
             {items.map((brand) => (
-              <SortableRow key={brand.id} brand={brand} onEdit={onEdit} />
+              <SortableRow
+                key={brand.id}
+                brand={brand}
+                onEdit={onEdit}
+                builderBasePath={builderBasePath}
+                deleteAction={deleteAction}
+              />
             ))}
           </ul>
         </SortableContext>
@@ -93,9 +105,13 @@ export function BrandTable({
 function SortableRow({
   brand,
   onEdit,
+  builderBasePath,
+  deleteAction,
 }: {
   brand: BrandListItem;
   onEdit: (brand: BrandListItem) => void;
+  builderBasePath: string;
+  deleteAction: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: brand.id,
@@ -143,7 +159,7 @@ function SortableRow({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <Link href={`/admin/brands/${brand.id}/builder`}>
+        <Link href={`${builderBasePath}/${brand.id}/builder`}>
           <Button type="button" variant="secondary" size="sm">
             <LayoutTemplate size={12} /> Kelola Konten
           </Button>
@@ -154,8 +170,8 @@ function SortableRow({
         <DeleteEntityButton
           id={brand.id}
           name={brand.name}
-          confirmLabel={`Hapus merek "{name}"? Tindakan ini tidak bisa dibatalkan.`}
-          action={deleteBrandAction}
+          confirmLabel={`Hapus halaman "{name}"? Tindakan ini tidak bisa dibatalkan.`}
+          action={deleteAction}
         />
       </div>
     </li>

@@ -4,7 +4,15 @@ import { useTransition } from "react";
 import { deleteProductAction } from "@/app/admin/(dashboard)/products/actions";
 import { Button } from "@/components/ui/Button";
 
-export function DeleteProductButton({ id, name }: { id: string; name: string }) {
+export function DeleteProductButton({
+  id,
+  name,
+  action = deleteProductAction,
+}: {
+  id: string;
+  name: string;
+  action?: (formData: FormData) => Promise<void>;
+}) {
   const [isPending, startTransition] = useTransition();
 
   return (
@@ -19,7 +27,7 @@ export function DeleteProductButton({ id, name }: { id: string; name: string }) 
         const formData = new FormData();
         formData.set("id", id);
         startTransition(() => {
-          deleteProductAction(formData);
+          action(formData);
         });
       }}
     >

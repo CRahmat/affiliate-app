@@ -1,11 +1,13 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, hasPrivilege } from "@/lib/session";
+import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { BrandBuilder } from "@/components/admin/brand-builder/BrandBuilder";
 import { parseBrandBlocks } from "@/lib/brandBlocks";
+import { platformSaveBrandBlocksAction } from "@/app/platform/(dashboard)/organizations/[id]/pages/actions";
 
-export const metadata = { title: "Landing Page Merek — Affiliate App CMS" };
+export const metadata = { title: "Landing Page — Affiliate App CMS" };
 export const dynamic = "force-dynamic";
 
 export default async function BrandBuilderPage({
@@ -32,6 +34,8 @@ export default async function BrandBuilderPage({
 
   if (!brand) notFound();
 
+  const override = getPlatformOverrideContext();
+
   return (
     <BrandBuilder
       brandId={brand.id}
@@ -39,6 +43,9 @@ export default async function BrandBuilderPage({
       brandSlug={brand.slug}
       initialBlocks={parseBrandBlocks(brand.blocks)}
       products={products}
+      backHref={override ? `/platform/organizations/${override.organizationId}/pages` : "/admin/pages"}
+      saveAction={override ? platformSaveBrandBlocksAction.bind(null, override.organizationId) : undefined}
+      theme={override ? "platform" : "tenant"}
     />
   );
 }

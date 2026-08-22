@@ -3,7 +3,13 @@
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
 
-export function ProductSearchBox({ defaultValue }: { defaultValue?: string }) {
+export function ProductSearchBox({
+  defaultValue,
+  basePath = "/admin/products",
+}: {
+  defaultValue?: string;
+  basePath?: string;
+}) {
   const router = useRouter();
 
   return (
@@ -11,7 +17,7 @@ export function ProductSearchBox({ defaultValue }: { defaultValue?: string }) {
       onSubmit={(e) => {
         e.preventDefault();
         const value = (new FormData(e.currentTarget).get("q") ?? "").toString().trim();
-        router.push(value ? `/admin/products?search=${encodeURIComponent(value)}` : "/admin/products");
+        router.push(value ? `${basePath}?search=${encodeURIComponent(value)}` : basePath);
       }}
       className="relative w-full max-w-xs"
     >
@@ -21,7 +27,7 @@ export function ProductSearchBox({ defaultValue }: { defaultValue?: string }) {
         type="search"
         defaultValue={defaultValue}
         placeholder="Cari produk..."
-        className="w-full rounded-xl border border-ink-900/10 bg-canvas-50 py-2 pl-9 pr-3 text-sm text-ink-900 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100"
+        className="w-full rounded-xl border border-ink-900/10 py-2 pl-9 pr-3 text-sm text-ink-900 outline-none transition focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100"
       />
     </form>
   );

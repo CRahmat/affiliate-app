@@ -43,10 +43,20 @@ function withTenantScope(client: PrismaClient) {
 
 const globalForPrisma = globalThis as unknown as {
   prisma: ReturnType<typeof withTenantScope> | undefined;
+  rawPrisma: PrismaClient | undefined;
 };
 
-export const prisma = globalForPrisma.prisma ?? withTenantScope(new PrismaClient());
+const basePrisma = globalForPrisma.rawPrisma ?? new PrismaClient();
+export const prisma = globalForPrisma.prisma ?? withTenantScope(basePrisma);
+
+/**
+ * Client TANPA auto-scope tenant — dipakai khusus oleh halaman lintas-tenant Platform
+ * Admin (mis. tabel Produk/Merek/Platform/Pengguna gabungan semua tenant) yang memang
+ * butuh baca lintas organisasi sekaligus. Jangan dipakai di kode tenant biasa.
+ */
+export const rawPrisma = basePrisma;
 
 if (process.env.NODE_ENV !== "production") {
   globalForPrisma.prisma = prisma;
+  globalForPrisma.rawPrisma = basePrisma;
 }

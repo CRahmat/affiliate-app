@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { BlockEditorCard } from "@/components/admin/brand-builder/BlockEditorCard";
 import type { PickableProduct } from "@/components/admin/brand-builder/ProductPicker";
-import { saveBrandBlocksAction } from "@/app/admin/(dashboard)/brands/actions";
+import { saveBrandBlocksAction } from "@/app/admin/(dashboard)/pages/actions";
 import { BLOCK_TYPES, emptyBlockData, type BrandBlock, type BrandBlockType } from "@/lib/brandBlocks";
 
 function newBlockId(): string {
@@ -35,13 +35,21 @@ export function BrandBuilder({
   brandSlug,
   initialBlocks,
   products,
+  backHref = "/admin/pages",
+  saveAction = saveBrandBlocksAction,
+  theme = "tenant",
 }: {
   brandId: string;
   brandName: string;
   brandSlug: string;
   initialBlocks: BrandBlock[];
   products: PickableProduct[];
+  backHref?: string;
+  saveAction?: (brandId: string, blocksJson: string) => Promise<{ error?: string; success?: boolean }>;
+  theme?: "tenant" | "platform";
 }) {
+  const buttonVariant = theme === "platform" ? "platform" : "primary";
+  const successClass = theme === "platform" ? "bg-indigo-50 text-indigo-700" : "bg-brand-50 text-brand-700";
   const [blocks, setBlocks] = useState<BrandBlock[]>(initialBlocks);
   const [addType, setAddType] = useState<BrandBlockType>(BLOCK_TYPES[0].type);
   const [isPending, startTransition] = useTransition();
@@ -71,7 +79,7 @@ export function BrandBuilder({
   function handleSave() {
     setMessage(null);
     startTransition(async () => {
-      const result = await saveBrandBlocksAction(brandId, JSON.stringify(blocks));
+      const result = await saveAction(brandId, JSON.stringify(blocks));
       if (result.error) {
         setMessage({ type: "error", text: result.error });
       } else {
@@ -85,13 +93,13 @@ export function BrandBuilder({
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link
-            href="/admin/brands"
+            href={backHref}
             className="flex items-center gap-1.5 text-sm font-medium text-ink-500 hover:text-ink-900"
           >
-            <ArrowLeft size={14} /> Kembali ke Merek
+            <ArrowLeft size={14} /> Kembali ke Page
           </Link>
           <h1 className="mt-1 text-2xl font-bold text-ink-900">Landing Page — {brandName}</h1>
-          <p className="text-sm text-ink-500">Susun, urutkan, dan isi konten halaman merek ini.</p>
+          <p className="text-sm text-ink-500">Susun, urutkan, dan isi konten halaman ini.</p>
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
           <Link
@@ -99,9 +107,9 @@ export function BrandBuilder({
             target="_blank"
             className="flex items-center gap-1.5 rounded-xl border border-ink-900/10 px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-900/5"
           >
-            <ExternalLink size={14} /> Lihat Halaman
+            <ExternalLink size={14} /> Lihat Page
           </Link>
-          <Button type="button" onClick={handleSave} disabled={isPending}>
+          <Button type="button" variant={buttonVariant} onClick={handleSave} disabled={isPending}>
             {isPending ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </div>
@@ -110,7 +118,7 @@ export function BrandBuilder({
       {message && (
         <p
           className={`mb-4 rounded-lg px-3 py-2 text-sm ${
-            message.type === "success" ? "bg-brand-50 text-brand-700" : "bg-red-50 text-red-600"
+            message.type === "success" ? successClass : "bg-red-50 text-red-600"
           }`}
           role={message.type === "error" ? "alert" : "status"}
         >

@@ -64,6 +64,48 @@
   --color-canvas-200: var(--color-canvas-200);
 }
 
+/* Platform Admin punya tema warnanya sendiri (indigo/violet/slate), terpisah dari
+   admin tenant (brand olive-green) dan situs publik (cream). Karena token warna
+   Tailwind di sini didefinisikan lewat CSS custom property (`@theme inline` di atas
+   cuma nge-alias var(--color-x)), cukup timpa nilainya di scope `.platform-theme` —
+   semua utility class (bg-brand-*, text-ink-*, dst) yang dipakai komponen manapun
+   (termasuk komponen CMS tenant yang dipakai ulang di Platform Admin) otomatis ikut
+   berubah tanpa perlu di-props satu-satu. */
+.platform-theme {
+  --color-ink-950: #0f172a;
+  --color-ink-900: #1e293b;
+  --color-ink-700: #475569;
+  --color-ink-500: #64748b;
+  --color-ink-400: #94a3b8;
+
+  --color-brand-700: #4338ca;
+  --color-brand-600: #4f46e5;
+  --color-brand-500: #6366f1;
+  --color-brand-400: #818cf8;
+  --color-brand-100: #e0e7ff;
+  --color-brand-50: #eef2ff;
+
+  --color-accent-600: #7c3aed;
+  --color-accent-500: #8b5cf6;
+  --color-accent-400: #a78bfa;
+  --color-accent-100: #ede9fe;
+
+  --color-cream-50: #f8f8fc;
+  --color-cream-100: #eef0f9;
+  --color-cream-200: #e2e5f5;
+
+  --color-canvas-50: #f5f6fd;
+  --color-canvas-100: #eceefb;
+  --color-canvas-200: #dde1f7;
+
+  accent-color: var(--color-brand-600);
+}
+
+.platform-theme ::selection {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
 html {
   /* Skala dasar 12px (75% dari default 16px) — semua ukuran rem (teks, padding,
      radius) ikut menyusut secara proporsional untuk tampilan yang lebih padat. */

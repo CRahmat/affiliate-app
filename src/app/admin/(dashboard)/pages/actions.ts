@@ -19,7 +19,7 @@ export type BrandFormState = {
 };
 
 async function uniqueSlug(name: string, ignoreId?: string): Promise<string> {
-  const base = slugify(name) || "merek";
+  const base = slugify(name) || "halaman";
   let slug = base;
   let suffix = 2;
   while (
@@ -59,7 +59,7 @@ export async function createBrandAction(
   });
 
   revalidatePath("/");
-  revalidatePath("/admin/brands");
+  revalidatePath("/admin/pages");
   return { success: true };
 }
 
@@ -70,7 +70,7 @@ export async function updateBrandAction(
   await requirePrivilege("brands");
 
   const id = (formData.get("id") ?? "").toString();
-  if (!id) return { formError: "ID merek tidak ditemukan." };
+  if (!id) return { formError: "ID halaman tidak ditemukan." };
 
   const parsed = brandSchema.safeParse(brandFormDataToInput(formData));
   if (!parsed.success) {
@@ -89,7 +89,7 @@ export async function updateBrandAction(
   });
 
   revalidatePath("/");
-  revalidatePath("/admin/brands");
+  revalidatePath("/admin/pages");
   return { success: true };
 }
 
@@ -102,13 +102,13 @@ export async function deleteBrandAction(formData: FormData): Promise<{ error?: s
     await prisma.brand.delete({ where: { id } });
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
-      return { error: "Merek masih dipakai oleh produk. Lepaskan dari produk terlebih dahulu." };
+      return { error: "Halaman masih dipakai oleh produk. Lepaskan dari produk terlebih dahulu." };
     }
     throw err;
   }
 
   revalidatePath("/");
-  revalidatePath("/admin/brands");
+  revalidatePath("/admin/pages");
 }
 
 export async function reorderBrandsAction(orderedIds: string[]): Promise<void> {
@@ -119,7 +119,7 @@ export async function reorderBrandsAction(orderedIds: string[]): Promise<void> {
   );
 
   revalidatePath("/");
-  revalidatePath("/admin/brands");
+  revalidatePath("/admin/pages");
 }
 
 export type SaveBlocksState = { error?: string; success?: boolean };
@@ -145,6 +145,6 @@ export async function saveBrandBlocksAction(
   await prisma.brand.update({ where: { id: brandId }, data: { blocks: parsed.data } });
 
   revalidatePath("/");
-  revalidatePath(`/admin/brands/${brandId}/builder`);
+  revalidatePath(`/admin/pages/${brandId}/builder`);
   return { success: true };
 }

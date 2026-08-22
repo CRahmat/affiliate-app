@@ -6,7 +6,10 @@ import { AccessDenied } from "@/components/admin/AccessDenied";
 import { StatCard } from "@/components/admin/StatCard";
 import { VisitorsTrendChart } from "@/components/admin/charts/VisitorsTrendChart";
 import { BreakdownDonutChart } from "@/components/admin/charts/BreakdownDonutChart";
+import { TimeSeriesRangeChart } from "@/components/admin/charts/TimeSeriesRangeChart";
+import { TimeRangeTabs } from "@/components/admin/TimeRangeTabs";
 import { PurgeAnalyticsButton } from "@/components/admin/PurgeAnalyticsButton";
+import { parseRangeKey } from "@/lib/analytics/timeRange";
 import {
   RANGE_OPTIONS,
   parseRangeDays,
@@ -18,6 +21,7 @@ import {
   getCountryBreakdown,
   getTopSearches,
   getZeroResultSearches,
+  getTimeBucketedTraffic,
 } from "@/lib/analytics/queries";
 
 export const metadata = { title: "Analytics — Affiliate App CMS" };
@@ -54,15 +58,16 @@ function Card({ title, subtitle, children }: { title: string; subtitle?: string;
 export default async function AdminAnalyticsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string }>;
+  searchParams: Promise<{ range?: string; trafficRange?: string }>;
 }) {
   const admin = await requireAdmin();
   if (!hasPrivilege(admin, "analytics")) return <AccessDenied />;
 
-  const { range } = await searchParams;
+  const { range, trafficRange } = await searchParams;
   const days = parseRangeDays(range);
+  const activeTrafficRange = parseRangeKey(trafficRange);
 
-  const [summary, trend, topProducts, sources, devices, countries, searches, zeroSearches] =
+  const [summary, trend, topProducts, sources, devices, countries, searches, zeroSearches, timeBuckets] =
     await Promise.all([
       getAnalyticsSummary(days),
       getDailyTrend(days),
@@ -72,6 +77,7 @@ export default async function AdminAnalyticsPage({
       getCountryBreakdown(days),
       getTopSearches(days),
       getZeroResultSearches(days),
+      getTimeBucketedTraffic(activeTrafficRange),
     ]);
 
   const geoAvailable = countries.some((c) => c.label !== "Tidak diketahui");
@@ -112,7 +118,7 @@ export default async function AdminAnalyticsPage({
           trendText={`${days} hari terakhir`}
         />
         <StatCard
-          label="Kunjungan Halaman"
+          label="Kunjungan Page"
           value={summary.pageViews}
           icon={Eye}
           iconBgClass="bg-blue-50"
@@ -149,6 +155,17 @@ export default async function AdminAnalyticsPage({
             data={sources.map((s) => ({ ...s, label: SOURCE_LABELS[s.label] ?? s.label }))}
           />
         </Card>
+      </div>
+
+      <div className="mt-6 rounded-2xl border border-ink-900/8 bg-white p-5 shadow-sm shadow-ink-900/5">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="font-semibold text-ink-900">Trafik per Waktu</h2>
+            <p className="text-sm text-ink-500">Jam/hari dengan kunjungan terbanyak — arahkan kursor untuk rincian.</p>
+          </div>
+          <TimeRangeTabs active={activeTrafficRange} basePath="/admin/analytics" paramName="trafficRange" otherParams={{ range: range }} />
+        </div>
+        <TimeSeriesRangeChart data={timeBuckets} unitLabel="kunjungan" />
       </div>
 
       <div className="mt-6 overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5">

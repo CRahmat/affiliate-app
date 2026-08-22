@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-const DEFAULT_SETTINGS = {
+export const DEFAULT_SETTINGS = {
   siteName: "Affiliate App",
   tagline: "Kurasi Belanja Harian",
   heroDescription:

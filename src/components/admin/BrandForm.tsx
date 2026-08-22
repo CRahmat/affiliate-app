@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import type { BrandFormState } from "@/app/admin/(dashboard)/brands/actions";
+import type { BrandFormState } from "@/app/admin/(dashboard)/pages/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
@@ -11,6 +11,7 @@ import { CATEGORY_THEMES, DEFAULT_THEME_KEY } from "@/lib/categoryThemes";
 type BrandFormProps = {
   action: (prevState: BrandFormState, formData: FormData) => Promise<BrandFormState>;
   submitLabel: string;
+  submitVariant?: "primary" | "platform";
   defaultValues?: {
     id?: string;
     name: string;
@@ -23,7 +24,14 @@ type BrandFormProps = {
 
 const initialState: BrandFormState = {};
 
-export function BrandForm({ action, submitLabel, defaultValues, onSuccess, onCancel }: BrandFormProps) {
+export function BrandForm({
+  action,
+  submitLabel,
+  submitVariant = "primary",
+  defaultValues,
+  onSuccess,
+  onCancel,
+}: BrandFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
 
@@ -42,7 +50,7 @@ export function BrandForm({ action, submitLabel, defaultValues, onSuccess, onCan
         </p>
       )}
 
-      <FormField label="Nama Merek" error={errors.name}>
+      <FormField label="Nama Page" error={errors.name}>
         <Input name="name" defaultValue={defaultValues?.name} required placeholder="mis. Glow Lab" autoFocus />
       </FormField>
 
@@ -53,7 +61,7 @@ export function BrandForm({ action, submitLabel, defaultValues, onSuccess, onCan
       <FormField
         label="Tema Warna"
         error={errors.themeKey}
-        hint="Menentukan aksen warna di landing page merek ini."
+        hint="Menentukan aksen warna di landing page halaman ini."
       >
         <Select name="themeKey" defaultValue={defaultValues?.themeKey ?? DEFAULT_THEME_KEY}>
           {CATEGORY_THEMES.map((theme) => (
@@ -65,7 +73,7 @@ export function BrandForm({ action, submitLabel, defaultValues, onSuccess, onCan
       </FormField>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant={submitVariant} disabled={pending}>
           {pending ? "Menyimpan..." : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>

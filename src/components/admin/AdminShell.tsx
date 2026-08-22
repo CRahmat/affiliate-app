@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   ChartNoAxesCombined,
   Sparkles,
+  Building2,
 } from "lucide-react";
 import { QuickCreateMenu } from "@/components/admin/QuickCreateMenu";
 import { UserMenu } from "@/components/admin/UserMenu";
@@ -46,7 +47,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/products", label: "Produk", icon: Package, privilegeKey: "products" },
       { href: "/admin/platforms", label: "Platform", icon: Store, privilegeKey: "platforms" },
-      { href: "/admin/brands", label: "Merek", icon: Sparkles, privilegeKey: "brands" },
+      { href: "/admin/pages", label: "Page", icon: Sparkles, privilegeKey: "brands" },
     ],
   },
   {
@@ -60,7 +61,15 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-export function AdminShell({ admin, children }: { admin: CurrentAdmin; children: ReactNode }) {
+export function AdminShell({
+  admin,
+  impersonatedOrgId,
+  children,
+}: {
+  admin: CurrentAdmin;
+  impersonatedOrgId?: string | null;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -142,6 +151,19 @@ export function AdminShell({ admin, children }: { admin: CurrentAdmin; children:
       )}
 
       <div className="flex min-h-dvh flex-col lg:pl-64">
+        {impersonatedOrgId && (
+          <div className="flex items-center justify-between gap-3 bg-indigo-600 px-4 py-2 text-sm text-white sm:px-6">
+            <span className="flex items-center gap-2 font-medium">
+              <Building2 size={14} /> Anda mengelola data tenant ini sebagai Platform Admin
+            </span>
+            <Link
+              href={`/platform/organizations/${impersonatedOrgId}`}
+              className="shrink-0 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25"
+            >
+              Kembali ke Platform Admin
+            </Link>
+          </div>
+        )}
         <header className="flex items-center gap-3 border-b border-ink-900/8 bg-white px-4 py-3 shadow-sm shadow-ink-900/[0.03] sm:px-6">
           <button
             type="button"

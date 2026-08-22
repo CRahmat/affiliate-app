@@ -18,19 +18,27 @@ type SiteSettingFormProps = {
     contactWhatsapp: string | null;
     contactEmail: string | null;
   };
+  action?: (prevState: SiteSettingFormState, formData: FormData) => Promise<SiteSettingFormState>;
+  theme?: "tenant" | "platform";
 };
 
 const initialState: SiteSettingFormState = {};
 
-export function SiteSettingForm({ defaultValues }: SiteSettingFormProps) {
-  const [state, formAction, pending] = useActionState(updateSiteSettingsAction, initialState);
+export function SiteSettingForm({
+  defaultValues,
+  action = updateSiteSettingsAction,
+  theme = "tenant",
+}: SiteSettingFormProps) {
+  const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
+  const buttonVariant = theme === "platform" ? "platform" : "primary";
+  const successClass = theme === "platform" ? "bg-indigo-50 text-indigo-700" : "bg-brand-50 text-brand-700";
 
   return (
     <Card className="max-w-2xl p-6">
       <form action={formAction} className="flex flex-col gap-5">
         {state.success && (
-          <p className="rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700" role="status">
+          <p className={`rounded-lg px-3 py-2 text-sm ${successClass}`} role="status">
             Pengaturan berhasil disimpan.
           </p>
         )}
@@ -79,7 +87,7 @@ export function SiteSettingForm({ defaultValues }: SiteSettingFormProps) {
         </div>
 
         <div className="pt-2">
-          <Button type="submit" disabled={pending}>
+          <Button type="submit" variant={buttonVariant} disabled={pending}>
             {pending ? "Menyimpan..." : "Simpan Pengaturan"}
           </Button>
         </div>

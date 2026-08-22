@@ -351,6 +351,20 @@ async function main() {
     update: {},
   });
 
+  const platformEmail = (process.env.SEED_PLATFORM_EMAIL ?? "platform@affiliate-app.local").toLowerCase();
+  const platformPassword = process.env.SEED_PLATFORM_PASSWORD ?? "platform123";
+  const platformName = process.env.SEED_PLATFORM_NAME ?? "Platform Owner";
+
+  await prisma.platformAdmin.upsert({
+    where: { email: platformEmail },
+    create: {
+      name: platformName,
+      email: platformEmail,
+      passwordHash: await bcrypt.hash(platformPassword, 10),
+    },
+    update: {},
+  });
+
   for (const { categories, ...brand } of brands) {
     const savedBrand = await prisma.brand.upsert({
       where: { organizationId_slug: { organizationId, slug: brand.slug } },
@@ -654,6 +668,7 @@ async function main() {
   }
 
   console.log(`Seed selesai. Admin login: ${adminEmail} / ${adminPassword}`);
+  console.log(`Platform admin login: ${platformEmail} / ${platformPassword}`);
 }
 
 main()

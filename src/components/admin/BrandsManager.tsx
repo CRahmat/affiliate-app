@@ -5,21 +5,43 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
 import { BrandTable, type BrandListItem } from "@/components/admin/BrandTable";
 import { BrandForm } from "@/components/admin/BrandForm";
-import { createBrandAction, updateBrandAction } from "@/app/admin/(dashboard)/brands/actions";
+import {
+  createBrandAction,
+  updateBrandAction,
+  type BrandFormState,
+} from "@/app/admin/(dashboard)/pages/actions";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 
 type ModalState = { mode: "create" } | { mode: "edit"; brand: BrandListItem } | null;
+type BrandAction = (prevState: BrandFormState, formData: FormData) => Promise<BrandFormState>;
 
-export function BrandsManager({ brands }: { brands: BrandListItem[] }) {
+export function BrandsManager({
+  brands,
+  basePath = "/admin/pages",
+  createAction = createBrandAction,
+  updateAction = updateBrandAction,
+  reorderAction,
+  deleteAction,
+  theme = "tenant",
+}: {
+  brands: BrandListItem[];
+  basePath?: string;
+  createAction?: BrandAction;
+  updateAction?: BrandAction;
+  reorderAction?: (orderedIds: string[]) => Promise<void>;
+  deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
+  theme?: "tenant" | "platform";
+}) {
+  const buttonVariant = theme === "platform" ? "platform" : "primary";
   const router = useRouter();
   const searchParams = useSearchParams();
   const wantsNew = searchParams.get("new");
   const [modal, setModal] = useState<ModalState>(wantsNew ? { mode: "create" } : null);
 
   useEffect(() => {
-    if (wantsNew) router.replace("/admin/brands");
-  }, [wantsNew, router]);
+    if (wantsNew) router.replace(basePath);
+  }, [wantsNew, router, basePath]);
 
   function handleSuccess() {
     setModal(null);
@@ -30,28 +52,35 @@ export function BrandsManager({ brands }: { brands: BrandListItem[] }) {
     <div>
       <div className="mb-6 flex items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-ink-900">Merek</h1>
+          <h1 className="text-2xl font-bold text-ink-900">Page</h1>
           <p className="text-sm text-ink-500">
-            Kelola merek produk dan landing page-nya masing-masing untuk menarik pembeli.
+            Kelola halaman produk dan landing page-nya masing-masing untuk menarik pembeli.
           </p>
         </div>
-        <Button type="button" className="shrink-0" onClick={() => setModal({ mode: "create" })}>
-          <Plus size={16} /> Tambah Merek
+        <Button type="button" variant={buttonVariant} className="shrink-0" onClick={() => setModal({ mode: "create" })}>
+          <Plus size={16} /> Tambah Page
         </Button>
       </div>
 
-      <BrandTable brands={brands} onEdit={(brand) => setModal({ mode: "edit", brand })} />
+      <BrandTable
+        brands={brands}
+        onEdit={(brand) => setModal({ mode: "edit", brand })}
+        builderBasePath={basePath}
+        reorderAction={reorderAction}
+        deleteAction={deleteAction}
+      />
 
       <Modal
         open={modal !== null}
         onClose={() => setModal(null)}
-        title={modal?.mode === "edit" ? "Edit Merek" : "Tambah Merek"}
+        title={modal?.mode === "edit" ? "Edit Page" : "Tambah Page"}
       >
         {modal?.mode === "edit" ? (
           <BrandForm
             key={modal.brand.id}
-            action={updateBrandAction}
+            action={updateAction}
             submitLabel="Simpan Perubahan"
+            submitVariant={buttonVariant}
             defaultValues={{
               id: modal.brand.id,
               name: modal.brand.name,
@@ -64,8 +93,9 @@ export function BrandsManager({ brands }: { brands: BrandListItem[] }) {
         ) : (
           <BrandForm
             key="new"
-            action={createBrandAction}
-            submitLabel="Simpan Merek"
+            action={createAction}
+            submitLabel="Simpan Page"
+            submitVariant={buttonVariant}
             onSuccess={handleSuccess}
             onCancel={() => setModal(null)}
           />

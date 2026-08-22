@@ -7,10 +7,28 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model PlatformAdmin {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  INACTIVE
+}
+
 model Organization {
   id        String   @id @default(cuid())
   name      String
   createdAt DateTime @default(now())
+
+  subscriptionStatus    SubscriptionStatus @default(ACTIVE)
+  subscriptionExpiresAt DateTime?
+  subscriptionNotes     String?
 
   domains     Domain[]
   categories  Category[]
@@ -22,6 +40,7 @@ model Organization {
   adminUsers  AdminUser[]
   pageViews   PageView[]
   affiliateClicks AffiliateClick[]
+  subscriptionRenewals SubscriptionRenewal[]
 }
 
 model Domain {
@@ -29,6 +48,19 @@ model Domain {
   hostname       String   @unique
   organizationId String
   createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
+model SubscriptionRenewal {
+  id                String    @id @default(cuid())
+  organizationId    String
+  durationMonths    Int
+  previousExpiresAt DateTime?
+  newExpiresAt      DateTime
+  createdAt         DateTime  @default(now())
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 

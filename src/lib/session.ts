@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 
 export async function isAdminAuthenticated(): Promise<boolean> {
   const cookieStore = await cookies();
@@ -23,6 +24,19 @@ export type CurrentAdmin = {
 };
 
 export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
+  const override = getPlatformOverrideContext();
+  if (override) {
+    const privileges = await prisma.privilege.findMany({ select: { key: true } });
+    return {
+      id: `platform-admin:${override.organizationId}`,
+      organizationId: override.organizationId,
+      name: override.platformAdminName,
+      email: override.platformAdminEmail,
+      role: { id: "platform", name: "Platform Admin", slug: "platform-admin" },
+      privilegeKeys: privileges.map((p) => p.key),
+    };
+  }
+
   const userId = await getCurrentAdminId();
   if (!userId) return null;
 

@@ -84,7 +84,7 @@ export const productSchema = z.object({
     .trim()
     .min(2, "Kategori minimal 2 karakter")
     .max(60, "Kategori maksimal 60 karakter"),
-  brandId: z.string({ error: "Pilih merek" }).min(1, "Pilih merek"),
+  brandId: z.string({ error: "Pilih page" }).min(1, "Pilih page"),
   price: priceField("Harga"),
   compareAtPrice: z
     .string()
@@ -363,10 +363,10 @@ export function brandFormDataToInput(formData: FormData) {
 
 export const brandSchema = z.object({
   name: z
-    .string({ error: "Nama merek wajib diisi" })
+    .string({ error: "Nama page wajib diisi" })
     .trim()
-    .min(2, "Nama merek minimal 2 karakter")
-    .max(60, "Nama merek maksimal 60 karakter"),
+    .min(2, "Nama page minimal 2 karakter")
+    .max(60, "Nama page maksimal 60 karakter"),
   logoUrl: z
     .string()
     .optional()
@@ -479,3 +479,95 @@ export const brandBlockSchema = z.discriminatedUnion("type", [
 ]);
 
 export const brandBlocksSchema = z.array(brandBlockSchema).max(30);
+
+// ---------- Platform Admin ----------
+
+export const platformLoginSchema = z.object({
+  email: z.string({ error: "Email wajib diisi" }).trim().email("Email tidak valid"),
+  password: z.string({ error: "Password wajib diisi" }).min(1, "Password wajib diisi"),
+});
+
+const hostnameRegex = /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*(:[0-9]{1,5})?$/i;
+
+export function organizationFormDataToInput(formData: FormData) {
+  return {
+    name: emptyToUndefined(formData.get("name")),
+    domain: emptyToUndefined(formData.get("domain")),
+    adminName: emptyToUndefined(formData.get("adminName")),
+    adminEmail: emptyToUndefined(formData.get("adminEmail")),
+    adminPassword: emptyToUndefined(formData.get("adminPassword")),
+  };
+}
+
+export const organizationCreateSchema = z.object({
+  name: z
+    .string({ error: "Nama organisasi wajib diisi" })
+    .trim()
+    .min(2, "Nama organisasi minimal 2 karakter")
+    .max(80, "Nama organisasi maksimal 80 karakter"),
+  domain: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return undefined;
+      if (!hostnameRegex.test(v)) {
+        ctx.addIssue({ code: "custom", message: "Format domain tidak valid" });
+        return z.NEVER;
+      }
+      return v.toLowerCase();
+    }),
+  adminName: z
+    .string({ error: "Nama admin wajib diisi" })
+    .trim()
+    .min(2, "Nama admin minimal 2 karakter"),
+  adminEmail: z.string({ error: "Email admin wajib diisi" }).trim().email("Email tidak valid"),
+  adminPassword: z
+    .string({ error: "Password admin wajib diisi" })
+    .min(8, "Password minimal 8 karakter"),
+});
+
+export function domainFormDataToInput(formData: FormData) {
+  return {
+    hostname: emptyToUndefined(formData.get("hostname")),
+  };
+}
+
+export const domainSchema = z.object({
+  hostname: z
+    .string({ error: "Domain wajib diisi" })
+    .trim()
+    .toLowerCase()
+    .refine((v) => hostnameRegex.test(v), "Format domain tidak valid"),
+});
+
+export function subscriptionFormDataToInput(formData: FormData) {
+  return {
+    status: emptyToUndefined(formData.get("status")),
+    expiresAt: emptyToUndefined(formData.get("expiresAt")),
+    notes: emptyToUndefined(formData.get("notes")),
+  };
+}
+
+export const subscriptionSchema = z.object({
+  status: z.enum(["ACTIVE", "INACTIVE"], { error: "Status tidak valid" }),
+  expiresAt: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return undefined;
+      const date = new Date(v);
+      if (Number.isNaN(date.getTime())) {
+        ctx.addIssue({ code: "custom", message: "Tanggal tidak valid" });
+        return z.NEVER;
+      }
+      return date;
+    }),
+  notes: z.string().trim().max(500, "Catatan maksimal 500 karakter").optional(),
+});
+
+export const renewalSchema = z.object({
+  durationMonths: z.coerce
+    .number({ error: "Durasi wajib dipilih" })
+    .int()
+    .refine((v) => [1, 3, 6, 12].includes(v), "Durasi tidak valid"),
+});

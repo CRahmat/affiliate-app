@@ -1,8 +1,8 @@
 export const BLOCK_TYPES = [
   { type: "hero", label: "Hero" },
-  { type: "story", label: "Cerita Merek" },
+  { type: "story", label: "Cerita Page" },
   { type: "featuredProducts", label: "Produk Unggulan" },
-  { type: "allProducts", label: "Semua Produk Merek" },
+  { type: "allProducts", label: "Semua Produk Page" },
   { type: "gallery", label: "Galeri Foto" },
   { type: "ingredients", label: "Bahan / Komposisi" },
   { type: "profileSpotlight", label: "Profil Sorotan" },

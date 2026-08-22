@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getRangeWindow, bucketTimestamps, type RangeKey, type TimeBucket } from "@/lib/analytics/timeRange";
 
 export const RANGE_OPTIONS = [
   { days: 7, label: "7 hari" },
@@ -192,4 +193,14 @@ export async function getTopSearches(days: number, limit = 10): Promise<SearchRo
 export async function getZeroResultSearches(days: number, limit = 10): Promise<SearchRow[]> {
   const all = await getTopSearches(days, 1000);
   return all.filter((s) => s.resultCount === 0).slice(0, limit);
+}
+
+/** Trafik dibagi per jam/hari/minggu/bulan sesuai rentang Stockbit-style yang dipilih. */
+export async function getTimeBucketedTraffic(range: RangeKey): Promise<TimeBucket[]> {
+  const { start } = getRangeWindow(range);
+  const rows = await prisma.pageView.findMany({
+    where: { createdAt: { gte: start } },
+    select: { createdAt: true },
+  });
+  return bucketTimestamps(rows.map((r) => r.createdAt), range);
 }

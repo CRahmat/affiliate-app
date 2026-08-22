@@ -33,9 +33,13 @@ export type PlatformListItem = {
 export function PlatformTable({
   platforms,
   onEdit,
+  reorderAction = reorderPlatformsAction,
+  deleteAction = deletePlatformAction,
 }: {
   platforms: PlatformListItem[];
   onEdit: (platform: PlatformListItem) => void;
+  reorderAction?: (orderedIds: string[]) => Promise<void>;
+  deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
   const [prevPlatforms, setPrevPlatforms] = useState(platforms);
   const [items, setItems] = useState(platforms);
@@ -56,7 +60,7 @@ export function PlatformTable({
     setItems(reordered);
 
     startTransition(() => {
-      reorderPlatformsAction(reordered.map((p) => p.id));
+      reorderAction(reordered.map((p) => p.id));
     });
   }
 
@@ -78,7 +82,7 @@ export function PlatformTable({
         <SortableContext items={items.map((p) => p.id)} strategy={verticalListSortingStrategy}>
           <ul className="divide-y divide-ink-900/8">
             {items.map((platform) => (
-              <SortableRow key={platform.id} platform={platform} onEdit={onEdit} />
+              <SortableRow key={platform.id} platform={platform} onEdit={onEdit} deleteAction={deleteAction} />
             ))}
           </ul>
         </SortableContext>
@@ -90,9 +94,11 @@ export function PlatformTable({
 function SortableRow({
   platform,
   onEdit,
+  deleteAction,
 }: {
   platform: PlatformListItem;
   onEdit: (platform: PlatformListItem) => void;
+  deleteAction: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: platform.id,
@@ -134,7 +140,7 @@ function SortableRow({
           id={platform.id}
           name={platform.name}
           confirmLabel={`Hapus platform "{name}"? Tindakan ini tidak bisa dibatalkan.`}
-          action={deletePlatformAction}
+          action={deleteAction}
         />
       </div>
     </li>

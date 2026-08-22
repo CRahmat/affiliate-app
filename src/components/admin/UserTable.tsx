@@ -18,10 +18,12 @@ export function UserTable({
   users,
   currentUserId,
   onEdit,
+  deleteAction = deleteUserAction,
 }: {
   users: UserListItem[];
   currentUserId: string;
   onEdit: (user: UserListItem) => void;
+  deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
   if (users.length === 0) {
     return (
@@ -70,7 +72,7 @@ export function UserTable({
                   id={user.id}
                   name={user.name}
                   confirmLabel={`Hapus pengguna "{name}"? Tindakan ini tidak bisa dibatalkan.`}
-                  action={deleteUserAction}
+                  action={deleteAction}
                 />
               )}
             </div>

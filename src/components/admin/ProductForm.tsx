@@ -14,6 +14,7 @@ import { PlatformLinksField } from "@/components/admin/PlatformLinksField";
 type ProductFormProps = {
   action: (prevState: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   submitLabel: string;
+  submitVariant?: "primary" | "platform";
   categories: { id: string; name: string; brandId: string }[];
   platforms: { id: string; name: string }[];
   brands: { id: string; name: string }[];
@@ -47,6 +48,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 export function ProductForm({
   action,
   submitLabel,
+  submitVariant = "primary",
   categories,
   platforms,
   brands,
@@ -76,7 +78,7 @@ export function ProductForm({
 
       {brands.length === 0 || platforms.length === 0 ? (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700" role="alert">
-          Kamu perlu membuat minimal 1 merek (menu Merek) dan 1 platform (menu Platform) sebelum
+          Kamu perlu membuat minimal 1 halaman (menu Page) dan 1 platform (menu Platform) sebelum
           menambah produk.
         </p>
       ) : null}
@@ -93,7 +95,7 @@ export function ProductForm({
         />
       </FormField>
 
-      <FormField label="Merek" error={errors.brandId} hint="Menentukan landing page tempat produk ini tampil, sekaligus daftar kategori yang tersedia di bawah.">
+      <FormField label="Page" error={errors.brandId} hint="Menentukan landing page tempat produk ini tampil, sekaligus daftar kategori yang tersedia di bawah.">
         <Select
           name="brandId"
           value={brandId}
@@ -101,7 +103,7 @@ export function ProductForm({
           required
         >
           <option value="" disabled>
-            Pilih merek
+            Pilih page
           </option>
           {brands.map((brand) => (
             <option key={brand.id} value={brand.id}>
@@ -116,8 +118,8 @@ export function ProductForm({
         error={errors.categoryName}
         hint={
           brandId
-            ? "Ketik nama kategori — kategori baru dibuat otomatis kalau belum ada di merek ini."
-            : "Pilih merek dulu untuk melihat kategori yang sudah ada."
+            ? "Ketik nama kategori — kategori baru dibuat otomatis kalau belum ada di halaman ini."
+            : "Pilih halaman dulu untuk melihat kategori yang sudah ada."
         }
       >
         <Input
@@ -126,7 +128,7 @@ export function ProductForm({
           defaultValue={defaultValues?.categoryName}
           required
           disabled={!brandId}
-          placeholder={brandId ? "mis. Serum & Treatment" : "Pilih merek dulu"}
+          placeholder={brandId ? "mis. Serum & Treatment" : "Pilih page dulu"}
         />
         <datalist id="category-suggestions">
           {brandCategories.map((cat) => (
@@ -216,7 +218,7 @@ export function ProductForm({
       </FormField>
 
       <div className="flex items-center gap-3 pt-2">
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" variant={submitVariant} disabled={pending}>
           {pending ? "Menyimpan..." : submitLabel}
         </Button>
         <Button type="button" variant="ghost" onClick={onCancel}>
