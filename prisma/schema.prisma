@@ -7,33 +7,67 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  domains     Domain[]
+  categories  Category[]
+  platforms   Platform[]
+  brands      Brand[]
+  products    Product[]
+  siteSetting SiteSetting?
+  roles       Role[]
+  adminUsers  AdminUser[]
+  pageViews   PageView[]
+  affiliateClicks AffiliateClick[]
+}
+
+model Domain {
+  id             String   @id @default(cuid())
+  hostname       String   @unique
+  organizationId String
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+}
+
 model AdminUser {
-  id           String    @id @default(cuid())
-  name         String
-  email        String    @unique
-  passwordHash String
-  roleId       String
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(cuid())
+  organizationId String
+  name           String
+  email          String    @unique
+  passwordHash   String
+  roleId         String
+  lastLoginAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
-  role Role @relation(fields: [roleId], references: [id])
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  role         Role         @relation(fields: [roleId], references: [id])
 
+  @@index([organizationId])
   @@index([roleId])
 }
 
 model Role {
-  id          String   @id @default(cuid())
-  name        String
-  slug        String   @unique
-  description String?
-  sortOrder   Int      @default(0)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  description    String?
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  users      AdminUser[]
-  privileges RolePrivilege[]
+  organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  users        AdminUser[]
+  privileges   RolePrivilege[]
 
+  @@unique([organizationId, slug])
   @@index([sortOrder])
 }
 
@@ -63,45 +97,54 @@ model RolePrivilege {
 
 model Category {
   id             String   @id @default(cuid())
+  organizationId String
+  brandId        String
   name           String
-  slug           String   @unique
+  slug           String
   detailTemplate String   @default("standard")
   themeKey       String   @default("fresh-green")
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  products Product[]
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  products     Product[]
 
+  @@unique([brandId, slug])
   @@index([sortOrder])
 }
 
 model Platform {
-  id        String   @id @default(cuid())
-  name      String
-  slug      String   @unique
-  color     String   @default("ink")
-  sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  color          String   @default("ink")
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  products        Product[]
+  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  productLinks    ProductPlatformLink[]
   affiliateClicks AffiliateClick[]
 
+  @@unique([organizationId, slug])
   @@index([sortOrder])
 }
 
 model Product {
   id             String   @id @default(cuid())
+  organizationId String
   name           String
-  slug           String   @unique
+  slug           String
   categoryId     String
-  platformId     String
+  brandId        String
   price          Int
   compareAtPrice Int?
   badge          String?
   imageUrl       String
-  affiliateUrl   String
+  dominantColor  String?
   description    String?  @db.Text
   highlights     Json?
   specifications Json?
@@ -109,15 +152,53 @@ model Product {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  category        Category         @relation(fields: [categoryId], references: [id])
-  platform        Platform         @relation(fields: [platformId], references: [id])
+  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  category        Category              @relation(fields: [categoryId], references: [id])
+  brand           Brand                 @relation(fields: [brandId], references: [id], onDelete: Restrict)
   images          ProductImage[]
   reviews         ProductReview[]
   pageViews       PageView[]
   affiliateClicks AffiliateClick[]
+  platformLinks   ProductPlatformLink[]
 
+  @@unique([organizationId, slug])
   @@index([categoryId])
+  @@index([brandId])
+  @@index([sortOrder])
+}
+
+model ProductPlatformLink {
+  id           String   @id @default(cuid())
+  productId    String
+  platformId   String
+  affiliateUrl String
+  sortOrder    Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  platform Platform @relation(fields: [platformId], references: [id])
+
+  @@index([productId, sortOrder])
   @@index([platformId])
+}
+
+model Brand {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  slug           String
+  logoUrl        String?
+  themeKey       String   @default("fresh-green")
+  blocks         Json?
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  categories   Category[]
+  products     Product[]
+
+  @@unique([organizationId, slug])
   @@index([sortOrder])
 }
 
@@ -151,6 +232,7 @@ model ProductReview {
 
 model PageView {
   id                String   @id @default(cuid())
+  organizationId    String
   path              String
   pageType          String
   productId         String?
@@ -164,37 +246,42 @@ model PageView {
   visitorHash       String
   createdAt         DateTime @default(now())
 
-  product Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  product      Product?     @relation(fields: [productId], references: [id], onDelete: Cascade)
 
-  @@index([createdAt])
+  @@index([organizationId, createdAt])
   @@index([productId])
   @@index([visitorHash, createdAt])
   @@index([referrerSource])
 }
 
 model AffiliateClick {
-  id          String   @id @default(cuid())
-  productId   String
-  platformId  String
-  visitorHash String
-  createdAt   DateTime @default(now())
+  id             String   @id @default(cuid())
+  organizationId String
+  productId      String
+  platformId     String
+  visitorHash    String
+  createdAt      DateTime @default(now())
 
-  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  platform Platform @relation(fields: [platformId], references: [id], onDelete: Cascade)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  product      Product      @relation(fields: [productId], references: [id], onDelete: Cascade)
+  platform     Platform     @relation(fields: [platformId], references: [id], onDelete: Cascade)
 
-  @@index([createdAt])
+  @@index([organizationId, createdAt])
   @@index([productId])
   @@index([platformId])
 }
 
 model SiteSetting {
-  id                String   @id @default("singleton")
+  id                String   @id @default(cuid())
+  organizationId    String   @unique
   siteName          String   @default("Affiliate App")
   tagline           String   @default("Kurasi Belanja Harian")
   heroDescription   String   @db.Text
   footerDescription String   @db.Text
   contactWhatsapp   String?
   contactEmail      String?
-  homepageTemplate  String   @default("minimal")
   updatedAt         DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }

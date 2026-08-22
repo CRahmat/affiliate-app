@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 
-export function getAllRoles() {
+export function getAllRoles(organizationId: string) {
   return prisma.role.findMany({
+    where: { organizationId },
     orderBy: { sortOrder: "asc" },
     select: {
       id: true,
@@ -14,8 +15,9 @@ export function getAllRoles() {
   });
 }
 
-export function getRoleOptions() {
+export function getRoleOptions(organizationId: string) {
   return prisma.role.findMany({
+    where: { organizationId },
     orderBy: { sortOrder: "asc" },
     select: { id: true, name: true },
   });

@@ -15,6 +15,7 @@ export async function getCurrentAdminId(): Promise<string | null> {
 
 export type CurrentAdmin = {
   id: string;
+  organizationId: string;
   name: string;
   email: string;
   role: { id: string; name: string; slug: string };
@@ -29,6 +30,7 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
     where: { id: userId },
     select: {
       id: true,
+      organizationId: true,
       name: true,
       email: true,
       role: {
@@ -45,6 +47,7 @@ export async function getCurrentAdmin(): Promise<CurrentAdmin | null> {
 
   return {
     id: user.id,
+    organizationId: user.organizationId,
     name: user.name,
     email: user.email,
     role: { id: user.role.id, name: user.role.name, slug: user.role.slug },

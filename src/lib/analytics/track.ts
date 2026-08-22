@@ -86,22 +86,16 @@ export function geoFromHeaders(headers: Headers): { country: string | null; city
   return { country, city };
 }
 
-export type PageType = "home" | "product" | "category" | "search" | "other";
+export type PageType = "product" | "brand" | "other";
 
 export function parsePath(path: string): { pageType: PageType; slug: string | null; searchTerm: string | null } {
-  const [pathname, queryString] = path.split("?");
-  const params = new URLSearchParams(queryString ?? "");
-  const searchTerm = params.get("q")?.trim() || null;
+  const [pathname] = path.split("?");
 
   if (pathname.startsWith("/produk/")) {
     return { pageType: "product", slug: pathname.slice("/produk/".length) || null, searchTerm: null };
   }
-  if (pathname === "/kategori" || pathname.startsWith("/kategori/")) {
-    return { pageType: "category", slug: null, searchTerm: null };
-  }
-  if (pathname === "/" || pathname.startsWith("/beranda")) {
-    if (searchTerm) return { pageType: "search", slug: null, searchTerm };
-    return { pageType: "home", slug: null, searchTerm: null };
+  if (pathname === "/merk" || pathname.startsWith("/merk/")) {
+    return { pageType: "brand", slug: null, searchTerm: null };
   }
   return { pageType: "other", slug: null, searchTerm: null };
 }

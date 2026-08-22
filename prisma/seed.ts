@@ -2,6 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { MENU_DEFINITIONS } from "../src/lib/menus";
 import { slugify } from "../src/lib/slugify";
+import { getDominantColor } from "../src/lib/dominantColor";
 
 const prisma = new PrismaClient();
 
@@ -9,8 +10,8 @@ const ADMIN_ROLE_PRIVILEGE_KEYS = [
   "dashboard",
   "analytics",
   "products",
-  "categories",
   "platforms",
+  "brands",
   "settings",
 ];
 
@@ -19,26 +20,43 @@ const platforms = [
   { name: "TikTok Shop", slug: "tiktok-shop", color: "black", sortOrder: 1 },
 ];
 
-const categories = [
-  { name: "Skincare", slug: "skincare", detailTemplate: "standard", themeKey: "blush-soft", sortOrder: 0 },
-  { name: "Elektronik", slug: "elektronik", detailTemplate: "spec", themeKey: "midnight-tech", sortOrder: 1 },
-  { name: "Fashion", slug: "fashion", detailTemplate: "visual", themeKey: "citrus-bold", sortOrder: 2 },
-  { name: "Rumah Tangga", slug: "rumah-tangga", detailTemplate: "standard", themeKey: "fresh-green", sortOrder: 3 },
-  { name: "Olahraga & Outdoor", slug: "olahraga-outdoor", detailTemplate: "visual", themeKey: "citrus-bold", sortOrder: 4 },
-  { name: "Ibu & Bayi", slug: "ibu-bayi", detailTemplate: "standard", themeKey: "blush-soft", sortOrder: 5 },
-  { name: "Otomotif", slug: "otomotif", detailTemplate: "spec", themeKey: "midnight-tech", sortOrder: 6 },
+const brands = [
+  {
+    name: "Glow Naturals",
+    slug: "glow-naturals",
+    logoUrl: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=200&q=80",
+    themeKey: "blush-soft",
+    sortOrder: 0,
+    categories: [
+      { name: "Serum & Treatment", slug: "serum-treatment", detailTemplate: "standard", themeKey: "blush-soft", sortOrder: 0 },
+      { name: "Cleanser & Sunscreen", slug: "cleanser-sunscreen", detailTemplate: "standard", themeKey: "blush-soft", sortOrder: 1 },
+    ],
+  },
+  {
+    name: "Artisan Bakery Co",
+    slug: "artisan-bakery",
+    logoUrl: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=200&q=80",
+    themeKey: "bakery-orange",
+    sortOrder: 1,
+    categories: [
+      { name: "Roti", slug: "roti", detailTemplate: "standard", themeKey: "bakery-orange", sortOrder: 0 },
+      { name: "Pastry & Kue", slug: "pastry-kue", detailTemplate: "standard", themeKey: "bakery-orange", sortOrder: 1 },
+    ],
+  },
 ];
 
 const products = [
   {
     name: "Serum Niacinamide 10% + Zinc 30ml",
-    categorySlug: "skincare",
+    categorySlug: "serum-treatment",
     platformSlug: "shopee",
+    brandSlug: "glow-naturals",
     price: 39000,
     compareAtPrice: 65000,
     badge: "Terlaris",
     imageUrl: "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=600&q=80",
     affiliateUrl: "https://shopee.co.id/",
+    extraPlatforms: [{ slug: "tiktok-shop", affiliateUrl: "https://shop.tiktok.com/view/product/serum-niacinamide" }],
     description:
       "Serum wajah dengan kombinasi Niacinamide 10% dan Zinc 1% untuk membantu mengontrol minyak berlebih, menyamarkan pori-pori, dan mencerahkan kulit kusam. Tekstur ringan, cepat menyerap, cocok dipakai pagi dan malam sebelum pelembap.",
     highlights: [
@@ -62,156 +80,10 @@ const products = [
     ],
   },
   {
-    name: "Wireless Earbuds TWS Bluetooth 5.3",
-    categorySlug: "elektronik",
-    platformSlug: "tiktok-shop",
-    price: 89000,
-    compareAtPrice: 199000,
-    badge: "Diskon",
-    imageUrl: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Earbuds TWS dengan Bluetooth 5.3 untuk koneksi lebih stabil dan hemat daya. Dilengkapi noise cancellation saat panggilan, kontrol sentuh, dan charging case ringkas yang muat di saku.",
-    highlights: [
-      "Koneksi stabil sampai jarak 10 meter",
-      "Baterai tahan hingga 6 jam pemakaian terus-menerus",
-      "Charging case menambah total 24 jam pemakaian",
-    ],
-    specifications: [
-      { label: "Versi Bluetooth", value: "5.3" },
-      { label: "Daya Tahan Baterai", value: "6 jam (+18 jam via case)" },
-      { label: "Waktu Pengisian", value: "1.5 jam full charge" },
-      { label: "Ketahanan Air", value: "IPX4" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1600294037681-c80b4cb5b434?w=700&q=80",
-      "https://images.unsplash.com/photo-1572569511254-d8f925fe2cbb?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Bagas A.", rating: 5, comment: "Suaranya jernih buat harga segini, bass-nya juga lumayan." },
-      { reviewerName: "Nadya K.", rating: 4, comment: "Koneksinya stabil, cuma case-nya agak besar." },
-    ],
-  },
-  {
-    name: "Kaos Oversized Unisex Cotton 24s",
-    categorySlug: "fashion",
-    platformSlug: "shopee",
-    price: 45000,
-    compareAtPrice: null,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
-    description:
-      "Kaos oversized berbahan cotton combed 24s yang adem dan tidak mudah melar. Potongan unisex, cocok untuk gaya kasual sehari-hari maupun dipadukan untuk streetwear look.",
-    highlights: [
-      "Bahan cotton combed 24s, adem dan menyerap keringat",
-      "Potongan oversized, nyaman untuk segala aktivitas",
-      "Jahitan rapi, tidak mudah melar setelah dicuci",
-    ],
-    specifications: [
-      { label: "Bahan", value: "Cotton Combed 24s" },
-      { label: "Ukuran Tersedia", value: "M, L, XL, XXL" },
-      { label: "Model", value: "Oversized Unisex" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=700&q=80",
-      "https://images.unsplash.com/photo-1503341504253-dff4815485f1?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Fajar R.", rating: 5, comment: "Bahannya tebal, gak nerawang. Ukuran pas sesuai chart." },
-      { reviewerName: "Melisa T.", rating: 5, comment: "Suka banget potongannya, dipakai buat jalan santai enak." },
-    ],
-  },
-  {
-    name: "Botol Minum Lipat Silikon 500ml",
-    categorySlug: "rumah-tangga",
-    platformSlug: "tiktok-shop",
-    price: 25000,
-    compareAtPrice: 40000,
-    badge: "Baru",
-    imageUrl: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Botol minum silikon food-grade yang bisa dilipat untuk menghemat ruang saat tidak dipakai. Praktis dibawa traveling, olahraga, atau kegiatan luar ruangan lainnya.",
-    highlights: [
-      "Silikon food-grade, aman dan bebas BPA",
-      "Bisa dilipat, hemat ruang di tas",
-      "Ringan, cocok dibawa saat olahraga atau traveling",
-    ],
-    specifications: [
-      { label: "Kapasitas", value: "500ml" },
-      { label: "Material", value: "Silikon Food-Grade" },
-      { label: "Berat", value: "90 gram" },
-    ],
-    images: ["https://images.unsplash.com/photo-1523362628745-0c100150b504?w=700&q=80"],
-    reviews: [
-      { reviewerName: "Yusuf H.", rating: 4, comment: "Praktis banget buat dibawa naik gunung, ringan dan gak makan tempat." },
-    ],
-  },
-  {
-    name: "Power Bank 10000mAh Fast Charging",
-    categorySlug: "elektronik",
-    platformSlug: "shopee",
-    price: 129000,
-    compareAtPrice: 189000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1609091839311-d5365f9ff1c5?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
-    description:
-      "Power bank 10000mAh dengan dukungan fast charging 18W, cukup untuk mengisi daya smartphone hingga 2 kali penuh. Bodi ringkas dengan indikator LED untuk memantau sisa daya.",
-    highlights: [
-      "Fast charging 18W, mengisi lebih cepat",
-      "Kapasitas 10000mAh, cukup untuk 2x full charge",
-      "Bodi ringkas dan ringan untuk dibawa bepergian",
-    ],
-    specifications: [
-      { label: "Kapasitas", value: "10000mAh" },
-      { label: "Daya Output", value: "18W Fast Charging" },
-      { label: "Port", value: "USB-A x2, USB-C x1" },
-      { label: "Berat", value: "210 gram" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1618410320928-25228d811631?w=700&q=80",
-      "https://images.unsplash.com/photo-1583863788434-e58a36330cf0?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Andra W.", rating: 5, comment: "Ngecas cepet, bodinya juga gak berat buat dibawa kerja." },
-    ],
-  },
-  {
-    name: "Sepatu Sneakers Running Ringan",
-    categorySlug: "fashion",
-    platformSlug: "tiktok-shop",
-    price: 159000,
-    compareAtPrice: 259000,
-    badge: "Terlaris",
-    imageUrl: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Sepatu sneakers running dengan bahan mesh breathable dan sol empuk yang meredam benturan. Ringan dipakai untuk lari, jalan kaki, atau aktivitas kasual sehari-hari.",
-    highlights: [
-      "Bahan mesh breathable, kaki tetap adem",
-      "Sol empuk meredam benturan saat lari",
-      "Desain ringan, nyaman dipakai seharian",
-    ],
-    specifications: [
-      { label: "Bahan Upper", value: "Mesh Breathable" },
-      { label: "Ukuran Tersedia", value: "39-44" },
-      { label: "Berat Sepasang", value: "±480 gram" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1560769629-975ec94e6a86?w=700&q=80",
-      "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Doni P.", rating: 5, comment: "Empuk banget buat lari pagi, ukurannya juga pas." },
-      { reviewerName: "Citra L.", rating: 4, comment: "Modelnya kece, tapi warnanya sedikit beda dari foto." },
-    ],
-  },
-  {
     name: "Sunscreen Gel SPF 50 PA++++ 40ml",
-    categorySlug: "skincare",
+    categorySlug: "cleanser-sunscreen",
     platformSlug: "shopee",
+    brandSlug: "glow-naturals",
     price: 49000,
     compareAtPrice: 75000,
     badge: "Terlaris",
@@ -241,8 +113,9 @@ const products = [
   },
   {
     name: "Facial Wash Gentle Cleanser 100ml",
-    categorySlug: "skincare",
+    categorySlug: "cleanser-sunscreen",
     platformSlug: "tiktok-shop",
+    brandSlug: "glow-naturals",
     price: 32000,
     compareAtPrice: null,
     badge: null,
@@ -266,326 +139,135 @@ const products = [
     ],
   },
   {
-    name: "Smartwatch Fitness Tracker Layar AMOLED",
-    categorySlug: "elektronik",
+    name: "Roti Sourdough Artisan 500g",
+    categorySlug: "roti",
     platformSlug: "shopee",
-    price: 199000,
-    compareAtPrice: 349000,
-    badge: "Diskon",
-    imageUrl: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80",
+    brandSlug: "artisan-bakery",
+    price: 45000,
+    compareAtPrice: 60000,
+    badge: "Terlaris",
+    imageUrl: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=80",
     affiliateUrl: "https://shopee.co.id/",
     description:
-      "Smartwatch dengan layar AMOLED yang tajam, dilengkapi fitur pelacak detak jantung, kadar oksigen, dan aktivitas olahraga. Baterai tahan lama dan tahan cipratan air untuk pemakaian sehari-hari.",
+      "Roti sourdough dibuat dengan fermentasi alami selama 24 jam, menghasilkan kulit renyah dan tekstur dalam yang lembut dengan rasa sedikit asam khas sourdough. Dipanggang segar setiap hari.",
     highlights: [
-      "Layar AMOLED terang dan jernih",
-      "Pelacak detak jantung & SpO2 real-time",
-      "Baterai tahan hingga 7 hari pemakaian normal",
+      "Fermentasi alami 24 jam tanpa ragi instan",
+      "Kulit renyah, tekstur dalam lembut dan berongga",
+      "Tanpa bahan pengawet",
     ],
     specifications: [
-      { label: "Layar", value: "1.43\" AMOLED" },
-      { label: "Ketahanan Baterai", value: "±7 hari" },
-      { label: "Ketahanan Air", value: "IP68" },
-      { label: "Konektivitas", value: "Bluetooth 5.0" },
+      { label: "Berat", value: "500 gram" },
+      { label: "Bahan Utama", value: "Tepung terigu, ragi alami, garam" },
+      { label: "Masa Simpan", value: "3 hari suhu ruang" },
     ],
-    images: [
-      "https://images.unsplash.com/photo-1579586337278-3befd40fd17a?w=700&q=80",
-      "https://images.unsplash.com/photo-1544117519-31a4b719223d?w=700&q=80",
-    ],
+    images: ["https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=700&q=80"],
     reviews: [
-      { reviewerName: "Rangga S.", rating: 5, comment: "Layarnya jernih banget buat harga segini, fitur olahraganya lengkap." },
-      { reviewerName: "Fitri N.", rating: 4, comment: "Baterainya awet, cuma aplikasi pendampingnya kadang lag." },
+      { reviewerName: "Budi S.", rating: 5, comment: "Kulitnya krispi banget, dalemnya lembut. Enak buat sarapan." },
     ],
   },
   {
-    name: "Tas Selempang Kanvas Unisex",
-    categorySlug: "fashion",
+    name: "Croissant Butter Klasik (isi 4)",
+    categorySlug: "pastry-kue",
     platformSlug: "tiktok-shop",
-    price: 69000,
-    compareAtPrice: 99000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1591561954557-26941169b49e?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Tas selempang berbahan kanvas tebal dengan banyak kompartemen, cukup untuk dompet, HP, dan botol minum. Desain simpel cocok dipakai harian maupun jalan-jalan.",
-    highlights: [
-      "Bahan kanvas tebal, awet dan tidak mudah sobek",
-      "Banyak kompartemen, muat barang bawaan harian",
-      "Tali adjustable, nyaman dipakai selempang",
-    ],
-    specifications: [
-      { label: "Bahan", value: "Kanvas Tebal" },
-      { label: "Dimensi", value: "25 x 8 x 20 cm" },
-      { label: "Model", value: "Selempang Unisex" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=700&q=80",
-      "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Bima K.", rating: 5, comment: "Muat banyak barang, bahannya juga tebal ga murahan." },
-    ],
-  },
-  {
-    name: "Rak Serbaguna Lipat 3 Susun",
-    categorySlug: "rumah-tangga",
-    platformSlug: "shopee",
-    price: 89000,
-    compareAtPrice: 135000,
-    badge: "Baru",
-    imageUrl: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
-    description:
-      "Rak serbaguna 3 susun yang bisa dilipat untuk menghemat ruang penyimpanan. Cocok untuk dapur, kamar, atau kamar mandi — praktis dipindah dan dirakit tanpa alat tambahan.",
-    highlights: [
-      "Bisa dilipat, hemat tempat saat tidak dipakai",
-      "3 susun, muat banyak barang",
-      "Rakit tanpa alat tambahan",
-    ],
-    specifications: [
-      { label: "Jumlah Susun", value: "3 tingkat" },
-      { label: "Material", value: "Besi + Plastik ABS" },
-      { label: "Dimensi", value: "40 x 29 x 66 cm" },
-    ],
-    images: ["https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=700&q=80"],
-    reviews: [
-      { reviewerName: "Indra T.", rating: 4, comment: "Kokoh dan gampang dirakit, cocok buat dapur kecil." },
-      { reviewerName: "Lestari W.", rating: 5, comment: "Praktis bisa dilipat kalau lagi ga dipakai." },
-    ],
-  },
-  {
-    name: "Set Alat Masak Anti Lengket 5pcs",
-    categorySlug: "rumah-tangga",
-    platformSlug: "tiktok-shop",
-    price: 149000,
-    compareAtPrice: 219000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1590794056226-79ef3a8147e1?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Set 5 alat masak dengan lapisan anti lengket berkualitas, tahan panas, dan mudah dibersihkan. Cukup untuk kebutuhan memasak sehari-hari mulai dari menggoreng hingga menumis.",
-    highlights: [
-      "Lapisan anti lengket, hemat minyak",
-      "Gagang tahan panas, aman digenggam",
-      "Mudah dibersihkan, tidak mudah gosong",
-    ],
-    specifications: [
-      { label: "Isi Set", value: "5 pieces" },
-      { label: "Material", value: "Aluminium + Coating Anti Lengket" },
-      { label: "Kompatibel", value: "Kompor gas & listrik" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1556909114-44e3e70034e2?w=700&q=80",
-      "https://images.unsplash.com/photo-1585515320310-259814833e62?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Nurul H.", rating: 5, comment: "Anti lengketnya beneran awet, udah 2 bulan masih mulus." },
-    ],
-  },
-  {
-    name: "Matras Yoga Anti Slip 8mm",
-    categorySlug: "olahraga-outdoor",
-    platformSlug: "shopee",
+    brandSlug: "artisan-bakery",
     price: 55000,
-    compareAtPrice: 89000,
-    badge: "Terlaris",
-    imageUrl: "https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
+    compareAtPrice: null,
+    badge: null,
+    imageUrl: "https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=600&q=80",
+    affiliateUrl: "https://shop.tiktok.com/",
     description:
-      "Matras yoga dengan ketebalan 8mm yang empuk untuk melindungi sendi, permukaan anti slip untuk pegangan lebih aman saat olahraga. Ringan dan mudah digulung untuk dibawa ke mana saja.",
+      "Croissant dengan lapisan mentega Eropa yang dilipat berkali-kali sehingga menghasilkan tekstur berlapis, renyah di luar dan lembut di dalam. Dipanggang segar setiap pagi.",
     highlights: [
-      "Permukaan anti slip, aman untuk pose menantang",
-      "Ketebalan 8mm, nyaman untuk lutut dan siku",
-      "Ringan dan mudah digulung, praktis dibawa",
+      "Mentega Eropa kualitas premium",
+      "Lapisan berlapis khas croissant Prancis",
+      "Dipanggang segar setiap hari",
     ],
     specifications: [
-      { label: "Ketebalan", value: "8mm" },
-      { label: "Dimensi", value: "183 x 61 cm" },
-      { label: "Material", value: "NBR Foam" },
-      { label: "Berat", value: "±650 gram" },
+      { label: "Isi", value: "4 pieces" },
+      { label: "Bahan Utama", value: "Tepung terigu, mentega Eropa, ragi" },
     ],
-    images: [
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?w=700&q=80",
-      "https://images.unsplash.com/photo-1591291621164-2c6367723315?w=700&q=80",
-    ],
+    images: ["https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=700&q=80"],
     reviews: [
-      { reviewerName: "Ayu D.", rating: 5, comment: "Empuk tapi tetep stabil, ga licin walau lagi keringetan." },
-      { reviewerName: "Tania R.", rating: 5, comment: "Worth it banget, tebal dan warnanya bagus." },
+      { reviewerName: "Sinta W.", rating: 5, comment: "Butter-nya berasa banget, renyah di luar lembut di dalam." },
     ],
   },
   {
-    name: "Resistance Band Set 5 Level",
-    categorySlug: "olahraga-outdoor",
-    platformSlug: "tiktok-shop",
-    price: 39000,
-    compareAtPrice: 65000,
+    name: "Cookies Coklat Chip Premium (isi 6)",
+    categorySlug: "pastry-kue",
+    platformSlug: "shopee",
+    brandSlug: "artisan-bakery",
+    price: 38000,
+    compareAtPrice: 50000,
     badge: "Diskon",
-    imageUrl: "https://images.unsplash.com/photo-1598289431512-b97b0917affc?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Set resistance band dengan 5 level ketahanan berbeda untuk latihan kekuatan otot di rumah. Cocok untuk pemanasan, latihan rehabilitasi, hingga home workout harian.",
-    highlights: [
-      "5 level resistensi, sesuaikan dengan kemampuan",
-      "Ringkas, bisa dibawa latihan di mana saja",
-      "Cocok untuk pemula hingga tingkat lanjut",
-    ],
-    specifications: [
-      { label: "Isi Set", value: "5 band (level berbeda)" },
-      { label: "Material", value: "Karet Lateks" },
-      { label: "Kemasan", value: "Pouch travel-friendly" },
-    ],
-    images: ["https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=700&q=80"],
-    reviews: [
-      { reviewerName: "Reza F.", rating: 4, comment: "Bahannya kuat, enak buat latihan kaki dan bahu di rumah." },
-    ],
-  },
-  {
-    name: "Tas Ransel Hiking Waterproof 40L",
-    categorySlug: "olahraga-outdoor",
-    platformSlug: "shopee",
-    price: 179000,
-    compareAtPrice: 279000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1501554728187-ce583db33af7?w=600&q=80",
+    imageUrl: "https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=600&q=80",
     affiliateUrl: "https://shopee.co.id/",
     description:
-      "Tas ransel hiking berkapasitas 40L dengan bahan waterproof, dilengkapi banyak kompartemen dan rain cover. Cocok untuk pendakian, camping, atau traveling jangka panjang.",
+      "Cookies dengan potongan choco chip melimpah, bagian luar renyah dan bagian tengah tetap lembut (chewy). Dipanggang dalam batch kecil supaya kualitas tetap terjaga.",
     highlights: [
-      "Bahan waterproof, aman dari hujan",
-      "Kapasitas 40L, muat perlengkapan hiking lengkap",
-      "Dilengkapi rain cover dan banyak kompartemen",
+      "Choco chip melimpah di setiap gigitan",
+      "Tekstur chewy di tengah, renyah di pinggir",
+      "Dipanggang dalam batch kecil setiap hari",
     ],
     specifications: [
-      { label: "Kapasitas", value: "40 Liter" },
-      { label: "Material", value: "Nylon Waterproof" },
-      { label: "Berat Kosong", value: "±1.2 kg" },
+      { label: "Isi", value: "6 pieces" },
+      { label: "Bahan Utama", value: "Tepung terigu, mentega, choco chip" },
     ],
-    images: [
-      "https://images.unsplash.com/photo-1622260614153-03223fb72052?w=700&q=80",
-      "https://images.unsplash.com/photo-1533692328991-08159ff19fca?w=700&q=80",
-    ],
+    images: ["https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=700&q=80"],
     reviews: [
-      { reviewerName: "Yoga P.", rating: 5, comment: "Dipakai naik gunung 3 hari 2 malam, muat semua perlengkapan." },
-      { reviewerName: "Dewi S.", rating: 4, comment: "Kuat dan nyaman di punggung, cuma resletingnya agak kecil." },
+      { reviewerName: "Rian A.", rating: 5, comment: "Choco chip-nya banyak banget, teksturnya pas, ga terlalu keras." },
     ],
   },
   {
-    name: "Baby Carrier Ergonomis Multifungsi",
-    categorySlug: "ibu-bayi",
+    name: "Roti Gandum Utuh 400g",
+    categorySlug: "roti",
     platformSlug: "tiktok-shop",
-    price: 129000,
-    compareAtPrice: 199000,
-    badge: "Terlaris",
-    imageUrl: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=600&q=80",
+    brandSlug: "artisan-bakery",
+    price: 40000,
+    compareAtPrice: null,
+    badge: null,
+    imageUrl: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=600&q=80",
     affiliateUrl: "https://shop.tiktok.com/",
     description:
-      "Gendongan bayi ergonomis dengan penyangga punggung dan pinggang untuk mengurangi pegal saat menggendong lama. Bisa dipakai dalam beberapa posisi sesuai usia bayi.",
+      "Roti gandum utuh dengan serat tinggi, cocok untuk sarapan sehat atau teman diet. Tekstur padat dengan rasa gandum yang khas, tanpa pemanis buatan.",
     highlights: [
-      "Desain ergonomis, mengurangi pegal di punggung",
-      "Bisa dipakai beberapa posisi gendong",
-      "Bahan breathable, nyaman untuk bayi",
+      "Serat tinggi dari gandum utuh",
+      "Tanpa pemanis buatan",
+      "Cocok untuk sarapan sehat",
     ],
     specifications: [
-      { label: "Berat Bayi Direkomendasikan", value: "3.5 - 15 kg" },
-      { label: "Material", value: "Katun Breathable" },
-      { label: "Posisi Gendong", value: "Depan, Samping, Belakang" },
+      { label: "Berat", value: "400 gram" },
+      { label: "Bahan Utama", value: "Tepung gandum utuh, ragi alami" },
     ],
-    images: [
-      "https://images.unsplash.com/photo-1522771930-78848d9293e8?w=700&q=80",
-      "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?w=700&q=80",
-    ],
+    images: ["https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=700&q=80"],
     reviews: [
-      { reviewerName: "Ratna I.", rating: 5, comment: "Punggung ga pegel lagi walau gendong lama, anak juga nyaman." },
-    ],
-  },
-  {
-    name: "Botol Susu Bayi Anti Kolik Set 2pcs",
-    categorySlug: "ibu-bayi",
-    platformSlug: "shopee",
-    price: 65000,
-    compareAtPrice: 95000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1607435097405-db48f377bff6?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
-    description:
-      "Set 2 botol susu dengan sistem anti kolik yang membantu mengurangi udara masuk saat bayi menyusu, sehingga mengurangi risiko kembung dan rewel setelah minum.",
-    highlights: [
-      "Sistem anti kolik, kurangi risiko kembung",
-      "Material BPA-free, aman untuk bayi",
-      "Dot silikon lembut menyerupai puting asli",
-    ],
-    specifications: [
-      { label: "Isi Set", value: "2 botol @150ml" },
-      { label: "Material", value: "PP BPA-Free" },
-      { label: "Usia", value: "0-6 bulan" },
-    ],
-    images: ["https://images.unsplash.com/photo-1600091166971-7f9faad6c1e2?w=700&q=80"],
-    reviews: [
-      { reviewerName: "Melati A.", rating: 5, comment: "Bayi jadi jarang gumoh setelah pakai botol ini." },
-      { reviewerName: "Siti R.", rating: 4, comment: "Bagus, cuma dotnya agak keras di awal pemakaian." },
-    ],
-  },
-  {
-    name: "Vacuum Cleaner Mobil Mini Portable",
-    categorySlug: "otomotif",
-    platformSlug: "tiktok-shop",
-    price: 79000,
-    compareAtPrice: 125000,
-    badge: "Diskon",
-    imageUrl: "https://images.unsplash.com/photo-1601362840469-51e4d8d58785?w=600&q=80",
-    affiliateUrl: "https://shop.tiktok.com/",
-    description:
-      "Vacuum cleaner mini portable dengan daya hisap kuat untuk membersihkan debu dan remah-remah di interior mobil. Ringan, dilengkapi kabel panjang dan beberapa nozzle tambahan.",
-    highlights: [
-      "Daya hisap kuat untuk debu dan remah",
-      "Bodi ringkas, mudah disimpan di mobil",
-      "Dilengkapi nozzle tambahan untuk sudut sempit",
-    ],
-    specifications: [
-      { label: "Daya", value: "12V (colokan mobil)" },
-      { label: "Panjang Kabel", value: "4.5 meter" },
-      { label: "Berat", value: "±450 gram" },
-    ],
-    images: [
-      "https://images.unsplash.com/photo-1605559911160-a3d95d213904?w=700&q=80",
-      "https://images.unsplash.com/photo-1560958089-b8a1929cea89?w=700&q=80",
-    ],
-    reviews: [
-      { reviewerName: "Agus W.", rating: 4, comment: "Lumayan kuat buat bersihin sela-sela jok, kabelnya panjang." },
-    ],
-  },
-  {
-    name: "Car Charger Fast Charging Dual USB 36W",
-    categorySlug: "otomotif",
-    platformSlug: "shopee",
-    price: 35000,
-    compareAtPrice: 55000,
-    badge: null,
-    imageUrl: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?w=600&q=80",
-    affiliateUrl: "https://shopee.co.id/",
-    description:
-      "Charger mobil dengan 2 port USB fast charging 36W, cukup untuk mengisi daya 2 perangkat sekaligus dengan cepat. Bodi kompak dengan indikator LED biru.",
-    highlights: [
-      "Fast charging 36W, isi daya 2 perangkat sekaligus",
-      "Bodi kompak, tidak menutupi colokan lain",
-      "Dilengkapi proteksi arus berlebih",
-    ],
-    specifications: [
-      { label: "Daya Output", value: "36W (Dual USB)" },
-      { label: "Input", value: "12-24V DC" },
-      { label: "Proteksi", value: "Over-current & Over-heat" },
-    ],
-    images: ["https://images.unsplash.com/photo-1517420704952-d9f39e95b43e?w=700&q=80"],
-    reviews: [
-      { reviewerName: "Hendra S.", rating: 5, comment: "Ngecas cepet buat 2 HP sekaligus, ga bikin mobil pop up colokannya." },
+      { reviewerName: "Maya P.", rating: 4, comment: "Enak buat diet, kenyang lebih lama dibanding roti putih biasa." },
     ],
   },
 ];
 
 async function main() {
+  const org = await prisma.organization.upsert({
+    where: { id: "demo-org" },
+    create: { id: "demo-org", name: "Demo Store" },
+    update: { name: "Demo Store" },
+  });
+  const organizationId = org.id;
+
+  await prisma.domain.upsert({
+    where: { hostname: "localhost" },
+    create: { hostname: "localhost", organizationId },
+    update: { organizationId },
+  });
+  await prisma.domain.upsert({
+    where: { hostname: "localhost:3000" },
+    create: { hostname: "localhost:3000", organizationId },
+    update: { organizationId },
+  });
+
   await prisma.siteSetting.upsert({
-    where: { id: "singleton" },
+    where: { organizationId },
     create: {
-      id: "singleton",
+      organizationId,
       siteName: "Affiliate App",
       tagline: "Kurasi Belanja Harian",
       heroDescription:
@@ -598,22 +280,9 @@ async function main() {
 
   for (const platform of platforms) {
     await prisma.platform.upsert({
-      where: { slug: platform.slug },
-      create: platform,
+      where: { organizationId_slug: { organizationId, slug: platform.slug } },
+      create: { ...platform, organizationId },
       update: platform,
-    });
-  }
-
-  for (const category of categories) {
-    await prisma.category.upsert({
-      where: { slug: category.slug },
-      create: category,
-      update: {
-        name: category.name,
-        detailTemplate: category.detailTemplate,
-        themeKey: category.themeKey,
-        sortOrder: category.sortOrder,
-      },
     });
   }
 
@@ -628,8 +297,9 @@ async function main() {
   const adminPrivileges = allPrivileges.filter((p) => ADMIN_ROLE_PRIVILEGE_KEYS.includes(p.key));
 
   const superAdminRole = await prisma.role.upsert({
-    where: { slug: "super-admin" },
+    where: { organizationId_slug: { organizationId, slug: "super-admin" } },
     create: {
+      organizationId,
       name: "Super Admin",
       slug: "super-admin",
       description: "Akses penuh ke seluruh menu CMS.",
@@ -640,8 +310,9 @@ async function main() {
   });
 
   const adminRole = await prisma.role.upsert({
-    where: { slug: "admin" },
+    where: { organizationId_slug: { organizationId, slug: "admin" } },
     create: {
+      organizationId,
       name: "Admin",
       slug: "admin",
       description: "Kelola katalog produk, tanpa akses Pengguna/Role/Privilege.",
@@ -671,6 +342,7 @@ async function main() {
   await prisma.adminUser.upsert({
     where: { email: adminEmail },
     create: {
+      organizationId,
       name: adminName,
       email: adminEmail,
       roleId: superAdminRole.id,
@@ -679,20 +351,64 @@ async function main() {
     update: {},
   });
 
+  for (const { categories, ...brand } of brands) {
+    const savedBrand = await prisma.brand.upsert({
+      where: { organizationId_slug: { organizationId, slug: brand.slug } },
+      create: { ...brand, organizationId },
+      update: {
+        name: brand.name,
+        logoUrl: brand.logoUrl,
+        themeKey: brand.themeKey,
+        sortOrder: brand.sortOrder,
+      },
+    });
+
+    for (const category of categories) {
+      await prisma.category.upsert({
+        where: { brandId_slug: { brandId: savedBrand.id, slug: category.slug } },
+        create: { ...category, organizationId, brandId: savedBrand.id },
+        update: {
+          name: category.name,
+          detailTemplate: category.detailTemplate,
+          themeKey: category.themeKey,
+          sortOrder: category.sortOrder,
+        },
+      });
+    }
+  }
+
   for (const [index, product] of products.entries()) {
-    const category = await prisma.category.findUniqueOrThrow({ where: { slug: product.categorySlug } });
-    const platform = await prisma.platform.findUniqueOrThrow({ where: { slug: product.platformSlug } });
+    const brand = await prisma.brand.findFirstOrThrow({
+      where: { organizationId, slug: product.brandSlug },
+    });
+    const category = await prisma.category.findFirstOrThrow({
+      where: { brandId: brand.id, slug: product.categorySlug },
+    });
     const slug = slugify(product.name);
+    const dominantColor = await getDominantColor(product.imageUrl);
+
+    const extraPlatforms =
+      (product as { extraPlatforms?: { slug: string; affiliateUrl: string }[] }).extraPlatforms ?? [];
+    const platformEntries = [{ slug: product.platformSlug, affiliateUrl: product.affiliateUrl }, ...extraPlatforms];
+    const platformLinks = await Promise.all(
+      platformEntries.map(async (entry, linkIndex) => {
+        const platform = await prisma.platform.findFirstOrThrow({
+          where: { organizationId, slug: entry.slug },
+        });
+        return { platformId: platform.id, affiliateUrl: entry.affiliateUrl, sortOrder: linkIndex };
+      })
+    );
 
     const sharedData = {
+      organizationId,
       name: product.name,
       categoryId: category.id,
-      platformId: platform.id,
+      brandId: brand.id,
       price: product.price,
       compareAtPrice: product.compareAtPrice,
       badge: product.badge,
       imageUrl: product.imageUrl,
-      affiliateUrl: product.affiliateUrl,
+      dominantColor,
       description: product.description,
       highlights: product.highlights,
       specifications: product.specifications,
@@ -700,7 +416,7 @@ async function main() {
     };
 
     await prisma.product.upsert({
-      where: { slug },
+      where: { organizationId_slug: { organizationId, slug } },
       create: {
         ...sharedData,
         slug,
@@ -708,6 +424,7 @@ async function main() {
         reviews: {
           create: product.reviews.map((review, reviewIndex) => ({ ...review, sortOrder: reviewIndex })),
         },
+        platformLinks: { create: platformLinks },
       },
       update: {
         ...sharedData,
@@ -719,6 +436,219 @@ async function main() {
           deleteMany: {},
           create: product.reviews.map((review, reviewIndex) => ({ ...review, sortOrder: reviewIndex })),
         },
+        platformLinks: {
+          deleteMany: {},
+          create: platformLinks,
+        },
+      },
+    });
+  }
+
+  const glowNaturals = await prisma.brand.findFirst({ where: { organizationId, slug: "glow-naturals" } });
+  if (glowNaturals) {
+    const brandProducts = await prisma.product.findMany({
+      where: { brandId: glowNaturals.id },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true },
+    });
+
+    await prisma.brand.update({
+      where: { id: glowNaturals.id },
+      data: {
+        blocks: [
+          {
+            id: "blk_hero",
+            type: "hero",
+            data: {
+              heading: "Glow Naturals",
+              subheading: "Perawatan kulit berbahan alami untuk kulit sehat dan bercahaya setiap hari.",
+              ctaLabel: "Belanja Sekarang",
+              ctaHref: "/merk/glow-naturals",
+              accentColor: null,
+              productIds: brandProducts.map((p) => p.id),
+            },
+          },
+          {
+            id: "blk_story",
+            type: "story",
+            data: {
+              heading: "Cerita Kami",
+              body: "Glow Naturals lahir dari keinginan menghadirkan skincare yang efektif tanpa bahan berbahaya. Setiap produk diformulasikan dengan bahan aktif teruji, bebas paraben, dan aman untuk kulit sensitif.",
+              imageUrl: "https://images.unsplash.com/photo-1571781926291-c477ebfd024b?w=900&q=80",
+              imagePosition: "left",
+            },
+          },
+          {
+            id: "blk_featured",
+            type: "featuredProducts",
+            data: {
+              heading: "Produk Unggulan",
+              subheading: "Pilihan favorit pelanggan Glow Naturals",
+              productIds: brandProducts.map((p) => p.id),
+            },
+          },
+          {
+            id: "blk_all",
+            type: "allProducts",
+            data: { heading: "Semua Produk Glow Naturals", subheading: "Jelajahi seluruh koleksi kami" },
+          },
+          {
+            id: "blk_gallery",
+            type: "gallery",
+            data: {
+              heading: "Galeri",
+              images: [
+                "https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=700&q=80",
+                "https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?w=700&q=80",
+                "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=700&q=80",
+              ],
+            },
+          },
+          {
+            id: "blk_testimonial",
+            type: "testimonial",
+            data: {
+              heading: "Kata Mereka",
+              items: [
+                { name: "Wulan A.", quote: "Kulit jadi lebih cerah dan gak kusam lagi setelah rutin pakai.", rating: 5 },
+                { name: "Sri M.", quote: "Facial wash-nya lembut banget, cocok buat kulit sensitif.", rating: 5 },
+              ],
+            },
+          },
+          {
+            id: "blk_cta",
+            type: "cta",
+            data: {
+              heading: "Mulai Rutinitas Glow-mu Hari Ini",
+              subheading: "Dapatkan kulit sehat bercahaya dengan produk pilihan Glow Naturals.",
+              buttonLabel: "Lihat Semua Produk",
+              buttonHref: "/merk/glow-naturals",
+            },
+          },
+        ],
+      },
+    });
+  }
+
+  const artisanBakery = await prisma.brand.findFirst({ where: { organizationId, slug: "artisan-bakery" } });
+  if (artisanBakery) {
+    const bakeryProducts = await prisma.product.findMany({
+      where: { brandId: artisanBakery.id },
+      orderBy: { sortOrder: "asc" },
+      select: { id: true },
+    });
+
+    await prisma.brand.update({
+      where: { id: artisanBakery.id },
+      data: {
+        blocks: [
+          {
+            id: "bk_hero",
+            type: "hero",
+            data: {
+              heading: "Artisan Bakery Co",
+              subheading: "Roti dan pastry dipanggang segar setiap hari dari bahan-bahan pilihan tanpa pengawet.",
+              ctaLabel: "Pesan Sekarang",
+              ctaHref: "/merk/artisan-bakery",
+              accentColor: null,
+              productIds: bakeryProducts.map((p) => p.id),
+            },
+          },
+          {
+            id: "bk_story",
+            type: "story",
+            data: {
+              heading: "Tentang Kami",
+              body: "Dari perpaduan tepung pilihan dan fermentasi alami, lahir roti dan pastry yang dipanggang segar setiap pagi. Kami percaya kualitas datang dari bahan yang jujur dan proses yang tidak terburu-buru.",
+              imageUrl: "",
+              imagePosition: "left",
+            },
+          },
+          {
+            id: "bk_gallery",
+            type: "gallery",
+            data: {
+              heading: "Dari Dapur Kami",
+              images: [
+                "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=700&q=80",
+                "https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=700&q=80",
+                "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=700&q=80",
+                "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=700&q=80",
+              ],
+            },
+          },
+          {
+            id: "bk_ingredients",
+            type: "ingredients",
+            data: {
+              heading: "Bagaimana Roti Kami Dibuat",
+              items: [
+                { name: "Tepung Terigu Protein Tinggi", description: "Menghasilkan tekstur roti yang lembut dan mengembang sempurna.", imageUrl: "" },
+                { name: "Ragi Alami (Sourdough Starter)", description: "Difermentasi lebih dari 24 jam untuk rasa dan aroma khas.", imageUrl: "" },
+                { name: "Mentega Eropa", description: "Memberi rasa gurih dan lapisan renyah pada pastry.", imageUrl: "" },
+                { name: "Madu Murni", description: "Pemanis alami tanpa gula rafinasi tambahan.", imageUrl: "" },
+              ],
+            },
+          },
+          {
+            id: "bk_featured",
+            type: "featuredProducts",
+            data: {
+              heading: "Favorit Pelanggan",
+              subheading: "Produk paling banyak dipesan minggu ini",
+              productIds: bakeryProducts.map((p) => p.id),
+            },
+          },
+          {
+            id: "bk_chef1",
+            type: "profileSpotlight",
+            data: {
+              name: "Dapur yang Menjaga Setiap Detail",
+              role: "Proses Pembuatan",
+              body: "Setiap adonan diuleni dan difermentasi dengan waktu yang cukup — tidak dipercepat — supaya rasa dan tekstur yang dihasilkan konsisten setiap hari.",
+              imageUrl: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=900&q=80",
+              badgeLabel: "Dipanggang Segar",
+              ctaLabel: "Pesan Sekarang",
+              ctaHref: "/merk/artisan-bakery",
+              imagePosition: "left",
+            },
+          },
+          {
+            id: "bk_chef2",
+            type: "profileSpotlight",
+            data: {
+              name: "Bahan Jujur, Tanpa Jalan Pintas",
+              role: "Filosofi Kami",
+              body: "Tidak ada pengawet, tidak ada pemanis buatan. Kami memilih bahan berkualitas dan membiarkan waktu bekerja untuk menghasilkan rasa terbaik.",
+              imageUrl: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=900&q=80",
+              badgeLabel: "Tanpa Pengawet",
+              ctaLabel: "Lihat Koleksi",
+              ctaHref: "/merk/artisan-bakery",
+              imagePosition: "right",
+            },
+          },
+          {
+            id: "bk_testimonial",
+            type: "testimonial",
+            data: {
+              heading: "Kata Pelanggan Kami",
+              items: [
+                { name: "Chris W.", quote: "Sourdough-nya juara, kulitnya krispi banget dan tahan lama.", rating: 5 },
+                { name: "Thomas H.", quote: "Croissant-nya se-enak yang di kafe langganan saya, malah lebih murah.", rating: 5 },
+              ],
+            },
+          },
+          {
+            id: "bk_cta",
+            type: "cta",
+            data: {
+              heading: "Lapar? Pesan Roti Favoritmu Sekarang",
+              subheading: "Dipanggang segar setiap hari, dikirim langsung ke rumahmu.",
+              buttonLabel: "Belanja Sekarang",
+              buttonHref: "/merk/artisan-bakery",
+            },
+          },
+        ],
       },
     });
   }

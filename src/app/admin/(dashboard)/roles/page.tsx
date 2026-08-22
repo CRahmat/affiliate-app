@@ -11,7 +11,7 @@ export default async function AdminRolesPage() {
   const admin = await requireAdmin();
   if (!hasPrivilege(admin, "roles")) return <AccessDenied />;
 
-  const [roles, privileges] = await Promise.all([getAllRoles(), getAllPrivileges()]);
+  const [roles, privileges] = await Promise.all([getAllRoles(admin.organizationId), getAllPrivileges()]);
 
   return <RolesManager roles={roles} privileges={privileges} />;
 }

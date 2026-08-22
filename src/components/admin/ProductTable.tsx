@@ -31,15 +31,18 @@ export type ProductListItem = {
   compareAtPrice: number | null;
   badge: string | null;
   imageUrl: string;
-  affiliateUrl: string;
   categoryId: string;
-  platformId: string;
+  brandId: string;
   description: string | null;
   highlights: string[];
   specifications: { label: string; value: string }[];
   images: string[];
   category: { name: string };
-  platform: { name: string; color: string };
+  platformLinks: {
+    platformId: string;
+    affiliateUrl: string;
+    platform: { name: string; color: string };
+  }[];
   reviews: {
     id: string;
     reviewerName: string;
@@ -173,11 +176,14 @@ function SortableRow({
         <p className="truncate font-medium text-ink-900">{product.name}</p>
         <p className="flex flex-wrap items-center gap-1.5 text-xs text-ink-500">
           {product.category.name}
-          <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${platformBadgeClass(product.platform.color)}`}
-          >
-            {product.platform.name}
-          </span>
+          {product.platformLinks.map((pl) => (
+            <span
+              key={pl.platformId}
+              className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${platformBadgeClass(pl.platform.color)}`}
+            >
+              {pl.platform.name}
+            </span>
+          ))}
           {product.badge && <span>· {product.badge}</span>}
         </p>
       </div>

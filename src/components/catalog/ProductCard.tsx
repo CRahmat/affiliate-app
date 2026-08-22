@@ -58,21 +58,48 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           )}
         </div>
 
-        <div className="mt-3 flex items-center gap-2">
-          <Link
-            href={`/produk/${product.slug}`}
-            className="flex-1 rounded-full border border-ink-900/15 py-2.5 text-center text-xs font-semibold text-ink-700 transition hover:border-ink-900/30 hover:bg-white"
-          >
-            Lihat Detail
-          </Link>
-          <AffiliateLink
-            href={product.affiliateUrl}
-            productId={product.id}
-            className="flex flex-1 items-center justify-center gap-1 rounded-full bg-ink-950 py-2.5 text-xs font-semibold text-white transition hover:opacity-85 active:scale-[0.98]"
-          >
-            Beli Sekarang <ArrowUpRight size={13} />
-          </AffiliateLink>
-        </div>
+        {product.platforms.length <= 1 ? (
+          <div className="mt-3 flex items-center gap-2">
+            <Link
+              href={`/produk/${product.slug}`}
+              className="flex-1 rounded-full border border-ink-900/15 py-2.5 text-center text-xs font-semibold text-ink-700 transition hover:border-ink-900/30 hover:bg-white"
+            >
+              Lihat Detail
+            </Link>
+            {product.platforms[0] && (
+              <AffiliateLink
+                href={product.platforms[0].affiliateUrl}
+                productId={product.id}
+                platformId={product.platforms[0].platformId}
+                className="flex flex-1 items-center justify-center gap-1 rounded-full bg-ink-950 py-2.5 text-xs font-semibold text-white transition hover:opacity-85 active:scale-[0.98]"
+              >
+                Beli Sekarang <ArrowUpRight size={13} />
+              </AffiliateLink>
+            )}
+          </div>
+        ) : (
+          <div className="mt-3 flex flex-col gap-2">
+            <Link
+              href={`/produk/${product.slug}`}
+              className="rounded-full border border-ink-900/15 py-2.5 text-center text-xs font-semibold text-ink-700 transition hover:border-ink-900/30 hover:bg-white"
+            >
+              Lihat Detail
+            </Link>
+            <div className="flex flex-wrap gap-2">
+              {product.platforms.map((p) => (
+                <AffiliateLink
+                  key={p.platformId}
+                  href={p.affiliateUrl}
+                  productId={product.id}
+                  platformId={p.platformId}
+                  className="flex flex-1 items-center justify-center gap-1 rounded-full bg-ink-950 py-2.5 text-xs font-semibold text-white transition hover:opacity-85 active:scale-[0.98]"
+                >
+                  {p.name} <ArrowUpRight size={13} />
+                </AffiliateLink>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

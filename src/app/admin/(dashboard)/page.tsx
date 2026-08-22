@@ -44,9 +44,11 @@ export default async function AdminDashboardPage() {
     prisma.category.count(),
     prisma.category.count({ where: { products: { some: {} } } }),
     prisma.platform.count(),
-    prisma.platform.count({ where: { products: { some: {} } } }),
-    prisma.adminUser.count(),
-    prisma.adminUser.count({ where: { lastLoginAt: { gte: sevenDaysAgo } } }),
+    prisma.platform.count({ where: { productLinks: { some: {} } } }),
+    prisma.adminUser.count({ where: { organizationId: admin.organizationId } }),
+    prisma.adminUser.count({
+      where: { organizationId: admin.organizationId, lastLoginAt: { gte: sevenDaysAgo } },
+    }),
     prisma.product.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
     prisma.product.findMany({
       orderBy: { createdAt: "desc" },
@@ -57,20 +59,23 @@ export default async function AdminDashboardPage() {
         price: true,
         imageUrl: true,
         category: { select: { name: true } },
-        platform: { select: { name: true, color: true } },
+        platformLinks: {
+          orderBy: { sortOrder: "asc" },
+          select: { platformId: true, platform: { select: { name: true, color: true } } },
+        },
       },
     }),
     prisma.product.findMany({ select: { createdAt: true } }),
     prisma.platform.findMany({
       orderBy: { sortOrder: "asc" },
-      select: { name: true, _count: { select: { products: true } } },
+      select: { name: true, _count: { select: { productLinks: true } } },
     }),
   ]);
 
   const trendData = buildMonthlyTrend(productDates.map((p) => p.createdAt));
   const donutData = platforms
-    .filter((p) => p._count.products > 0)
-    .map((p) => ({ name: p.name, count: p._count.products }));
+    .filter((p) => p._count.productLinks > 0)
+    .map((p) => ({ name: p.name, count: p._count.productLinks }));
 
   const stats = [
     {
@@ -188,11 +193,16 @@ export default async function AdminDashboardPage() {
                     </td>
                     <td className="px-5 py-3 text-ink-600">{product.category.name}</td>
                     <td className="px-5 py-3">
-                      <span
-                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${platformBadgeClass(product.platform.color)}`}
-                      >
-                        {product.platform.name}
-                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {product.platformLinks.map((pl) => (
+                          <span
+                            key={pl.platformId}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${platformBadgeClass(pl.platform.color)}`}
+                          >
+                            {pl.platform.name}
+                          </span>
+                        ))}
+                      </div>
                     </td>
                     <td className="px-5 py-3 text-right font-semibold tabular-nums text-ink-900">
                       {formatPrice(product.price)}

@@ -33,7 +33,7 @@ export async function createPlatformAction(
   _prevState: PlatformFormState,
   formData: FormData
 ): Promise<PlatformFormState> {
-  await requirePrivilege("platforms");
+  const admin = await requirePrivilege("platforms");
 
   const parsed = platformSchema.safeParse(platformFormDataToInput(formData));
   if (!parsed.success) {
@@ -44,6 +44,7 @@ export async function createPlatformAction(
   const maxOrder = await prisma.platform.aggregate({ _max: { sortOrder: true } });
   await prisma.platform.create({
     data: {
+      organizationId: admin.organizationId,
       name: parsed.data.name,
       color: parsed.data.color,
       slug,

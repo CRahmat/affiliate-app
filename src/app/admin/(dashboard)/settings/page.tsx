@@ -28,7 +28,6 @@ export default async function AdminSettingsPage() {
           footerDescription: settings.footerDescription,
           contactWhatsapp: settings.contactWhatsapp,
           contactEmail: settings.contactEmail,
-          homepageTemplate: settings.homepageTemplate,
         }}
       />
     </div>

@@ -27,7 +27,7 @@ export type PlatformListItem = {
   name: string;
   slug: string;
   color: string;
-  _count: { products: number };
+  _count: { productLinks: number };
 };
 
 export function PlatformTable({
@@ -122,7 +122,7 @@ function SortableRow({
 
       <div className="min-w-0 flex-1">
         <p className="text-xs text-ink-500">
-          /{platform.slug} · {platform._count.products} produk
+          /{platform.slug} · {platform._count.productLinks} produk
         </p>
       </div>
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import type { ProductFormState } from "@/app/admin/(dashboard)/products/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
@@ -9,26 +9,28 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
 import { RepeatableTextList } from "@/components/admin/RepeatableTextList";
 import { SpecificationsField } from "@/components/admin/SpecificationsField";
+import { PlatformLinksField } from "@/components/admin/PlatformLinksField";
 
 type ProductFormProps = {
   action: (prevState: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   submitLabel: string;
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; brandId: string }[];
   platforms: { id: string; name: string }[];
+  brands: { id: string; name: string }[];
   defaultValues?: {
     id?: string;
     name: string;
-    categoryId: string;
-    platformId: string;
+    categoryName: string;
+    brandId: string;
     price: number;
     compareAtPrice: number | null;
     badge: string | null;
     imageUrl: string;
-    affiliateUrl: string;
     description: string | null;
     images: string[];
     highlights: string[];
     specifications: { label: string; value: string }[];
+    platformLinks: { platformId: string; affiliateUrl: string }[];
   };
   onSuccess?: () => void;
   onCancel?: () => void;
@@ -47,12 +49,15 @@ export function ProductForm({
   submitLabel,
   categories,
   platforms,
+  brands,
   defaultValues,
   onSuccess,
   onCancel,
 }: ProductFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
+  const [brandId, setBrandId] = useState(defaultValues?.brandId ?? "");
+  const brandCategories = categories.filter((cat) => cat.brandId === brandId);
 
   useEffect(() => {
     if (state.success) onSuccess?.();
@@ -69,9 +74,9 @@ export function ProductForm({
         </p>
       )}
 
-      {categories.length === 0 || platforms.length === 0 ? (
+      {brands.length === 0 || platforms.length === 0 ? (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700" role="alert">
-          Kamu perlu membuat minimal 1 kategori (menu Kategori) dan 1 platform (menu Platform) sebelum
+          Kamu perlu membuat minimal 1 merek (menu Merek) dan 1 platform (menu Platform) sebelum
           menambah produk.
         </p>
       ) : null}
@@ -88,32 +93,47 @@ export function ProductForm({
         />
       </FormField>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField label="Kategori" error={errors.categoryId}>
-          <Select name="categoryId" defaultValue={defaultValues?.categoryId ?? ""} required>
-            <option value="" disabled>
-              Pilih kategori
+      <FormField label="Merek" error={errors.brandId} hint="Menentukan landing page tempat produk ini tampil, sekaligus daftar kategori yang tersedia di bawah.">
+        <Select
+          name="brandId"
+          value={brandId}
+          onChange={(e) => setBrandId(e.target.value)}
+          required
+        >
+          <option value="" disabled>
+            Pilih merek
+          </option>
+          {brands.map((brand) => (
+            <option key={brand.id} value={brand.id}>
+              {brand.name}
             </option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {cat.name}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField label="Platform" error={errors.platformId}>
-          <Select name="platformId" defaultValue={defaultValues?.platformId ?? ""} required>
-            <option value="" disabled>
-              Pilih platform
-            </option>
-            {platforms.map((platform) => (
-              <option key={platform.id} value={platform.id}>
-                {platform.name}
-              </option>
-            ))}
-          </Select>
-        </FormField>
-      </div>
+          ))}
+        </Select>
+      </FormField>
+
+      <FormField
+        label="Kategori"
+        error={errors.categoryName}
+        hint={
+          brandId
+            ? "Ketik nama kategori — kategori baru dibuat otomatis kalau belum ada di merek ini."
+            : "Pilih merek dulu untuk melihat kategori yang sudah ada."
+        }
+      >
+        <Input
+          name="categoryName"
+          list="category-suggestions"
+          defaultValue={defaultValues?.categoryName}
+          required
+          disabled={!brandId}
+          placeholder={brandId ? "mis. Serum & Treatment" : "Pilih merek dulu"}
+        />
+        <datalist id="category-suggestions">
+          {brandCategories.map((cat) => (
+            <option key={cat.id} value={cat.name} />
+          ))}
+        </datalist>
+      </FormField>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <FormField label="Harga (Rp)" error={errors.price}>
@@ -153,14 +173,12 @@ export function ProductForm({
         />
       </FormField>
 
-      <FormField label="Link Affiliate" error={errors.affiliateUrl}>
-        <Input
-          name="affiliateUrl"
-          type="url"
-          defaultValue={defaultValues?.affiliateUrl}
-          required
-          placeholder="https://shopee.co.id/... atau https://shop.tiktok.com/..."
-        />
+      <FormField
+        label="Platform & Link Affiliate"
+        error={errors.platformLinks}
+        hint="Produk ini bisa dijual di lebih dari 1 platform sekaligus."
+      >
+        <PlatformLinksField platforms={platforms} defaultValues={defaultValues?.platformLinks} />
       </FormField>
 
       <SectionHeading>Foto Tambahan (Galeri / Carousel)</SectionHeading>

@@ -6,7 +6,6 @@ import { useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   Package,
-  Tags,
   Store,
   Settings,
   Users,
@@ -17,6 +16,7 @@ import {
   ExternalLink,
   ShoppingBag,
   ChartNoAxesCombined,
+  Sparkles,
 } from "lucide-react";
 import { QuickCreateMenu } from "@/components/admin/QuickCreateMenu";
 import { UserMenu } from "@/components/admin/UserMenu";
@@ -45,8 +45,8 @@ const NAV_GROUPS: NavGroup[] = [
     label: "Katalog",
     items: [
       { href: "/admin/products", label: "Produk", icon: Package, privilegeKey: "products" },
-      { href: "/admin/categories", label: "Kategori", icon: Tags, privilegeKey: "categories" },
       { href: "/admin/platforms", label: "Platform", icon: Store, privilegeKey: "platforms" },
+      { href: "/admin/brands", label: "Merek", icon: Sparkles, privilegeKey: "brands" },
     ],
   },
   {

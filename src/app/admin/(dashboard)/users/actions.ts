@@ -17,7 +17,7 @@ export async function createUserAction(
   _prevState: UserFormState,
   formData: FormData
 ): Promise<UserFormState> {
-  await requirePrivilege("users");
+  const admin = await requirePrivilege("users");
 
   const parsed = userCreateSchema.safeParse(userFormDataToInput(formData));
   if (!parsed.success) {
@@ -29,6 +29,7 @@ export async function createUserAction(
   try {
     await prisma.adminUser.create({
       data: {
+        organizationId: admin.organizationId,
         name: parsed.data.name,
         email: parsed.data.email.toLowerCase(),
         roleId: parsed.data.roleId,
@@ -92,7 +93,7 @@ export async function deleteUserAction(formData: FormData): Promise<{ error?: st
     return { error: "Tidak bisa menghapus akun yang sedang login." };
   }
 
-  const total = await prisma.adminUser.count();
+  const total = await prisma.adminUser.count({ where: { organizationId: current?.organizationId } });
   if (total <= 1) {
     return { error: "Minimal harus ada 1 pengguna admin." };
   }

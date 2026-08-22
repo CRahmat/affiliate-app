@@ -15,7 +15,7 @@ export async function updateSiteSettingsAction(
   _prevState: SiteSettingFormState,
   formData: FormData
 ): Promise<SiteSettingFormState> {
-  await requirePrivilege("settings");
+  const admin = await requirePrivilege("settings");
 
   const parsed = siteSettingSchema.safeParse(siteSettingFormDataToInput(formData));
   if (!parsed.success) {
@@ -23,8 +23,8 @@ export async function updateSiteSettingsAction(
   }
 
   await prisma.siteSetting.upsert({
-    where: { id: "singleton" },
-    create: { id: "singleton", ...parsed.data },
+    where: { organizationId: admin.organizationId },
+    create: { organizationId: admin.organizationId, ...parsed.data },
     update: parsed.data,
   });
 

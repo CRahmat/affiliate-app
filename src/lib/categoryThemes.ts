@@ -35,6 +35,15 @@ export const CATEGORY_THEMES = [
     band: "#fdf2f8",
     bandText: "#201a12",
   },
+  {
+    key: "bakery-orange",
+    label: "Bakery Orange",
+    mode: "light" as const,
+    accent: "#c9762f",
+    accentSoft: "#fdf1e4",
+    band: "#fdf1e4",
+    bandText: "#2b2318",
+  },
 ] as const;
 
 export type CategoryThemeKey = (typeof CATEGORY_THEMES)[number]["key"];

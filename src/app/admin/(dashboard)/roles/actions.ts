@@ -13,13 +13,13 @@ export type RoleFormState = {
   success?: boolean;
 };
 
-async function uniqueSlug(name: string, ignoreId?: string): Promise<string> {
+async function uniqueSlug(organizationId: string, name: string, ignoreId?: string): Promise<string> {
   const base = slugify(name) || "role";
   let slug = base;
   let suffix = 2;
   while (
     await prisma.role.findFirst({
-      where: { slug, ...(ignoreId ? { id: { not: ignoreId } } : {}) },
+      where: { organizationId, slug, ...(ignoreId ? { id: { not: ignoreId } } : {}) },
       select: { id: true },
     })
   ) {
@@ -33,18 +33,22 @@ export async function createRoleAction(
   _prevState: RoleFormState,
   formData: FormData
 ): Promise<RoleFormState> {
-  await requirePrivilege("roles");
+  const admin = await requirePrivilege("roles");
 
   const parsed = roleSchema.safeParse(roleFormDataToInput(formData));
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
   }
 
-  const slug = await uniqueSlug(parsed.data.name);
-  const maxOrder = await prisma.role.aggregate({ _max: { sortOrder: true } });
+  const slug = await uniqueSlug(admin.organizationId, parsed.data.name);
+  const maxOrder = await prisma.role.aggregate({
+    where: { organizationId: admin.organizationId },
+    _max: { sortOrder: true },
+  });
 
   await prisma.role.create({
     data: {
+      organizationId: admin.organizationId,
       name: parsed.data.name,
       slug,
       description: parsed.data.description,
@@ -63,7 +67,7 @@ export async function updateRoleAction(
   _prevState: RoleFormState,
   formData: FormData
 ): Promise<RoleFormState> {
-  await requirePrivilege("roles");
+  const admin = await requirePrivilege("roles");
 
   const id = (formData.get("id") ?? "").toString();
   if (!id) return { formError: "ID role tidak ditemukan." };
@@ -73,7 +77,7 @@ export async function updateRoleAction(
     return { fieldErrors: flattenZodError(parsed.error) };
   }
 
-  const slug = await uniqueSlug(parsed.data.name, id);
+  const slug = await uniqueSlug(admin.organizationId, parsed.data.name, id);
 
   await prisma.$transaction([
     prisma.role.update({

@@ -13,6 +13,7 @@ export default async function AdminUsersPage() {
 
   const [users, roles] = await Promise.all([
     prisma.adminUser.findMany({
+      where: { organizationId: admin.organizationId },
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
@@ -22,7 +23,7 @@ export default async function AdminUsersPage() {
         role: { select: { id: true, name: true } },
       },
     }),
-    getRoleOptions(),
+    getRoleOptions(admin.organizationId),
   ]);
 
   return <UsersManager users={users} roles={roles} currentUserId={admin.id} />;

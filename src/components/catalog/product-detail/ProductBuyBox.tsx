@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Star, ShieldCheck } from "lucide-react";
 import type { ProductDetailData } from "@/lib/products";
 import { discountPercent, formatPrice } from "@/lib/format";
@@ -12,11 +13,14 @@ export function ProductBuyBox({ product }: { product: ProductDetailData }) {
   return (
     <div className="flex flex-col gap-4 rounded-3xl bg-cream-50 p-6 ring-1 ring-ink-900/5">
       <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${platformBadgeClass(product.platform.color)}`}
-        >
-          {product.platform.name}
-        </span>
+        {product.platforms.map((p) => (
+          <span
+            key={p.platformId}
+            className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${platformBadgeClass(p.color)}`}
+          >
+            {p.name}
+          </span>
+        ))}
         {product.badge && (
           <span
             className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white"
@@ -39,6 +43,15 @@ export function ProductBuyBox({ product }: { product: ProductDetailData }) {
       </p>
       <h1 className="text-xl font-bold leading-snug text-ink-900 sm:text-2xl">{product.name}</h1>
 
+      {product.brand && (
+        <Link
+          href={`/merk/${product.brand.slug}`}
+          className="-mt-2 inline-flex w-fit items-center gap-1 text-xs font-medium text-ink-500 transition hover:text-ink-900"
+        >
+          Merek: <span className="underline">{product.brand.name}</span>
+        </Link>
+      )}
+
       <div className="flex items-baseline gap-2.5">
         <span className="text-2xl font-extrabold text-ink-900">{formatPrice(product.price)}</span>
         {product.compareAtPrice && (
@@ -54,18 +67,26 @@ export function ProductBuyBox({ product }: { product: ProductDetailData }) {
         )}
       </div>
 
-      <AffiliateLink
-        href={product.affiliateUrl}
-        productId={product.id}
-        className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]"
-        style={{ backgroundColor: theme.accent }}
-      >
-        Beli di {product.platform.name}
-      </AffiliateLink>
+      <div className="flex flex-col gap-2.5">
+        {product.platforms.map((p) => (
+          <AffiliateLink
+            key={p.platformId}
+            href={p.affiliateUrl}
+            productId={product.id}
+            platformId={p.platformId}
+            className="inline-flex items-center justify-center rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 active:scale-[0.98]"
+            style={{ backgroundColor: theme.accent }}
+          >
+            Beli di {p.name}
+          </AffiliateLink>
+        ))}
+      </div>
 
       <p className="flex items-center gap-1.5 text-xs text-ink-500">
         <ShieldCheck size={14} style={{ color: theme.accent }} />
-        Kamu akan diarahkan ke {product.platform.name} untuk menyelesaikan pembelian.
+        {product.platforms.length > 1
+          ? "Kamu akan diarahkan ke platform pilihan untuk menyelesaikan pembelian."
+          : `Kamu akan diarahkan ke ${product.platforms[0]?.name ?? "platform"} untuk menyelesaikan pembelian.`}
       </p>
     </div>
   );

@@ -6,10 +6,8 @@ import { updateSiteSettingsAction } from "@/app/admin/(dashboard)/settings/actio
 import { Card } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
-import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
-import { HOMEPAGE_TEMPLATES, DEFAULT_HOMEPAGE_TEMPLATE_KEY } from "@/lib/homepageTemplates";
 
 type SiteSettingFormProps = {
   defaultValues: {
@@ -19,7 +17,6 @@ type SiteSettingFormProps = {
     footerDescription: string;
     contactWhatsapp: string | null;
     contactEmail: string | null;
-    homepageTemplate: string;
   };
 };
 
@@ -80,20 +77,6 @@ export function SiteSettingForm({ defaultValues }: SiteSettingFormProps) {
             />
           </FormField>
         </div>
-
-        <FormField
-          label="Template Homepage"
-          error={errors.homepageTemplate}
-          hint="Preview Showcase bisa dilihat dulu di /beranda/showcase sebelum diaktifkan."
-        >
-          <Select name="homepageTemplate" defaultValue={defaultValues.homepageTemplate ?? DEFAULT_HOMEPAGE_TEMPLATE_KEY}>
-            {HOMEPAGE_TEMPLATES.map((template) => (
-              <option key={template.key} value={template.key}>
-                {template.label}
-              </option>
-            ))}
-          </Select>
-        </FormField>
 
         <div className="pt-2">
           <Button type="submit" disabled={pending}>

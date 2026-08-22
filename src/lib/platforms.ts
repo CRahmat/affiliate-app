@@ -9,7 +9,7 @@ export function getAllPlatforms() {
       slug: true,
       color: true,
       sortOrder: true,
-      _count: { select: { products: true } },
+      _count: { select: { productLinks: true } },
     },
   });
 }
@@ -23,7 +23,7 @@ export function getPlatformOptions() {
 
 export function getPlatformsWithProducts() {
   return prisma.platform.findMany({
-    where: { products: { some: {} } },
+    where: { productLinks: { some: {} } },
     orderBy: { sortOrder: "asc" },
     select: { name: true, slug: true },
   });

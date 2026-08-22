@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { requirePrivilege } from "@/lib/session";
 import { productFormDataToInput, productSchema, flattenZodError } from "@/lib/validation";
 import { slugify } from "@/lib/slugify";
+import { getDominantColor } from "@/lib/dominantColor";
+import { findOrCreateCategory, deleteCategoryIfUnused } from "@/lib/categories";
 
 export type ProductFormState = {
   formError?: string;
@@ -32,22 +34,34 @@ export async function createProductAction(
   _prevState: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
-  await requirePrivilege("products");
+  const admin = await requirePrivilege("products");
 
   const parsed = productSchema.safeParse(productFormDataToInput(formData));
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
   }
 
-  const { images, ...data } = parsed.data;
+  const { images, platformLinks, categoryName, ...data } = parsed.data;
+  const category = await findOrCreateCategory({
+    organizationId: admin.organizationId,
+    brandId: data.brandId,
+    name: categoryName,
+  });
   const slug = await uniqueSlug(data.name);
   const maxOrder = await prisma.product.aggregate({ _max: { sortOrder: true } });
+  const dominantColor = await getDominantColor(data.imageUrl);
   await prisma.product.create({
     data: {
+      organizationId: admin.organizationId,
       ...data,
+      categoryId: category.id,
       slug,
+      dominantColor,
       sortOrder: (maxOrder._max.sortOrder ?? -1) + 1,
       images: { create: images.map((url, index) => ({ url, sortOrder: index })) },
+      platformLinks: {
+        create: platformLinks.map((pl, index) => ({ ...pl, sortOrder: index })),
+      },
     },
   });
 
@@ -60,7 +74,7 @@ export async function updateProductAction(
   _prevState: ProductFormState,
   formData: FormData
 ): Promise<ProductFormState> {
-  await requirePrivilege("products");
+  const admin = await requirePrivilege("products");
 
   const id = (formData.get("id") ?? "").toString();
   if (!id) {
@@ -72,19 +86,42 @@ export async function updateProductAction(
     return { fieldErrors: flattenZodError(parsed.error) };
   }
 
-  const { images, ...data } = parsed.data;
+  const { images, platformLinks, categoryName, ...data } = parsed.data;
+  const existing = await prisma.product.findUnique({
+    where: { id },
+    select: { imageUrl: true, dominantColor: true, categoryId: true },
+  });
+  const category = await findOrCreateCategory({
+    organizationId: admin.organizationId,
+    brandId: data.brandId,
+    name: categoryName,
+  });
   const slug = await uniqueSlug(data.name, id);
+  const dominantColor =
+    existing && existing.imageUrl === data.imageUrl && existing.dominantColor
+      ? existing.dominantColor
+      : await getDominantColor(data.imageUrl);
   await prisma.product.update({
     where: { id },
     data: {
       ...data,
+      categoryId: category.id,
       slug,
+      dominantColor,
       images: {
         deleteMany: {},
         create: images.map((url, index) => ({ url, sortOrder: index })),
       },
+      platformLinks: {
+        deleteMany: {},
+        create: platformLinks.map((pl, index) => ({ ...pl, sortOrder: index })),
+      },
     },
   });
+
+  if (existing && existing.categoryId !== category.id) {
+    await deleteCategoryIfUnused(existing.categoryId);
+  }
 
   revalidatePath("/");
   revalidatePath("/admin/products");
@@ -96,7 +133,11 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   const id = (formData.get("id") ?? "").toString();
   if (!id) return;
 
+  const existing = await prisma.product.findUnique({ where: { id }, select: { categoryId: true } });
+
   await prisma.product.delete({ where: { id } });
+
+  if (existing) await deleteCategoryIfUnused(existing.categoryId);
 
   revalidatePath("/");
   revalidatePath("/admin/products");

@@ -18,11 +18,13 @@ export function ProductsManager({
   products,
   categories,
   platforms,
+  brands,
   search,
 }: {
   products: ProductListItem[];
-  categories: { id: string; name: string }[];
+  categories: { id: string; name: string; brandId: string }[];
   platforms: { id: string; name: string }[];
+  brands: { id: string; name: string }[];
   search?: string;
 }) {
   const router = useRouter();
@@ -89,20 +91,24 @@ export function ProductsManager({
             submitLabel="Simpan Perubahan"
             categories={categories}
             platforms={platforms}
+            brands={brands}
             defaultValues={{
               id: modal.product.id,
               name: modal.product.name,
-              categoryId: modal.product.categoryId,
-              platformId: modal.product.platformId,
+              categoryName: modal.product.category.name,
+              brandId: modal.product.brandId,
               price: modal.product.price,
               compareAtPrice: modal.product.compareAtPrice,
               badge: modal.product.badge,
               imageUrl: modal.product.imageUrl,
-              affiliateUrl: modal.product.affiliateUrl,
               description: modal.product.description,
               images: modal.product.images,
               highlights: modal.product.highlights,
               specifications: modal.product.specifications,
+              platformLinks: modal.product.platformLinks.map((pl) => ({
+                platformId: pl.platformId,
+                affiliateUrl: pl.affiliateUrl,
+              })),
             }}
             onSuccess={handleSuccess}
             onCancel={() => setModal(null)}
@@ -114,6 +120,7 @@ export function ProductsManager({
             submitLabel="Simpan Produk"
             categories={categories}
             platforms={platforms}
+            brands={brands}
             onSuccess={handleSuccess}
             onCancel={() => setModal(null)}
           />

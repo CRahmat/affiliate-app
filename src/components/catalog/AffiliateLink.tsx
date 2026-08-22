@@ -6,6 +6,7 @@ import { sendTrackEvent } from "@/components/analytics/PageViewTracker";
 export function AffiliateLink({
   href,
   productId,
+  platformId,
   className,
   style,
   ariaLabel,
@@ -13,6 +14,7 @@ export function AffiliateLink({
 }: {
   href: string;
   productId: string;
+  platformId: string;
   className?: string;
   style?: CSSProperties;
   ariaLabel?: string;
@@ -26,7 +28,7 @@ export function AffiliateLink({
       aria-label={ariaLabel}
       className={className}
       style={style}
-      onClick={() => sendTrackEvent({ type: "click", productId })}
+      onClick={() => sendTrackEvent({ type: "click", productId, platformId })}
     >
       {children}
     </a>

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getCurrentOrganizationId, TenantNotFoundError } from "@/lib/organization";
 import {
   visitorHashFrom,
   isBot,
@@ -30,21 +31,32 @@ export async function POST(request: NextRequest) {
     path?: string;
     referrer?: string | null;
     productId?: string;
+    platformId?: string;
   };
 
   const visitorHash = visitorHashFrom(headers);
   if (isRateLimited(visitorHash)) return NO_CONTENT;
 
   try {
-    if (payload.type === "click" && typeof payload.productId === "string") {
-      const product = await prisma.product.findUnique({
-        where: { id: payload.productId },
-        select: { id: true, platformId: true },
+    const organizationId = await getCurrentOrganizationId();
+
+    if (
+      payload.type === "click" &&
+      typeof payload.productId === "string" &&
+      typeof payload.platformId === "string"
+    ) {
+      const link = await prisma.productPlatformLink.findFirst({
+        where: {
+          productId: payload.productId,
+          platformId: payload.platformId,
+          product: { organizationId },
+        },
+        select: { productId: true, platformId: true },
       });
-      if (!product) return NO_CONTENT;
+      if (!link) return NO_CONTENT;
 
       await prisma.affiliateClick.create({
-        data: { productId: product.id, platformId: product.platformId, visitorHash },
+        data: { organizationId, productId: link.productId, platformId: link.platformId, visitorHash },
       });
       return NO_CONTENT;
     }
@@ -58,7 +70,7 @@ export async function POST(request: NextRequest) {
       const { country, city } = geoFromHeaders(headers);
 
       const productId = slug
-        ? (await prisma.product.findUnique({ where: { slug }, select: { id: true } }))?.id ?? null
+        ? (await prisma.product.findFirst({ where: { slug }, select: { id: true } }))?.id ?? null
         : null;
 
       // Dihitung di server dengan filter yang sama seperti getProductsPage(),
@@ -70,6 +82,7 @@ export async function POST(request: NextRequest) {
 
       await prisma.pageView.create({
         data: {
+          organizationId,
           path,
           pageType,
           productId,
@@ -85,6 +98,7 @@ export async function POST(request: NextRequest) {
       });
     }
   } catch (error) {
+    if (error instanceof TenantNotFoundError) return NO_CONTENT;
     // Analytics tidak boleh mengganggu pengalaman pengunjung — cukup catat di log server.
     console.error("[track] gagal menyimpan event:", error);
   }

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
-import { getProductBySlug, getRelatedProducts, getCategoriesWithProducts } from "@/lib/products";
+import { getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { getSiteSettings } from "@/lib/settings";
 import { Footer } from "@/components/catalog/Footer";
 import { renderProductTemplate } from "@/components/catalog/product-detail/templates";
@@ -42,10 +42,7 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const [relatedProducts, categories] = await Promise.all([
-    getRelatedProducts(product.categoryId, product.id),
-    getCategoriesWithProducts(),
-  ]);
+  const relatedProducts = await getRelatedProducts(product.categoryId, product.id);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -54,13 +51,14 @@ export default async function ProductDetailPage({
     description: product.description ?? product.name,
     image: [product.imageUrl, ...product.images.map((i) => i.url)],
     category: product.category.name,
-    offers: {
+    offers: product.platforms.map((p) => ({
       "@type": "Offer",
       price: product.price,
       priceCurrency: "IDR",
       availability: "https://schema.org/InStock",
-      url: product.affiliateUrl,
-    },
+      url: p.affiliateUrl,
+      seller: { "@type": "Organization", name: p.name },
+    })),
     ...(product.ratingCount > 0
       ? {
           aggregateRating: {
@@ -81,17 +79,17 @@ export default async function ProductDetailPage({
 
       <header className="border-b border-ink-900/8 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href={`/merk/${product.brand.slug}`} className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-950 text-sm font-black text-white">
               {settings.siteName.charAt(0)}
             </span>
             <span className="text-lg font-extrabold tracking-tight text-ink-950">{settings.siteName}</span>
           </Link>
           <Link
-            href="/"
+            href={`/merk/${product.brand.slug}`}
             className="flex items-center gap-1.5 text-sm font-medium text-ink-500 transition hover:text-ink-900"
           >
-            <ArrowLeft size={15} /> Kembali ke Katalog
+            <ArrowLeft size={15} /> Kembali ke {product.brand.name}
           </Link>
         </div>
       </header>
@@ -105,7 +103,6 @@ export default async function ProductDetailPage({
       <Footer
         siteName={settings.siteName}
         description={settings.footerDescription}
-        categories={categories}
         contactWhatsapp={settings.contactWhatsapp}
         contactEmail={settings.contactEmail}
       />

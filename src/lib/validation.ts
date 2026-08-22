@@ -2,7 +2,6 @@ import { z } from "zod";
 import { PLATFORM_COLOR_OPTIONS } from "@/lib/platformColors";
 import { PRODUCT_TEMPLATES } from "@/lib/productTemplates";
 import { CATEGORY_THEMES } from "@/lib/categoryThemes";
-import { HOMEPAGE_TEMPLATES } from "@/lib/homepageTemplates";
 
 function emptyToUndefined(value: FormDataEntryValue | null): string | undefined {
   const str = (value ?? "").toString().trim();
@@ -52,19 +51,25 @@ export function productFormDataToInput(formData: FormData) {
     .map((label, i) => ({ label, value: specValues[i] ?? "" }))
     .filter((row) => row.label !== "" && row.value !== "");
 
+  const platformIds = formData.getAll("platformIds").map((v) => v.toString().trim());
+  const affiliateUrls = formData.getAll("affiliateUrls").map((v) => v.toString().trim());
+  const platformLinks = platformIds
+    .map((platformId, i) => ({ platformId, affiliateUrl: affiliateUrls[i] ?? "" }))
+    .filter((row) => row.platformId !== "" && row.affiliateUrl !== "");
+
   return {
     name: emptyToUndefined(formData.get("name")),
-    categoryId: emptyToUndefined(formData.get("categoryId")),
-    platformId: emptyToUndefined(formData.get("platformId")),
+    categoryName: emptyToUndefined(formData.get("categoryName")),
+    brandId: emptyToUndefined(formData.get("brandId")),
     price: emptyToUndefined(formData.get("price")),
     compareAtPrice: emptyToUndefined(formData.get("compareAtPrice")),
     badge: emptyToUndefined(formData.get("badge")),
     imageUrl: emptyToUndefined(formData.get("imageUrl")),
-    affiliateUrl: emptyToUndefined(formData.get("affiliateUrl")),
     description: emptyToUndefined(formData.get("description")),
     images: stringList(formData, "images").slice(0, 8),
     highlights: stringList(formData, "highlights").slice(0, 10),
     specifications: specifications.slice(0, 20),
+    platformLinks: platformLinks.slice(0, 6),
   };
 }
 
@@ -74,8 +79,12 @@ export const productSchema = z.object({
     .trim()
     .min(3, "Nama produk minimal 3 karakter")
     .max(200, "Nama produk maksimal 200 karakter"),
-  categoryId: z.string({ error: "Pilih kategori" }).min(1, "Pilih kategori"),
-  platformId: z.string({ error: "Pilih platform" }).min(1, "Pilih platform"),
+  categoryName: z
+    .string({ error: "Kategori wajib diisi" })
+    .trim()
+    .min(2, "Kategori minimal 2 karakter")
+    .max(60, "Kategori maksimal 60 karakter"),
+  brandId: z.string({ error: "Pilih merek" }).min(1, "Pilih merek"),
   price: priceField("Harga"),
   compareAtPrice: z
     .string()
@@ -97,10 +106,6 @@ export const productSchema = z.object({
     .string({ error: "URL gambar wajib diisi" })
     .trim()
     .url("URL gambar tidak valid"),
-  affiliateUrl: z
-    .string({ error: "Link affiliate wajib diisi" })
-    .trim()
-    .url("Link affiliate tidak valid"),
   description: z
     .string()
     .max(5000, "Deskripsi maksimal 5000 karakter")
@@ -116,6 +121,19 @@ export const productSchema = z.object({
       })
     )
     .default([]),
+  platformLinks: z
+    .array(
+      z.object({
+        platformId: z.string().min(1),
+        affiliateUrl: z.string().trim().url("Link affiliate tidak valid"),
+      })
+    )
+    .min(1, "Pilih minimal 1 platform dan isi link affiliate-nya")
+    .max(6, "Maksimal 6 platform per produk")
+    .refine(
+      (links) => new Set(links.map((l) => l.platformId)).size === links.length,
+      "Satu platform tidak boleh dipilih dua kali di produk yang sama"
+    ),
 });
 
 export type ProductInput = z.infer<typeof productSchema>;
@@ -198,8 +216,6 @@ export const platformSchema = z.object({
 
 // ---------- Site settings ----------
 
-const homepageTemplateValues = HOMEPAGE_TEMPLATES.map((t) => t.key) as [string, ...string[]];
-
 export function siteSettingFormDataToInput(formData: FormData) {
   return {
     siteName: emptyToUndefined(formData.get("siteName")),
@@ -208,7 +224,6 @@ export function siteSettingFormDataToInput(formData: FormData) {
     footerDescription: emptyToUndefined(formData.get("footerDescription")),
     contactWhatsapp: emptyToUndefined(formData.get("contactWhatsapp")),
     contactEmail: emptyToUndefined(formData.get("contactEmail")),
-    homepageTemplate: emptyToUndefined(formData.get("homepageTemplate")),
   };
 }
 
@@ -248,7 +263,6 @@ export const siteSettingSchema = z.object({
       }
       return v;
     }),
-  homepageTemplate: z.enum(homepageTemplateValues).default("minimal"),
 });
 
 // ---------- Admin user ----------
@@ -334,3 +348,134 @@ export const privilegeSchema = z.object({
     .min(2, "Label minimal 2 karakter")
     .max(80, "Label maksimal 80 karakter"),
 });
+
+// ---------- Brand ----------
+
+const brandThemeValues = CATEGORY_THEMES.map((t) => t.key) as [string, ...string[]];
+
+export function brandFormDataToInput(formData: FormData) {
+  return {
+    name: emptyToUndefined(formData.get("name")),
+    logoUrl: emptyToUndefined(formData.get("logoUrl")),
+    themeKey: emptyToUndefined(formData.get("themeKey")),
+  };
+}
+
+export const brandSchema = z.object({
+  name: z
+    .string({ error: "Nama merek wajib diisi" })
+    .trim()
+    .min(2, "Nama merek minimal 2 karakter")
+    .max(60, "Nama merek maksimal 60 karakter"),
+  logoUrl: z
+    .string()
+    .optional()
+    .transform((v, ctx) => {
+      if (!v) return null;
+      if (!z.url().safeParse(v).success) {
+        ctx.addIssue({ code: "custom", message: "URL logo tidak valid" });
+        return z.NEVER;
+      }
+      return v;
+    }),
+  themeKey: z.enum(brandThemeValues).default("fresh-green"),
+});
+
+const hexColorSchema = z
+  .string()
+  .trim()
+  .transform((v) => (v === "" ? null : v))
+  .nullable()
+  .refine((v) => v === null || /^#[0-9a-fA-F]{6}$/.test(v), "Format warna harus #rrggbb")
+  .optional()
+  .transform((v) => v ?? null);
+
+const heroBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  subheading: z.string().trim().max(300),
+  ctaLabel: z.string().trim().max(60),
+  ctaHref: z.string().trim().max(300),
+  accentColor: hexColorSchema,
+  productIds: z.array(z.string()).max(6),
+});
+const storyBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  body: z.string().trim().max(2000),
+  imageUrl: z.string().trim().max(500),
+  imagePosition: z.enum(["left", "right"]),
+});
+const featuredProductsBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  subheading: z.string().trim().max(300),
+  productIds: z.array(z.string()).max(24),
+});
+const allProductsBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  subheading: z.string().trim().max(300),
+});
+const galleryBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  images: z.array(z.string().trim().max(500)).max(24),
+});
+const ingredientsBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().max(80),
+        description: z.string().trim().max(300),
+        imageUrl: z.string().trim().max(500),
+      })
+    )
+    .max(6),
+});
+const profileSpotlightBlockDataSchema = z.object({
+  name: z.string().trim().max(80),
+  role: z.string().trim().max(80),
+  body: z.string().trim().max(1000),
+  imageUrl: z.string().trim().max(500),
+  badgeLabel: z.string().trim().max(60),
+  ctaLabel: z.string().trim().max(60),
+  ctaHref: z.string().trim().max(300),
+  imagePosition: z.enum(["left", "right"]),
+});
+const testimonialBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  items: z
+    .array(
+      z.object({
+        name: z.string().trim().max(80),
+        quote: z.string().trim().max(600),
+        rating: z.number().int().min(1).max(5),
+      })
+    )
+    .max(24),
+});
+const ctaBlockDataSchema = z.object({
+  heading: z.string().trim().max(120),
+  subheading: z.string().trim().max(300),
+  buttonLabel: z.string().trim().max(60),
+  buttonHref: z.string().trim().max(300),
+});
+
+export const brandBlockSchema = z.discriminatedUnion("type", [
+  z.object({ id: z.string(), type: z.literal("hero"), data: heroBlockDataSchema }),
+  z.object({ id: z.string(), type: z.literal("story"), data: storyBlockDataSchema }),
+  z.object({
+    id: z.string(),
+    type: z.literal("featuredProducts"),
+    data: featuredProductsBlockDataSchema,
+  }),
+  z.object({ id: z.string(), type: z.literal("allProducts"), data: allProductsBlockDataSchema }),
+  z.object({ id: z.string(), type: z.literal("gallery"), data: galleryBlockDataSchema }),
+  z.object({ id: z.string(), type: z.literal("ingredients"), data: ingredientsBlockDataSchema }),
+  z.object({
+    id: z.string(),
+    type: z.literal("profileSpotlight"),
+    data: profileSpotlightBlockDataSchema,
+  }),
+  z.object({ id: z.string(), type: z.literal("testimonial"), data: testimonialBlockDataSchema }),
+  z.object({ id: z.string(), type: z.literal("cta"), data: ctaBlockDataSchema }),
+]);
+
+export const brandBlocksSchema = z.array(brandBlockSchema).max(30);

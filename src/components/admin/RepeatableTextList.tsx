@@ -11,31 +11,38 @@ export function RepeatableTextList({
   placeholder,
   addLabel,
   type = "text",
+  onListChange,
 }: {
   name: string;
   defaultValues?: string[];
   placeholder?: string;
   addLabel: string;
   type?: "text" | "url";
+  /** Opsional: dipanggil tiap kali daftar berubah — dipakai saat komponen ini dipakai
+   * sebagai input terkontrol (mis. di luar <form> biasa, seperti builder blok merek). */
+  onListChange?: (items: string[]) => void;
 }) {
   const [items, setItems] = useState<string[]>(defaultValues && defaultValues.length > 0 ? defaultValues : [""]);
 
+  function apply(next: string[]) {
+    setItems(next);
+    onListChange?.(next);
+  }
+
   function update(index: number, value: string) {
-    setItems((prev) => prev.map((v, i) => (i === index ? value : v)));
+    apply(items.map((v, i) => (i === index ? value : v)));
   }
 
   function remove(index: number) {
-    setItems((prev) => prev.filter((_, i) => i !== index));
+    apply(items.filter((_, i) => i !== index));
   }
 
   function move(index: number, dir: -1 | 1) {
-    setItems((prev) => {
-      const next = [...prev];
-      const target = index + dir;
-      if (target < 0 || target >= next.length) return prev;
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
+    const next = [...items];
+    const target = index + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target], next[index]];
+    apply(next);
   }
 
   return (
@@ -78,7 +85,7 @@ export function RepeatableTextList({
           </button>
         </div>
       ))}
-      <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => setItems((prev) => [...prev, ""])}>
+      <Button type="button" variant="secondary" size="sm" className="self-start" onClick={() => apply([...items, ""])}>
         <Plus size={12} /> {addLabel}
       </Button>
     </div>

@@ -2,11 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { Plus, Package, Tags, Store, UserPlus, ShieldCheck } from "lucide-react";
+import { Plus, Package, Store, UserPlus, ShieldCheck } from "lucide-react";
 
 const ITEMS = [
   { href: "/admin/products?new=1", label: "Produk Baru", icon: Package, privilegeKey: "products" },
-  { href: "/admin/categories?new=1", label: "Kategori Baru", icon: Tags, privilegeKey: "categories" },
   { href: "/admin/platforms?new=1", label: "Platform Baru", icon: Store, privilegeKey: "platforms" },
   { href: "/admin/users?new=1", label: "Pengguna Baru", icon: UserPlus, privilegeKey: "users" },
   { href: "/admin/roles?new=1", label: "Role Baru", icon: ShieldCheck, privilegeKey: "roles" },
