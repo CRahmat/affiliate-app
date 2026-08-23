@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 
 export function CategoryThemeHero({
   category,
+  theme,
 }: {
-  category: { name: string; slug: string; themeKey: string };
+  category: { name: string; slug: string };
+  theme: CategoryTheme;
 }) {
-  const theme = getCategoryTheme(category.themeKey);
 
   return (
     <div

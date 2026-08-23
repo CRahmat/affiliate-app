@@ -3,12 +3,11 @@ import { Star, ShieldCheck } from "lucide-react";
 import type { ProductDetailData } from "@/lib/products";
 import { discountPercent, formatPrice } from "@/lib/format";
 import { platformBadgeClass } from "@/lib/platformColors";
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 import { AffiliateLink } from "@/components/catalog/AffiliateLink";
 
-export function ProductBuyBox({ product }: { product: ProductDetailData }) {
+export function ProductBuyBox({ product, theme }: { product: ProductDetailData; theme: CategoryTheme }) {
   const discount = discountPercent(product.price, product.compareAtPrice);
-  const theme = getCategoryTheme(product.category.themeKey);
 
   return (
     <div className="flex flex-col gap-4 rounded-3xl bg-cream-50 p-6 ring-1 ring-ink-900/5">

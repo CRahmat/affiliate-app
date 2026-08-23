@@ -1,4 +1,7 @@
 import { prisma } from "@/lib/prisma";
+import { getCurrentOrganizationId } from "@/lib/organization";
+import { discountPercent as computeDiscountPercent } from "@/lib/format";
+import { getThemeAccentMap, DEFAULT_THEME_KEY } from "@/lib/categoryThemes";
 
 export const PAGE_SIZE = 12;
 const RELATED_SIZE = 4;
@@ -41,7 +44,7 @@ export type ProductCardData = {
   badge: string | null;
   imageUrl: string;
   dominantColor: string | null;
-  category: { name: string; slug: string; themeKey: string };
+  category: { name: string; slug: string; themeKey: string; accent: string };
   platforms: ProductPlatformLinkData[];
   ratingAverage: number | null;
   ratingCount: number;
@@ -65,7 +68,7 @@ type RawCard = {
   reviews: { rating: number }[];
 };
 
-function toCardData(p: RawCard): ProductCardData {
+function toCardData(p: RawCard, accentByKey: Map<string, string>): ProductCardData {
   const ratingCount = p.reviews.length;
   const ratingAverage =
     ratingCount === 0 ? null : p.reviews.reduce((sum, r) => sum + r.rating, 0) / ratingCount;
@@ -79,7 +82,10 @@ function toCardData(p: RawCard): ProductCardData {
     badge: p.badge,
     imageUrl: p.imageUrl,
     dominantColor: p.dominantColor,
-    category: p.category,
+    category: {
+      ...p.category,
+      accent: accentByKey.get(p.category.themeKey) ?? accentByKey.get(DEFAULT_THEME_KEY) ?? "#558b2f",
+    },
     platforms: p.platformLinks.map((pl) => ({
       platformId: pl.platformId,
       affiliateUrl: pl.affiliateUrl,
@@ -100,7 +106,7 @@ export type ProductDetailData = ProductCardData & {
   specifications: ProductSpecification[];
   categoryId: string;
   images: { id: string; url: string }[];
-  category: { name: string; slug: string; themeKey: string; detailTemplate: string };
+  category: { name: string; slug: string; themeKey: string; detailTemplate: string; accent: string };
   brand: { name: string; slug: string };
   reviews: {
     id: string;
@@ -145,7 +151,7 @@ export async function getProductsPage({
   };
   const orderBy = sort && SORT_ORDER_BY[sort] ? SORT_ORDER_BY[sort] : { sortOrder: "asc" as const };
 
-  const [items, total] = await Promise.all([
+  const [items, total, accentByKey] = await Promise.all([
     prisma.product.findMany({
       where,
       orderBy,
@@ -154,9 +160,14 @@ export async function getProductsPage({
       select: cardSelect,
     }),
     prisma.product.count({ where }),
+    getThemeAccentMap(),
   ]);
 
-  return { items: items.map(toCardData), hasMore: page * PAGE_SIZE < total, total };
+  return {
+    items: items.map((p) => toCardData(p, accentByKey)),
+    hasMore: page * PAGE_SIZE < total,
+    total,
+  };
 }
 
 export function parseHighlights(value: unknown): string[] {
@@ -173,23 +184,26 @@ export function parseSpecifications(value: unknown): ProductSpecification[] {
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetailData | null> {
-  const product = await prisma.product.findFirst({
-    where: { slug },
-    select: {
-      ...cardSelect,
-      categoryId: true,
-      description: true,
-      highlights: true,
-      specifications: true,
-      category: { select: { name: true, slug: true, themeKey: true, detailTemplate: true } },
-      brand: { select: { name: true, slug: true } },
-      images: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
-      reviews: {
-        orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
-        select: { id: true, reviewerName: true, rating: true, comment: true, reviewedAt: true },
+  const [product, accentByKey] = await Promise.all([
+    prisma.product.findFirst({
+      where: { slug },
+      select: {
+        ...cardSelect,
+        categoryId: true,
+        description: true,
+        highlights: true,
+        specifications: true,
+        category: { select: { name: true, slug: true, themeKey: true, detailTemplate: true } },
+        brand: { select: { name: true, slug: true } },
+        images: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
+        reviews: {
+          orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
+          select: { id: true, reviewerName: true, rating: true, comment: true, reviewedAt: true },
+        },
       },
-    },
-  });
+    }),
+    getThemeAccentMap(),
+  ]);
 
   if (!product) return null;
 
@@ -201,6 +215,10 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailData 
 
   return {
     ...product,
+    category: {
+      ...product.category,
+      accent: accentByKey.get(product.category.themeKey) ?? accentByKey.get(DEFAULT_THEME_KEY) ?? "#558b2f",
+    },
     platforms: product.platformLinks.map((pl) => ({
       platformId: pl.platformId,
       affiliateUrl: pl.affiliateUrl,
@@ -219,13 +237,55 @@ export async function getRelatedProducts(
   categoryId: string,
   excludeId: string
 ): Promise<ProductCardData[]> {
-  const items = await prisma.product.findMany({
-    where: { categoryId, id: { not: excludeId } },
-    orderBy: { sortOrder: "asc" },
-    take: RELATED_SIZE,
-    select: cardSelect,
+  const [items, accentByKey] = await Promise.all([
+    prisma.product.findMany({
+      where: { categoryId, id: { not: excludeId } },
+      orderBy: { sortOrder: "asc" },
+      take: RELATED_SIZE,
+      select: cardSelect,
+    }),
+    getThemeAccentMap(),
+  ]);
+  return items.map((p) => toCardData(p, accentByKey));
+}
+
+export type FeaturedReview = {
+  id: string;
+  reviewerName: string;
+  rating: number;
+  comment: string;
+  productName: string;
+  productSlug: string;
+};
+
+/** Ulasan bintang 5 lintas produk, untuk section testimoni di homepage. */
+export async function getFeaturedReviews(limit: number): Promise<FeaturedReview[]> {
+  // ProductReview tidak punya organizationId sendiri (tidak ada di AUTO_SCOPED_MODELS
+  // di src/lib/prisma.ts) — scope manual lewat relasi produk supaya tidak bocor
+  // lintas tenant.
+  const organizationId = await getCurrentOrganizationId();
+
+  const reviews = await prisma.productReview.findMany({
+    where: { rating: { gte: 5 }, product: { organizationId } },
+    orderBy: { reviewedAt: "desc" },
+    take: limit,
+    select: {
+      id: true,
+      reviewerName: true,
+      rating: true,
+      comment: true,
+      product: { select: { name: true, slug: true } },
+    },
   });
-  return items.map(toCardData);
+
+  return reviews.map((r) => ({
+    id: r.id,
+    reviewerName: r.reviewerName,
+    rating: r.rating,
+    comment: r.comment,
+    productName: r.product.name,
+    productSlug: r.product.slug,
+  }));
 }
 
 // ---------- Brand ----------
@@ -280,7 +340,109 @@ export async function getBrandsWithProducts(): Promise<
 /** Ambil produk berdasarkan daftar id, urutannya mengikuti `ids` (untuk block "Produk Unggulan"). */
 export async function getProductsByIds(ids: string[]): Promise<ProductCardData[]> {
   if (ids.length === 0) return [];
-  const items = await prisma.product.findMany({ where: { id: { in: ids } }, select: cardSelect });
+  const [items, accentByKey] = await Promise.all([
+    prisma.product.findMany({ where: { id: { in: ids } }, select: cardSelect }),
+    getThemeAccentMap(),
+  ]);
   const byId = new Map(items.map((p) => [p.id, p]));
-  return ids.map((id) => byId.get(id)).filter((p): p is RawCard => p !== undefined).map(toCardData);
+  return ids
+    .map((id) => byId.get(id))
+    .filter((p): p is RawCard => p !== undefined)
+    .map((p) => toCardData(p, accentByKey));
+}
+
+// ---------- Homepage (lintas merek) ----------
+
+const TRENDING_WINDOW_DAYS = 30;
+
+export async function getLatestProducts(limit: number): Promise<ProductCardData[]> {
+  const [items, accentByKey] = await Promise.all([
+    prisma.product.findMany({
+      orderBy: { createdAt: "desc" },
+      take: limit,
+      select: cardSelect,
+    }),
+    getThemeAccentMap(),
+  ]);
+  return items.map((p) => toCardData(p, accentByKey));
+}
+
+export async function getBadgedProducts(limit: number): Promise<ProductCardData[]> {
+  const [badged, accentByKey] = await Promise.all([
+    prisma.product.findMany({
+      where: { badge: { not: null } },
+      orderBy: { sortOrder: "asc" },
+      take: limit,
+      select: cardSelect,
+    }),
+    getThemeAccentMap(),
+  ]);
+
+  if (badged.length >= limit) return badged.map((p) => toCardData(p, accentByKey));
+
+  const rest = await prisma.product.findMany({
+    where: { id: { notIn: badged.map((p) => p.id) } },
+    orderBy: { sortOrder: "asc" },
+    take: limit - badged.length,
+    select: cardSelect,
+  });
+
+  return [...badged, ...rest].map((p) => toCardData(p, accentByKey));
+}
+
+export type DealProductData = ProductCardData & { description: string | null; discountPercent: number };
+
+export async function getDealsOfTheDay(limit: number): Promise<DealProductData[]> {
+  const [items, accentByKey] = await Promise.all([
+    prisma.product.findMany({
+      where: { compareAtPrice: { not: null } },
+      orderBy: { sortOrder: "asc" },
+      take: limit,
+      select: { ...cardSelect, description: true },
+    }),
+    getThemeAccentMap(),
+  ]);
+
+  return items
+    .map((p) => {
+      const card = toCardData(p, accentByKey);
+      const discountPercent = computeDiscountPercent(p.price, p.compareAtPrice) ?? 0;
+      return { ...card, description: p.description, discountPercent };
+    })
+    .filter((p) => p.discountPercent > 0);
+}
+
+export async function getMostViewedProducts(limit: number): Promise<ProductCardData[]> {
+  const since = new Date(Date.now() - TRENDING_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+
+  const viewGroups = await prisma.pageView.groupBy({
+    by: ["productId"],
+    where: { createdAt: { gte: since }, pageType: "product", productId: { not: null } },
+    _count: { _all: true },
+    orderBy: { _count: { productId: "desc" } },
+    take: limit,
+  });
+
+  const orderedIds = viewGroups.map((g) => g.productId as string);
+  const [viewed, accentByKey] = await Promise.all([
+    orderedIds.length > 0
+      ? prisma.product.findMany({ where: { id: { in: orderedIds } }, select: cardSelect })
+      : Promise.resolve([]),
+    getThemeAccentMap(),
+  ]);
+
+  const byId = new Map(viewed.map((p) => [p.id, p]));
+  const items = orderedIds.map((id) => byId.get(id)).filter((p): p is RawCard => p !== undefined);
+
+  if (items.length >= limit) return items.map((p) => toCardData(p, accentByKey));
+
+  // Belum cukup data pageview (situs baru) — lengkapi dengan produk terbaru.
+  const rest = await prisma.product.findMany({
+    where: { id: { notIn: items.map((p) => p.id) } },
+    orderBy: { createdAt: "desc" },
+    take: limit - items.length,
+    select: cardSelect,
+  });
+
+  return [...items, ...rest].map((p) => toCardData(p, accentByKey));
 }

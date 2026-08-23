@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 import type { ProfileSpotlightBlockData } from "@/lib/brandBlocks";
@@ -8,9 +9,11 @@ import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 export function ProfileSpotlightBlock({
   data,
   theme,
+  style,
 }: {
   data: ProfileSpotlightBlockData;
   theme: CategoryTheme;
+  style?: CSSProperties;
 }) {
   if (!data.name && !data.body) return null;
   const imageFirst = data.imagePosition === "left";
@@ -43,10 +46,14 @@ export function ProfileSpotlightBlock({
               {data.role}
             </span>
           )}
-          <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl">
+          <h2 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl" style={style}>
             {data.name}
           </h2>
-          {data.body && <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-600">{data.body}</p>}
+          {data.body && (
+            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-600" style={style}>
+              {data.body}
+            </p>
+          )}
           {data.ctaLabel && data.ctaHref && (
             <Link
               href={data.ctaHref}

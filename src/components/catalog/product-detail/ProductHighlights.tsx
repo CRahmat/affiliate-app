@@ -1,15 +1,14 @@
 import { Sparkles } from "lucide-react";
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 
 export function ProductHighlights({
   highlights,
-  themeKey,
+  theme,
 }: {
   highlights: string[];
-  themeKey: string;
+  theme: CategoryTheme;
 }) {
   if (highlights.length === 0) return null;
-  const theme = getCategoryTheme(themeKey);
 
   return (
     <div className="flex flex-wrap gap-2.5">

@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { ArrowLeft } from "lucide-react";
 import { getProductBySlug, getRelatedProducts } from "@/lib/products";
 import { getSiteSettings } from "@/lib/settings";
+import { getCategoryTheme } from "@/lib/categoryThemes";
 import { Footer } from "@/components/catalog/Footer";
 import { renderProductTemplate } from "@/components/catalog/product-detail/templates";
 
@@ -42,7 +43,10 @@ export default async function ProductDetailPage({
 
   if (!product) notFound();
 
-  const relatedProducts = await getRelatedProducts(product.categoryId, product.id);
+  const [relatedProducts, theme] = await Promise.all([
+    getRelatedProducts(product.categoryId, product.id),
+    getCategoryTheme(product.category.themeKey),
+  ]);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -71,7 +75,7 @@ export default async function ProductDetailPage({
   };
 
   return (
-    <>
+    <div className="storefront-theme contents">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -96,7 +100,7 @@ export default async function ProductDetailPage({
 
       <main className="w-full flex-1 bg-white px-4 py-8 sm:px-6 sm:py-10">
         <div className="mx-auto max-w-7xl">
-          {renderProductTemplate(product.category.detailTemplate, { product, relatedProducts })}
+          {renderProductTemplate(product.category.detailTemplate, { product, relatedProducts, theme })}
         </div>
       </main>
 
@@ -106,6 +110,6 @@ export default async function ProductDetailPage({
         contactWhatsapp={settings.contactWhatsapp}
         contactEmail={settings.contactEmail}
       />
-    </>
+    </div>
   );
 }

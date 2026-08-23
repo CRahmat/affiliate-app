@@ -1,12 +1,11 @@
 import { Star, Quote } from "lucide-react";
 import type { ProductDetailData } from "@/lib/products";
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-export function ProductReviews({ product }: { product: ProductDetailData }) {
+export function ProductReviews({ product, theme }: { product: ProductDetailData; theme: CategoryTheme }) {
   if (product.reviews.length === 0) return null;
-  const theme = getCategoryTheme(product.category.themeKey);
   const textColor = theme.mode === "dark" ? theme.bandText : "#201a12";
 
   return (

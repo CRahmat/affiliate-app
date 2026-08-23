@@ -1,0 +1,90 @@
+.dt-shell {
+  --dt-header_border: 1px solid color-mix(in srgb, var(--color-ink-900) 10%, transparent);
+  --dt-header_padding: 0.7rem 1.1rem;
+  --dt-footer_border: var(--dt-header_border);
+  --dt-body_border: 1px solid color-mix(in srgb, var(--color-ink-900) 8%, transparent);
+  --dt-body_padding: 0.7rem 1.1rem;
+
+  --dt-row_alpha-stripe: 0;
+
+  --dt-control_color: var(--color-ink-500);
+
+  --dt-input_border: 1px solid color-mix(in srgb, var(--color-ink-900) 12%, transparent);
+  --dt-input_border-radius: 0.75rem;
+  --dt-input_padding: 0.5rem 0.9rem;
+  --dt-input_background: #fff;
+  --dt-input_color: var(--color-ink-900);
+
+  --dt-paging-button_padding: 0.4em 0.85em;
+  --dt-paging-button_border-radius: 0.6rem;
+  --dt-paging-button_background: transparent;
+  --dt-paging-button_border: 1px solid transparent;
+  --dt-paging-button_color: var(--color-ink-700);
+  --dt-paging-button_background-hover: color-mix(in srgb, var(--color-ink-900) 6%, transparent);
+  --dt-paging-button_border-hover: 1px solid transparent;
+  --dt-paging-button_color-hover: var(--color-ink-900);
+  --dt-paging-button_background-current: var(--color-brand-600);
+  --dt-paging-button_border-current: 1px solid var(--color-brand-600);
+  --dt-paging-button_color-current: #fff;
+  --dt-paging-button_background-current-hover: var(--color-brand-700);
+  --dt-paging-button_border-current-hover: 1px solid var(--color-brand-700);
+  --dt-paging-button_color-current-hover: #fff;
+  --dt-paging-button_color-disabled: var(--color-ink-400);
+
+  --dt-order-arrow_color: var(--color-ink-400);
+  --dt-order-arrow_color-current: var(--color-brand-600);
+}
+
+.dt-shell table.dataTable {
+  width: 100% !important;
+  font-size: 0.8rem;
+}
+
+.dt-shell table.dataTable thead th {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-ink-400);
+}
+
+.dt-shell table.dataTable tbody td {
+  color: var(--color-ink-700);
+  vertical-align: middle;
+}
+
+.dt-shell table.dataTable td.dt-empty {
+  padding: 2.5rem 1rem !important;
+  text-align: center;
+  color: var(--color-ink-500);
+}
+
+.dt-shell .dt-layout-row {
+  margin: 0;
+}
+
+.dt-shell .dt-layout-row:has(.dt-search),
+.dt-shell .dt-layout-row:has(.dt-length) {
+  padding: 0.75rem 1.1rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink-900) 8%, transparent);
+}
+
+.dt-shell .dt-layout-row:has(.dt-info),
+.dt-shell .dt-layout-row:has(.dt-paging) {
+  padding: 0.6rem 1.1rem;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink-900) 8%, transparent);
+}
+
+.dt-shell .dt-search input,
+.dt-shell .dt-length select {
+  font-size: 0.75rem;
+}
+
+.dt-shell .dt-info,
+.dt-shell .dt-paging {
+  font-size: 0.75rem;
+}
+
+.dt-shell .dt-length select {
+  cursor: pointer;
+}

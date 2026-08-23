@@ -67,6 +67,7 @@ export function PlatformsManager({
         onEdit={(platform) => setModal({ mode: "edit", platform })}
         reorderAction={reorderAction}
         deleteAction={deleteAction}
+        theme={theme}
       />
 
       <Modal

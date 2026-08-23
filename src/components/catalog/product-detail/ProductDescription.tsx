@@ -1,14 +1,13 @@
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 
 export function ProductDescription({
   description,
-  themeKey,
+  theme,
 }: {
   description: string | null;
-  themeKey: string;
+  theme: CategoryTheme;
 }) {
   if (!description) return null;
-  const theme = getCategoryTheme(themeKey);
 
   return (
     <div>

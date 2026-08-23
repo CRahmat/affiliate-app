@@ -6,7 +6,15 @@ import type { CtaBlockData } from "@/lib/brandBlocks";
 import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { BlobBackdrop } from "@/components/brand/blocks/BlobBackdrop";
 
-export function CtaBlock({ data, theme }: { data: CtaBlockData; theme: CategoryTheme }) {
+export function CtaBlock({
+  data,
+  theme,
+  style,
+}: {
+  data: CtaBlockData;
+  theme: CategoryTheme;
+  style?: CSSProperties;
+}) {
   if (!data.heading) return null;
 
   return (
@@ -17,11 +25,14 @@ export function CtaBlock({ data, theme }: { data: CtaBlockData; theme: CategoryT
       >
         <BlobBackdrop color={theme.accent} />
 
-        <h2 className="relative text-2xl font-extrabold tracking-tight sm:text-3xl" style={{ color: theme.bandText }}>
+        <h2
+          className="relative text-2xl font-extrabold tracking-tight sm:text-3xl"
+          style={{ color: theme.bandText, ...style }}
+        >
           {data.heading}
         </h2>
         {data.subheading && (
-          <p className="relative max-w-md text-sm" style={{ color: theme.bandText, opacity: 0.75 }}>
+          <p className="relative max-w-md text-sm" style={{ color: theme.bandText, opacity: 0.75, ...style }}>
             {data.subheading}
           </p>
         )}

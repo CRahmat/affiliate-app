@@ -3,21 +3,19 @@
 import { useState } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { getCategoryTheme } from "@/lib/categoryThemes";
 
 export function ProductGallery({
   images,
   alt,
   emphasize = false,
-  themeKey,
+  accent,
 }: {
   images: string[];
   alt: string;
   emphasize?: boolean;
-  themeKey: string;
+  accent: string;
 }) {
   const [active, setActive] = useState(0);
-  const theme = getCategoryTheme(themeKey);
   const slides = images.length > 0 ? images : ["/placeholder.png"];
 
   function prev() {
@@ -82,7 +80,7 @@ export function ProductGallery({
               key={i}
               type="button"
               onClick={() => setActive(i)}
-              style={{ boxShadow: i === active ? `0 0 0 2px ${theme.accent}` : undefined }}
+              style={{ boxShadow: i === active ? `0 0 0 2px ${accent}` : undefined }}
               className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl ring-2 transition ${
                 i === active ? "ring-transparent" : "ring-transparent hover:ring-ink-900/15"
               }`}

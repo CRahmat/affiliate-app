@@ -3,13 +3,10 @@ import Link from "next/link";
 import { Star, ArrowUpRight } from "lucide-react";
 import type { ProductCardData } from "@/lib/products";
 import { formatPrice } from "@/lib/format";
-import { getCategoryTheme } from "@/lib/categoryThemes";
 import { WishlistButton } from "@/components/catalog/WishlistButton";
 import { AffiliateLink } from "@/components/catalog/AffiliateLink";
 
 export function ProductCard({ product }: { product: ProductCardData }) {
-  const theme = getCategoryTheme(product.category.themeKey);
-
   return (
     <div className="group flex flex-col overflow-hidden rounded-3xl bg-neutral-100 transition duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-ink-900/10">
       <Link href={`/produk/${product.slug}`} className="relative block aspect-square overflow-hidden p-6 sm:p-8">
@@ -42,7 +39,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </Link>
 
       <div className="flex flex-1 flex-col gap-1.5 px-5 pb-5 sm:px-6 sm:pb-6">
-        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: theme.accent }}>
+        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: product.category.accent }}>
           {product.category.name}
         </p>
         <Link href={`/produk/${product.slug}`}>

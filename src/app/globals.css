@@ -106,6 +106,95 @@
   color: #fff;
 }
 
+/* Tema situs publik (storefront) — palet krem/cokelat hangat & tipografi serif elegan,
+   terinspirasi dari referensi desain furniture premium. Scope terpisah dari admin tenant
+   (tetap olive-green/Century Gothic) supaya CMS tidak ikut berubah — lihat komentar
+   `.platform-theme` di atas untuk mekanisme yang sama. Dipasang lewat wrapper
+   `<div className="storefront-theme contents">` di tiap halaman publik. */
+.storefront-theme {
+  --color-ink-950: #241a10;
+  --color-ink-900: #2f2317;
+  --color-ink-700: #5c4a37;
+  --color-ink-500: #8a7660;
+  --color-ink-400: #ab9a84;
+
+  --color-brand-700: #5c4630;
+  --color-brand-600: #8a6a48;
+  --color-brand-500: #a9835c;
+  --color-brand-400: #c7a97e;
+  --color-brand-100: #f1e6d3;
+  --color-brand-50: #faf5ec;
+
+  --color-accent-600: #a8791a;
+  --color-accent-500: #c9a227;
+  --color-accent-400: #dab663;
+  --color-accent-100: #f6ecd2;
+
+  --color-cream-50: #fdfaf5;
+  --color-cream-100: #f7f1e6;
+  --color-cream-200: #efe4d0;
+
+  --color-canvas-50: #f6f0e4;
+  --color-canvas-100: #efe6d3;
+  --color-canvas-200: #e6d8bd;
+
+  background: var(--color-cream-100);
+  font-family: var(--font-cormorant), "Times New Roman", Georgia, serif;
+}
+
+.storefront-theme ::selection {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+/* Tema situs publik alternatif "sarab" — merah-emas, gaya restoran/fast-food,
+   dikonversi dari design-templates/sarab-1.0.0. Dipasang lewat wrapper
+   `<div className="theme-sarab contents">` menggantikan `.storefront-theme` pada
+   halaman yang memakainya, bukan menimpa tema furniture yang sudah ada. */
+.theme-sarab {
+  --color-ink-950: #1a1a1a;
+  --color-ink-900: #262220;
+  --color-ink-700: #55504c;
+  --color-ink-500: #7a7570;
+  --color-ink-400: #a39e99;
+
+  --color-brand-700: #a81c11;
+  --color-brand-600: #e8281a;
+  --color-brand-500: #ef4433;
+  --color-brand-400: #f37a6c;
+  --color-brand-100: #fbdad6;
+  --color-brand-50: #fdf0ee;
+
+  --color-accent-600: #c98812;
+  --color-accent-500: #f6a623;
+  --color-accent-400: #f8bc56;
+  --color-accent-100: #fdf0d9;
+
+  --color-cream-50: #fffbf7;
+  --color-cream-100: #fff8f0;
+  --color-cream-200: #fef0dc;
+
+  --color-canvas-50: #fefaf5;
+  --color-canvas-100: #fdf3e7;
+  --color-canvas-200: #fbe8d0;
+
+  background: var(--color-cream-100);
+  font-family: var(--font-poppins), ui-sans-serif, system-ui, sans-serif;
+}
+
+.theme-sarab ::selection {
+  background: var(--color-brand-600);
+  color: #fff;
+}
+
+.theme-sarab .font-display {
+  font-family: var(--font-playfair), Georgia, serif;
+}
+
+.theme-sarab .font-script {
+  font-family: var(--font-dancing-script), cursive;
+}
+
 html {
   /* Skala dasar 12px (75% dari default 16px) — semua ukuran rem (teks, padding,
      radius) ikut menyusut secara proporsional untuk tampilan yang lebih padat. */

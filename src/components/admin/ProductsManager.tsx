@@ -97,6 +97,7 @@ export function ProductsManager({
         onReviews={(product) => setReviewsProduct(product)}
         reorderAction={reorderAction}
         deleteAction={deleteAction}
+        theme={theme}
       />
 
       <Modal

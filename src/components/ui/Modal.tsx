@@ -6,6 +6,8 @@ import { X } from "lucide-react";
 const maxWidthClass = {
   md: "max-w-lg",
   lg: "max-w-xl",
+  xl: "max-w-5xl",
+  full: "max-w-[1600px] w-[96vw]",
 };
 
 export function Modal({
@@ -14,13 +16,15 @@ export function Modal({
   title,
   description,
   size = "md",
+  bodyClassName,
   children,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   description?: string;
-  size?: "md" | "lg";
+  size?: "md" | "lg" | "xl" | "full";
+  bodyClassName?: string;
   children: React.ReactNode;
 }) {
   useEffect(() => {
@@ -46,7 +50,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`relative w-full ${maxWidthClass[size]} rounded-2xl bg-white shadow-2xl shadow-ink-900/20 ring-1 ring-ink-900/5`}
+        className={`relative w-full ${maxWidthClass[size]} overflow-hidden rounded-2xl bg-white shadow-2xl shadow-ink-900/20 ring-1 ring-ink-900/5`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-ink-900/8 px-6 py-4">
           <div>
@@ -65,7 +69,7 @@ export function Modal({
           </button>
         </div>
 
-        <div className="max-h-[75vh] overflow-y-auto px-6 py-5">{children}</div>
+        <div className={bodyClassName ?? "max-h-[75vh] overflow-y-auto px-6 py-5"}>{children}</div>
       </div>
     </div>
   );

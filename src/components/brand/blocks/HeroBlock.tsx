@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { ArrowUpRight, Sparkle } from "lucide-react";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 import type { HeroBlockData } from "@/lib/brandBlocks";
@@ -28,10 +29,12 @@ export function HeroBlock({
   data,
   theme,
   products,
+  style,
 }: {
   data: HeroBlockData;
   theme: CategoryTheme;
   products: ProductCardData[];
+  style?: CSSProperties;
 }) {
   const accent =
     data.accentColor || products.find((p) => p.dominantColor)?.dominantColor || theme.accent;
@@ -71,7 +74,7 @@ export function HeroBlock({
             <ScrollReveal delay={80}>
               <h1
                 className="mt-5 text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl"
-                style={{ color: bandText }}
+                style={{ color: bandText, ...style }}
               >
                 {data.heading}
               </h1>
@@ -80,7 +83,7 @@ export function HeroBlock({
 
           {data.subheading && (
             <ScrollReveal delay={160}>
-              <p className="mt-5 max-w-md text-base leading-relaxed" style={{ color: bandText, opacity: 0.75 }}>
+              <p className="mt-5 max-w-md text-base leading-relaxed" style={{ color: bandText, opacity: 0.75, ...style }}>
                 {data.subheading}
               </p>
             </ScrollReveal>

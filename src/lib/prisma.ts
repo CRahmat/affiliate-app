@@ -20,6 +20,11 @@ const AUTO_SCOPED_MODELS = new Set([
   "SiteSetting",
   "PageView",
   "AffiliateClick",
+  "StaffMember",
+  "Milestone",
+  "Article",
+  "ReservationRequest",
+  "ContactMessage",
 ]);
 
 const READ_OPERATIONS = new Set(["findMany", "findFirst", "count", "aggregate", "groupBy"]);

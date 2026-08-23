@@ -6,12 +6,13 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
-import { CATEGORY_THEMES, DEFAULT_THEME_KEY } from "@/lib/categoryThemes";
+import { DEFAULT_THEME_KEY } from "@/lib/categoryThemeConstants";
 
 type BrandFormProps = {
   action: (prevState: BrandFormState, formData: FormData) => Promise<BrandFormState>;
   submitLabel: string;
   submitVariant?: "primary" | "platform";
+  themes: { key: string; label: string }[];
   defaultValues?: {
     id?: string;
     name: string;
@@ -28,6 +29,7 @@ export function BrandForm({
   action,
   submitLabel,
   submitVariant = "primary",
+  themes,
   defaultValues,
   onSuccess,
   onCancel,
@@ -64,7 +66,7 @@ export function BrandForm({
         hint="Menentukan aksen warna di landing page halaman ini."
       >
         <Select name="themeKey" defaultValue={defaultValues?.themeKey ?? DEFAULT_THEME_KEY}>
-          {CATEGORY_THEMES.map((theme) => (
+          {themes.map((theme) => (
             <option key={theme.key} value={theme.key}>
               {theme.label}
             </option>

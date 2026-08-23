@@ -4,7 +4,7 @@ import { requireAdmin, hasPrivilege } from "@/lib/session";
 import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { BrandBuilder } from "@/components/admin/brand-builder/BrandBuilder";
-import { parseBrandBlocks } from "@/lib/brandBlocks";
+import { parseThemeBlocks, parseBrandContentBlocks } from "@/lib/brandBlocks";
 import { platformSaveBrandBlocksAction } from "@/app/platform/(dashboard)/organizations/[id]/pages/actions";
 
 export const metadata = { title: "Landing Page — Affiliate App CMS" };
@@ -23,7 +23,7 @@ export default async function BrandBuilderPage({
   const [brand, products] = await Promise.all([
     prisma.brand.findUnique({
       where: { id },
-      select: { id: true, name: true, slug: true, blocks: true },
+      select: { id: true, name: true, slug: true, themeKey: true, blocks: true },
     }),
     prisma.product.findMany({
       where: { brandId: id },
@@ -34,6 +34,9 @@ export default async function BrandBuilderPage({
 
   if (!brand) notFound();
 
+  const themeRow = await prisma.theme.findUnique({ where: { key: brand.themeKey }, select: { blocks: true } });
+  const themeBlocks = parseThemeBlocks(themeRow?.blocks);
+
   const override = getPlatformOverrideContext();
 
   return (
@@ -41,7 +44,8 @@ export default async function BrandBuilderPage({
       brandId={brand.id}
       brandName={brand.name}
       brandSlug={brand.slug}
-      initialBlocks={parseBrandBlocks(brand.blocks)}
+      themeBlocks={themeBlocks}
+      initialContentBlocks={parseBrandContentBlocks(brand.blocks)}
       products={products}
       backHref={override ? `/platform/organizations/${override.organizationId}/pages` : "/admin/pages"}
       saveAction={override ? platformSaveBrandBlocksAction.bind(null, override.organizationId) : undefined}

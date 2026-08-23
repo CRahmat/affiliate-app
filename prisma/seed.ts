@@ -3,6 +3,88 @@ import bcrypt from "bcryptjs";
 import { MENU_DEFINITIONS } from "../src/lib/menus";
 import { slugify } from "../src/lib/slugify";
 import { getDominantColor } from "../src/lib/dominantColor";
+const EMPTY_COLOR_OVERRIDE = { accent: null, background: null, text: null };
+const EMPTY_TYPOGRAPHY_STYLE = { fontFamily: null, fontSize: null, fontWeight: null, textAlign: null };
+
+function themeBlock(id: string, type: string, variant = "default") {
+  return { id, type, variant, colorOverride: EMPTY_COLOR_OVERRIDE, style: EMPTY_TYPOGRAPHY_STYLE };
+}
+
+// Data warna dipindah ke sini dari src/lib/categoryThemes.ts (yang sekarang baca live dari tabel
+// Theme) — seed inilah satu-satunya penulis satu-arah untuk 5 preset bawaan. `blocks` di sini
+// mendefinisikan struktur section untuk tema yang dipakai brand demo (blush-soft, bakery-orange)
+// supaya id-nya cocok dengan Brand.blocks yang di-seed di bawah — tanpa ini section brand demo
+// tidak akan tampil sama sekali (struktur section sekarang berasal dari Theme, bukan Brand).
+const CATEGORY_THEME_PRESETS = [
+  {
+    key: "fresh-green",
+    label: "Fresh Green (Default)",
+    mode: "light" as const,
+    accent: "#558b2f",
+    accentSoft: "#f1f8e9",
+    band: "#f1f8e9",
+    bandText: "#201a12",
+    blocks: [] as ReturnType<typeof themeBlock>[],
+  },
+  {
+    key: "midnight-tech",
+    label: "Midnight Tech",
+    mode: "dark" as const,
+    accent: "#fb923c",
+    accentSoft: "#fff7ed",
+    band: "#1c1917",
+    bandText: "#fafaf9",
+    blocks: [] as ReturnType<typeof themeBlock>[],
+  },
+  {
+    key: "citrus-bold",
+    label: "Citrus Bold",
+    mode: "light" as const,
+    accent: "#1c1917",
+    accentSoft: "#f3fbc9",
+    band: "#eef9c7",
+    bandText: "#1c1917",
+    blocks: [] as ReturnType<typeof themeBlock>[],
+  },
+  {
+    key: "blush-soft",
+    label: "Blush Soft",
+    mode: "light" as const,
+    accent: "#db2777",
+    accentSoft: "#fdf2f8",
+    band: "#fdf2f8",
+    bandText: "#201a12",
+    blocks: [
+      themeBlock("blk_hero", "hero"),
+      themeBlock("blk_story", "story"),
+      themeBlock("blk_featured", "featuredProducts"),
+      themeBlock("blk_all", "allProducts"),
+      themeBlock("blk_gallery", "gallery"),
+      themeBlock("blk_testimonial", "testimonial"),
+      themeBlock("blk_cta", "cta"),
+    ],
+  },
+  {
+    key: "bakery-orange",
+    label: "Bakery Orange",
+    mode: "light" as const,
+    accent: "#c9762f",
+    accentSoft: "#fdf1e4",
+    band: "#fdf1e4",
+    bandText: "#2b2318",
+    blocks: [
+      themeBlock("bk_hero", "hero"),
+      themeBlock("bk_story", "story"),
+      themeBlock("bk_gallery", "gallery"),
+      themeBlock("bk_ingredients", "ingredients"),
+      themeBlock("bk_featured", "featuredProducts"),
+      themeBlock("bk_chef1", "profileSpotlight"),
+      themeBlock("bk_chef2", "profileSpotlight"),
+      themeBlock("bk_testimonial", "testimonial"),
+      themeBlock("bk_cta", "cta"),
+    ],
+  },
+];
 
 const prisma = new PrismaClient();
 
@@ -245,6 +327,411 @@ const products = [
   },
 ];
 
+const HEADER_COMPONENTS = [
+  {
+    slug: "header-classic",
+    name: "Header Classic",
+    category: "header",
+    placement: "HEADER" as const,
+    description: "Logo & navigasi sederhana di satu baris, dipakai pada tema Brand/Kategori bawaan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "header-bold",
+    name: "Header Bold",
+    category: "header",
+    placement: "HEADER" as const,
+    description: "Promo bar di atas dengan logo di tengah, untuk tampilan yang lebih menonjol.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "header-minimal",
+    name: "Header Minimal",
+    category: "header",
+    placement: "HEADER" as const,
+    description: "Versi ringkas tanpa navigasi tambahan, cocok untuk landing page fokus produk.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "header-sarab",
+    name: "Header Restoran (Sarab)",
+    category: "header",
+    placement: "HEADER" as const,
+    description:
+      "Header dua lapis: bar kontak & promo di atas, lalu logo, navigasi, pencarian, dan tombol pesan — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+];
+
+const FOOTER_COMPONENTS = [
+  {
+    slug: "footer-default",
+    name: "Footer Kolom Lengkap",
+    category: "footer",
+    placement: "FOOTER" as const,
+    description: "Teks disclaimer affiliate dan kontak WhatsApp/email, dipakai pada tema Brand/Kategori bawaan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "footer-minimal",
+    name: "Footer Ringkas",
+    category: "footer",
+    placement: "FOOTER" as const,
+    description: "Versi ringkas satu baris tanpa kontak, untuk halaman yang ingin footer minim.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "footer-sarab",
+    name: "Footer Restoran (Sarab)",
+    category: "footer",
+    placement: "FOOTER" as const,
+    description:
+      "Footer gelap 3 kolom: profil toko, tautan cepat, dan info kontak — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+];
+
+const HERO_COMPONENTS = [
+  {
+    slug: "hero-default",
+    name: "Hero Showcase Kolase",
+    category: "hero",
+    placement: "FLEXIBLE" as const,
+    description: "Judul, deskripsi, tombol CTA, dan kolase 4 produk melayang — dipakai pada tema Brand/Kategori bawaan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "hero-centered",
+    name: "Hero Terpusat",
+    category: "hero",
+    placement: "FLEXIBLE" as const,
+    description: "Versi terpusat tanpa kolase produk, cocok untuk halaman yang ingin tampilan lebih ringkas.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "hero-sarab",
+    name: "Hero Restoran (Sarab)",
+    category: "hero",
+    placement: "FLEXIBLE" as const,
+    description:
+      "Judul, statistik (jumlah pesanan/rating/pengantaran), dan foto menu bulat dengan badge melayang — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+];
+
+const SECTION_COMPONENTS = [
+  {
+    slug: "story-default",
+    name: "Cerita Gambar Samping",
+    category: "story",
+    placement: "FLEXIBLE" as const,
+    description: "Gambar di samping teks cerita merek, posisi gambar bisa kiri/kanan — dipakai pada tema bawaan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "story-stacked",
+    name: "Cerita Bertumpuk",
+    category: "story",
+    placement: "FLEXIBLE" as const,
+    description: "Judul, gambar, dan teks cerita disusun vertikal terpusat.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "story-sarab",
+    name: "Cerita Kami (Sarab)",
+    category: "story",
+    placement: "FLEXIBLE" as const,
+    description: "Foto ganda + badge tahun pengalaman, deskripsi, dan 3 poin keunggulan — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "featured-products-default",
+    name: "Produk Unggulan Grid",
+    category: "featured-products",
+    placement: "FLEXIBLE" as const,
+    description: "Grid kartu produk unggulan, dipakai pada tema bawaan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "featured-products-carousel",
+    name: "Produk Unggulan Geser",
+    category: "featured-products",
+    placement: "FLEXIBLE" as const,
+    description: "Baris produk unggulan yang bisa digeser horizontal.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "featured-products-sarab",
+    name: "Menu Andalan (Sarab)",
+    category: "featured-products",
+    placement: "FLEXIBLE" as const,
+    description: "Grid menu dengan filter kategori dan modal detail cepat — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "all-products-default",
+    name: "Semua Produk Grid & Filter",
+    category: "all-products",
+    placement: "FLEXIBLE" as const,
+    description: "Grid semua produk lengkap dengan filter kategori dan tombol muat lebih banyak.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "all-products-compact",
+    name: "Semua Produk Ringkas",
+    category: "all-products",
+    placement: "FLEXIBLE" as const,
+    description: "Versi ringkas tanpa filter kategori, langsung tampilkan grid produk.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "gallery-default",
+    name: "Galeri Grid Kotak",
+    category: "gallery",
+    placement: "FLEXIBLE" as const,
+    description: "Grid foto rata dengan rasio kotak seragam.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "gallery-masonry",
+    name: "Galeri Masonry",
+    category: "gallery",
+    placement: "FLEXIBLE" as const,
+    description: "Susunan foto bertingkat (masonry) dengan tinggi bervariasi.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "gallery-sarab",
+    name: "Galeri Foto (Sarab)",
+    category: "gallery",
+    placement: "FLEXIBLE" as const,
+    description: "Grid foto dengan lightbox navigasi (sebelumnya/berikutnya) — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "ingredients-default",
+    name: "Bahan & Komposisi Grid",
+    category: "ingredients",
+    placement: "FLEXIBLE" as const,
+    description: "Grid kartu bahan/komposisi dengan foto bulat dan deskripsi singkat.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "ingredients-list",
+    name: "Bahan & Komposisi List",
+    category: "ingredients",
+    placement: "FLEXIBLE" as const,
+    description: "Daftar bahan bernomor dalam satu kolom.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "profile-spotlight-default",
+    name: "Profil Sorotan Gambar Samping",
+    category: "profile-spotlight",
+    placement: "FLEXIBLE" as const,
+    description: "Foto profil di samping teks bio, posisi gambar bisa kiri/kanan.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "profile-spotlight-centered",
+    name: "Profil Sorotan Terpusat",
+    category: "profile-spotlight",
+    placement: "FLEXIBLE" as const,
+    description: "Foto bulat dan bio profil disusun vertikal terpusat.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "team-sarab",
+    name: "Tim Kami (Sarab)",
+    category: "team",
+    placement: "FLEXIBLE" as const,
+    description: "Grid foto anggota tim/chef beserta jabatan dan pengalaman — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "testimonial-default",
+    name: "Testimoni Grid Kartu",
+    category: "testimonial",
+    placement: "FLEXIBLE" as const,
+    description: "Grid kartu testimoni dengan rating bintang.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "testimonial-single",
+    name: "Testimoni Satu Sorotan",
+    category: "testimonial",
+    placement: "FLEXIBLE" as const,
+    description: "Satu testimoni besar yang ditonjolkan di tengah.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "testimonial-sarab",
+    name: "Testimoni Geser (Sarab)",
+    category: "testimonial",
+    placement: "FLEXIBLE" as const,
+    description: "Kartu ulasan pelanggan yang bisa digeser horizontal — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "cta-default",
+    name: "CTA Band Polos",
+    category: "cta",
+    placement: "FLEXIBLE" as const,
+    description: "Band CTA terpusat dengan judul, deskripsi, dan tombol.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "cta-split",
+    name: "CTA Split Judul & Tombol",
+    category: "cta",
+    placement: "FLEXIBLE" as const,
+    description: "Judul di kiri, tombol di kanan dalam satu baris (di layar lebar).",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "promo-sarab",
+    name: "Promo Spesial (Sarab)",
+    category: "promo",
+    placement: "FLEXIBLE" as const,
+    description: "CTA promo dengan hitung mundur waktu dan diskon produk — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "newsletter-sarab",
+    name: "Newsletter (Sarab)",
+    category: "newsletter",
+    placement: "FLEXIBLE" as const,
+    description: "Form berlangganan email dengan penawaran diskon — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "timeline-sarab",
+    name: "Sejarah / Timeline (Sarab)",
+    category: "timeline",
+    placement: "FLEXIBLE" as const,
+    description: "Garis waktu tonggak sejarah merek — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "blog-sarab",
+    name: "Blog Terbaru (Sarab)",
+    category: "blog",
+    placement: "FLEXIBLE" as const,
+    description: "Grid artikel/blog terbaru dengan tanggal dan penulis — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "reservation-sarab",
+    name: "Form Reservasi (Sarab)",
+    category: "reservation",
+    placement: "FLEXIBLE" as const,
+    description: "Form reservasi meja lengkap dengan info kontak — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "contact-sarab",
+    name: "Form Kontak (Sarab)",
+    category: "contact",
+    placement: "FLEXIBLE" as const,
+    description: "Form pesan kontak lengkap dengan info alamat/telepon/email — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "hours-sarab",
+    name: "Jam Buka (Sarab)",
+    category: "hours",
+    placement: "FLEXIBLE" as const,
+    description: "Tabel jam operasional harian beserta info lokasi — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "category-strip-sarab",
+    name: "Strip Kategori (Sarab)",
+    category: "category-strip",
+    placement: "FLEXIBLE" as const,
+    description: "Deretan ikon kategori menu yang bisa diklik — dari homepage tema Sarab.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "marquee-sarab",
+    name: "Teks Berjalan (Sarab)",
+    category: "marquee",
+    placement: "FLEXIBLE" as const,
+    description: "Pita teks berjalan (marquee) untuk highlight singkat seperti promo/info toko.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+];
+
+const PRODUCT_DETAIL_COMPONENTS = [
+  {
+    slug: "product-detail-standard",
+    name: "Detail Produk Standar",
+    category: "product-detail",
+    placement: "FLEXIBLE" as const,
+    description: "Galeri di kiri, info beli di kanan, deskripsi & spesifikasi di bawah. Cocok untuk kategori umum.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "product-detail-visual",
+    name: "Detail Produk Visual",
+    category: "product-detail",
+    placement: "FLEXIBLE" as const,
+    description: "Galeri besar mendominasi, highlight tampil lebih awal. Cocok untuk produk yang dijual dari tampilan (fashion/lifestyle).",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+  {
+    slug: "product-detail-spec",
+    name: "Detail Produk Spesifikasi",
+    category: "product-detail",
+    placement: "FLEXIBLE" as const,
+    description: "Tabel spesifikasi ditonjolkan di atas, cocok untuk produk teknis (elektronik) yang butuh detail lengkap.",
+    thumbnailUrl: null,
+    status: "ACTIVE" as const,
+  },
+];
+
 async function main() {
   const org = await prisma.organization.upsert({
     where: { id: "demo-org" },
@@ -283,6 +770,75 @@ async function main() {
       where: { organizationId_slug: { organizationId, slug: platform.slug } },
       create: { ...platform, organizationId },
       update: platform,
+    });
+  }
+
+  for (const [index, t] of CATEGORY_THEME_PRESETS.entries()) {
+    await prisma.theme.upsert({
+      where: { key: t.key },
+      create: {
+        key: t.key,
+        label: t.label,
+        mode: t.mode === "dark" ? "DARK" : "LIGHT",
+        accent: t.accent,
+        accentSoft: t.accentSoft,
+        band: t.band,
+        bandText: t.bandText,
+        sortOrder: index,
+        blocks: t.blocks,
+      },
+      update: {},
+    });
+  }
+
+  for (const [index, c] of HEADER_COMPONENTS.entries()) {
+    await prisma.component.upsert({
+      where: { slug: c.slug },
+      create: { ...c, sortOrder: index },
+      update: { ...c },
+    });
+  }
+
+  for (const [index, c] of FOOTER_COMPONENTS.entries()) {
+    await prisma.component.upsert({
+      where: { slug: c.slug },
+      create: { ...c, sortOrder: HEADER_COMPONENTS.length + index },
+      update: { ...c },
+    });
+  }
+
+  for (const [index, c] of HERO_COMPONENTS.entries()) {
+    await prisma.component.upsert({
+      where: { slug: c.slug },
+      create: { ...c, sortOrder: HEADER_COMPONENTS.length + FOOTER_COMPONENTS.length + index },
+      update: { ...c },
+    });
+  }
+
+  for (const [index, c] of SECTION_COMPONENTS.entries()) {
+    await prisma.component.upsert({
+      where: { slug: c.slug },
+      create: {
+        ...c,
+        sortOrder: HEADER_COMPONENTS.length + FOOTER_COMPONENTS.length + HERO_COMPONENTS.length + index,
+      },
+      update: { ...c },
+    });
+  }
+
+  for (const [index, c] of PRODUCT_DETAIL_COMPONENTS.entries()) {
+    await prisma.component.upsert({
+      where: { slug: c.slug },
+      create: {
+        ...c,
+        sortOrder:
+          HEADER_COMPONENTS.length +
+          FOOTER_COMPONENTS.length +
+          HERO_COMPONENTS.length +
+          SECTION_COMPONENTS.length +
+          index,
+      },
+      update: { ...c },
     });
   }
 

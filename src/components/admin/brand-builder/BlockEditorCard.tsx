@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { GripVertical, Trash2, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
+import { GripVertical, ChevronDown, ChevronUp, Plus, X } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
@@ -9,19 +9,19 @@ import { Button } from "@/components/ui/Button";
 import { FormField } from "@/components/ui/FormField";
 import { RepeatableTextList } from "@/components/admin/RepeatableTextList";
 import { ProductPicker, type PickableProduct } from "@/components/admin/brand-builder/ProductPicker";
-import { blockTypeLabel, type BrandBlock } from "@/lib/brandBlocks";
+import { blockTypeLabel, type BrandContentBlock } from "@/lib/brandBlocks";
 
+/** Editor konten section untuk admin tenant — hanya wording/gambar/produk. Variant, warna, dan
+ * tipografi section ditentukan di level Theme (lihat ThemeBlockEditorCard), tidak bisa diubah di sini. */
 export function BlockEditorCard({
   block,
   onChange,
-  onRemove,
   products,
   dragHandleProps,
   isDragging,
 }: {
-  block: BrandBlock;
-  onChange: (data: BrandBlock["data"]) => void;
-  onRemove: () => void;
+  block: BrandContentBlock;
+  onChange: (data: BrandContentBlock["data"]) => void;
   products: PickableProduct[];
   dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
   isDragging?: boolean;
@@ -35,14 +35,16 @@ export function BlockEditorCard({
       }`}
     >
       <div className="flex items-center gap-2.5 border-b border-ink-900/8 px-4 py-3">
-        <button
-          type="button"
-          {...dragHandleProps}
-          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-grabbing"
-          aria-label="Seret untuk atur urutan blok"
-        >
-          <GripVertical size={16} />
-        </button>
+        {dragHandleProps && (
+          <button
+            type="button"
+            {...dragHandleProps}
+            className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-grabbing"
+            aria-label="Seret untuk atur urutan blok"
+          >
+            <GripVertical size={16} />
+          </button>
+        )}
         <span className="rounded-full bg-canvas-50 px-2.5 py-1 text-xs font-semibold text-ink-700">
           {blockTypeLabel(block.type)}
         </span>
@@ -54,14 +56,6 @@ export function BlockEditorCard({
           aria-label={collapsed ? "Buka blok" : "Tutup blok"}
         >
           {collapsed ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
-        </button>
-        <button
-          type="button"
-          onClick={onRemove}
-          className="rounded-lg p-1.5 text-red-500 hover:bg-red-50"
-          aria-label="Hapus blok"
-        >
-          <Trash2 size={16} />
         </button>
       </div>
 
@@ -79,8 +73,8 @@ function BlockFields({
   onChange,
   products,
 }: {
-  block: BrandBlock;
-  onChange: (data: BrandBlock["data"]) => void;
+  block: BrandContentBlock;
+  onChange: (data: BrandContentBlock["data"]) => void;
   products: PickableProduct[];
 }) {
   switch (block.type) {
@@ -415,6 +409,37 @@ function BlockFields({
             </FormField>
             <FormField label="Tautan Tombol">
               <Input value={d.buttonHref} onChange={(e) => onChange({ ...d, buttonHref: e.target.value })} placeholder="/produk" />
+            </FormField>
+          </div>
+        </>
+      );
+    }
+    case "footer": {
+      const d = block.data;
+      return (
+        <>
+          <FormField label="Teks Footer">
+            <Textarea
+              rows={2}
+              value={d.text}
+              onChange={(e) => onChange({ ...d, text: e.target.value })}
+              placeholder="mis. Halaman ini berisi tautan affiliate..."
+            />
+          </FormField>
+          <div className="grid grid-cols-2 gap-3">
+            <FormField label="WhatsApp (opsional)">
+              <Input
+                value={d.contactWhatsapp}
+                onChange={(e) => onChange({ ...d, contactWhatsapp: e.target.value })}
+                placeholder="0812xxxxxxx"
+              />
+            </FormField>
+            <FormField label="Email (opsional)">
+              <Input
+                value={d.contactEmail}
+                onChange={(e) => onChange({ ...d, contactEmail: e.target.value })}
+                placeholder="kontak@merek.com"
+              />
             </FormField>
           </div>
         </>

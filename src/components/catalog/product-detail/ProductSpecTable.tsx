@@ -1,15 +1,14 @@
 import type { ProductSpecification } from "@/lib/products";
-import { getCategoryTheme } from "@/lib/categoryThemes";
+import type { CategoryTheme } from "@/lib/categoryThemes";
 
 export function ProductSpecTable({
   specifications,
-  themeKey,
+  theme,
 }: {
   specifications: ProductSpecification[];
-  themeKey: string;
+  theme: CategoryTheme;
 }) {
   if (specifications.length === 0) return null;
-  const theme = getCategoryTheme(themeKey);
 
   return (
     <div>

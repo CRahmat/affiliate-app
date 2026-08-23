@@ -7,6 +7,57 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum ThemeMode {
+  LIGHT
+  DARK
+}
+
+model Theme {
+  id            String    @id @default(cuid())
+  key           String    @unique
+  label         String
+  mode          ThemeMode @default(LIGHT)
+  accent        String
+  accentSoft    String
+  band          String
+  bandText      String
+  headerVariant String    @default("classic")
+  blocks        Json?
+  sortOrder     Int       @default(0)
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([sortOrder])
+}
+
+enum ComponentPlacement {
+  FLEXIBLE
+  HEADER
+  FOOTER
+}
+
+enum ComponentStatus {
+  ACTIVE
+  INACTIVE
+}
+
+model Component {
+  id           String             @id @default(cuid())
+  name         String
+  slug         String             @unique
+  category     String
+  placement    ComponentPlacement @default(FLEXIBLE)
+  description  String?            @db.Text
+  thumbnailUrl String?
+  status       ComponentStatus    @default(ACTIVE)
+  sortOrder    Int                @default(0)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([sortOrder])
+  @@index([category])
+}
+
 model PlatformAdmin {
   id           String   @id @default(cuid())
   name         String
@@ -41,6 +92,11 @@ model Organization {
   pageViews   PageView[]
   affiliateClicks AffiliateClick[]
   subscriptionRenewals SubscriptionRenewal[]
+  staffMembers StaffMember[]
+  milestones  Milestone[]
+  articles    Article[]
+  reservationRequests ReservationRequest[]
+  contactMessages ContactMessage[]
 }
 
 model Domain {
@@ -313,7 +369,100 @@ model SiteSetting {
   footerDescription String   @db.Text
   contactWhatsapp   String?
   contactEmail      String?
+  contactAddress    String?
+  // Pilihan "jenis situs" homepage (mis. "furniture" katalog default vs "sarab"
+  // restoran) — beda konsep dari model `Theme` (preset header+block warna/layout
+  // untuk halaman Brand, dikelola Platform Admin). Tidak saling berelasi.
+  homeTheme         String   @default("furniture")
+  businessHours     Json?
   updatedAt         DateTime @updatedAt
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+}
+
+// ---------- Konten tema "sarab" (restaurant) ----------
+// Model generik (bukan cuma untuk restoran) supaya bisa dipakai ulang tema lain:
+// StaffMember = tim/chef, Milestone = sejarah/timeline, Article = blog.
+
+model StaffMember {
+  id               String   @id @default(cuid())
+  organizationId   String
+  name             String
+  role             String
+  experienceYears  Int?
+  imageUrl         String
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, sortOrder])
+}
+
+model Milestone {
+  id             String   @id @default(cuid())
+  organizationId String
+  year           String
+  title          String
+  description    String   @db.Text
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, sortOrder])
+}
+
+model Article {
+  id             String    @id @default(cuid())
+  organizationId String
+  title          String
+  slug           String
+  excerpt        String    @db.Text
+  coverImageUrl  String
+  author         String
+  tag            String
+  publishedAt    DateTime  @default(now())
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, sortOrder])
+}
+
+model ReservationRequest {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  phone          String
+  email          String
+  guests         String
+  date           String
+  time           String
+  note           String?  @db.Text
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
+}
+
+model ContactMessage {
+  id             String   @id @default(cuid())
+  organizationId String
+  name           String
+  email          String
+  phone          String?
+  subject        String
+  message        String   @db.Text
+  createdAt      DateTime @default(now())
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, createdAt])
 }

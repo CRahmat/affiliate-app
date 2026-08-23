@@ -7,10 +7,11 @@ import { requirePrivilege } from "@/lib/session";
 import {
   brandFormDataToInput,
   brandSchema,
-  brandBlocksSchema,
+  brandContentBlocksSchema,
   flattenZodError,
 } from "@/lib/validation";
 import { slugify } from "@/lib/slugify";
+import { isCategoryThemeKey } from "@/lib/categoryThemes";
 
 export type BrandFormState = {
   formError?: string;
@@ -44,6 +45,9 @@ export async function createBrandAction(
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
   }
+  if (!(await isCategoryThemeKey(parsed.data.themeKey))) {
+    return { fieldErrors: { themeKey: "Tema tidak ditemukan." } };
+  }
 
   const slug = await uniqueSlug(parsed.data.name);
   const maxOrder = await prisma.brand.aggregate({ _max: { sortOrder: true } });
@@ -75,6 +79,9 @@ export async function updateBrandAction(
   const parsed = brandSchema.safeParse(brandFormDataToInput(formData));
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
+  }
+  if (!(await isCategoryThemeKey(parsed.data.themeKey))) {
+    return { fieldErrors: { themeKey: "Tema tidak ditemukan." } };
   }
 
   const slug = await uniqueSlug(parsed.data.name, id);
@@ -137,7 +144,7 @@ export async function saveBrandBlocksAction(
     return { error: "Data blok tidak valid." };
   }
 
-  const parsed = brandBlocksSchema.safeParse(raw);
+  const parsed = brandContentBlocksSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: "Ada isian blok yang tidak valid: " + parsed.error.issues[0]?.message };
   }

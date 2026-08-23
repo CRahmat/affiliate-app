@@ -23,9 +23,11 @@ type ModalState = { mode: "create" } | { mode: "edit"; brand: CrossTenantBrandLi
 export function CrossTenantBrandsManager({
   brands,
   organizations,
+  themes,
 }: {
   brands: CrossTenantBrandListItem[];
   organizations: { id: string; name: string }[];
+  themes: { key: string; label: string; accent: string }[];
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalState>(null);
@@ -55,7 +57,7 @@ export function CrossTenantBrandsManager({
 
       <CrossTenantFilterBar organizations={organizations} searchPlaceholder="Cari page..." />
 
-      <CrossTenantBrandTable brands={brands} onEdit={(brand) => setModal({ mode: "edit", brand })} />
+      <CrossTenantBrandTable brands={brands} themes={themes} onEdit={(brand) => setModal({ mode: "edit", brand })} />
 
       <Modal open={modal !== null} onClose={closeModal} title={modal?.mode === "edit" ? "Edit Page" : "Tambah Page"}>
         {modal?.mode === "create" && !createOrgId && (
@@ -79,6 +81,7 @@ export function CrossTenantBrandsManager({
             action={platformUpdateBrandAction.bind(null, modal.brand.organization.id)}
             submitLabel="Simpan Perubahan"
             submitVariant="platform"
+            themes={themes}
             defaultValues={{
               id: modal.brand.id,
               name: modal.brand.name,
@@ -96,6 +99,7 @@ export function CrossTenantBrandsManager({
             action={platformCreateBrandAction.bind(null, createOrgId)}
             submitLabel="Simpan Page"
             submitVariant="platform"
+            themes={themes}
             onSuccess={handleSuccess}
             onCancel={closeModal}
           />

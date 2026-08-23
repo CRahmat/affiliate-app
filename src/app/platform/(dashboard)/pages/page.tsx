@@ -1,5 +1,6 @@
 import { rawPrisma } from "@/lib/prisma";
 import { requirePlatformAdmin } from "@/lib/platformSession";
+import { listCategoryThemes } from "@/lib/categoryThemes";
 import { CrossTenantBrandsManager } from "@/components/platform/CrossTenantBrandsManager";
 
 export const metadata = { title: "Page — Platform Admin" };
@@ -13,8 +14,9 @@ export default async function PlatformPagesPage({
   await requirePlatformAdmin();
   const { q, org } = await searchParams;
 
-  const [organizations, brands] = await Promise.all([
+  const [organizations, themes, brands] = await Promise.all([
     rawPrisma.organization.findMany({ orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    listCategoryThemes(),
     rawPrisma.brand.findMany({
       where: {
         ...(org ? { organizationId: org } : {}),
@@ -34,5 +36,5 @@ export default async function PlatformPagesPage({
     }),
   ]);
 
-  return <CrossTenantBrandsManager brands={brands} organizations={organizations} />;
+  return <CrossTenantBrandsManager brands={brands} organizations={organizations} themes={themes} />;
 }

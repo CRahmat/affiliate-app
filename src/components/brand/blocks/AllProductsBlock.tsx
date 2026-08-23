@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type CSSProperties } from "react";
 import { ProductGrid } from "@/components/catalog/ProductGrid";
 import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { Eyebrow } from "@/components/brand/blocks/Eyebrow";
@@ -15,12 +15,14 @@ export function AllProductsBlock({
   brandSlug,
   page,
   categories,
+  style,
 }: {
   data: AllProductsBlockData;
   theme: CategoryTheme;
   brandSlug: string;
   page: { items: ProductCardData[]; hasMore: boolean; total: number } | null;
   categories: { name: string; slug: string }[];
+  style?: CSSProperties;
 }) {
   const [activeCategory, setActiveCategory] = useState<string>("");
   const [items, setItems] = useState(page?.items ?? []);
@@ -51,11 +53,15 @@ export function AllProductsBlock({
         <ScrollReveal className="mb-10 text-center">
           <Eyebrow theme={theme}>Koleksi Lengkap</Eyebrow>
           {data.heading && (
-            <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">
+            <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl" style={style}>
               {data.heading}
             </h2>
           )}
-          {data.subheading && <p className="mx-auto mt-2 max-w-md text-sm text-ink-500">{data.subheading}</p>}
+          {data.subheading && (
+            <p className="mx-auto mt-2 max-w-md text-sm text-ink-500" style={style}>
+              {data.subheading}
+            </p>
+          )}
         </ScrollReveal>
       )}
 

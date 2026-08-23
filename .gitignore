@@ -42,3 +42,11 @@ next-env.d.ts
 
 # local dev server output
 dev.log
+
+# template mentah (HTML/CSS/JS) referensi desain — bukan bagian dari app,
+# tidak perlu masuk git; README-nya tetap dilacak
+/design-templates/*
+!/design-templates/README.md
+
+# konfigurasi lokal Claude Code (permission, dll) — spesifik per mesin
+/.claude/settings.local.json

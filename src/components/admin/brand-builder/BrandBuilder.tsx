@@ -1,79 +1,66 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus, ExternalLink } from "lucide-react";
-import {
-  DndContext,
-  closestCenter,
-  PointerSensor,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from "@dnd-kit/core";
-import {
-  SortableContext,
-  verticalListSortingStrategy,
-  useSortable,
-  arrayMove,
-} from "@dnd-kit/sortable";
-import { CSS } from "@dnd-kit/utilities";
+import { ArrowLeft, ExternalLink, Eye, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Select } from "@/components/ui/Select";
 import { BlockEditorCard } from "@/components/admin/brand-builder/BlockEditorCard";
 import type { PickableProduct } from "@/components/admin/brand-builder/ProductPicker";
 import { saveBrandBlocksAction } from "@/app/admin/(dashboard)/pages/actions";
-import { BLOCK_TYPES, emptyBlockData, type BrandBlock, type BrandBlockType } from "@/lib/brandBlocks";
+import { renderBrandBlock } from "@/components/brand/blocks";
+import type { BrandBlockRenderContext } from "@/components/brand/blocks/types";
+import { newBrandContentBlock, type ThemeBlock, type BrandContentBlock } from "@/lib/brandBlocks";
 
-function newBlockId(): string {
-  return `blk_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+/** Merge struktur Theme (fixed, tidak bisa diubah admin tenant) dengan konten Brand yang sudah
+ * ada — section Theme yang belum diisi tenant dapat data kosong, section lama yang idnya sudah
+ * tidak ada di Theme otomatis hilang (tidak dirender/disimpan lagi). */
+function mergeContentWithTheme(themeBlocks: ThemeBlock[], contentBlocks: BrandContentBlock[]): BrandContentBlock[] {
+  const byId = new Map(contentBlocks.map((c) => [c.id, c]));
+  return themeBlocks.map((tb) => byId.get(tb.id) ?? newBrandContentBlock(tb.type, tb.id));
 }
 
 export function BrandBuilder({
   brandId,
   brandName,
   brandSlug,
-  initialBlocks,
+  themeBlocks,
+  initialContentBlocks,
   products,
   backHref = "/admin/pages",
+  backLabel = "Kembali ke Page",
+  heading,
+  description = "Isi wording dan gambar untuk tiap section. Struktur, varian, warna, dan tipografi mengikuti tema yang dipakai halaman ini.",
+  headerSlot,
+  previewContext,
   saveAction = saveBrandBlocksAction,
   theme = "tenant",
 }: {
   brandId: string;
   brandName: string;
-  brandSlug: string;
-  initialBlocks: BrandBlock[];
+  brandSlug?: string;
+  themeBlocks: ThemeBlock[];
+  initialContentBlocks: BrandContentBlock[];
   products: PickableProduct[];
   backHref?: string;
+  backLabel?: string;
+  heading?: string;
+  description?: string;
+  headerSlot?: ReactNode;
+  previewContext?: BrandBlockRenderContext;
   saveAction?: (brandId: string, blocksJson: string) => Promise<{ error?: string; success?: boolean }>;
   theme?: "tenant" | "platform";
 }) {
   const buttonVariant = theme === "platform" ? "platform" : "primary";
   const successClass = theme === "platform" ? "bg-indigo-50 text-indigo-700" : "bg-brand-50 text-brand-700";
-  const [blocks, setBlocks] = useState<BrandBlock[]>(initialBlocks);
-  const [addType, setAddType] = useState<BrandBlockType>(BLOCK_TYPES[0].type);
+  const [blocks, setBlocks] = useState<BrandContentBlock[]>(() =>
+    mergeContentWithTheme(themeBlocks, initialContentBlocks)
+  );
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const [mode, setMode] = useState<"edit" | "preview">("edit");
 
-  function handleDragEnd(event: DragEndEvent) {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = blocks.findIndex((b) => b.id === active.id);
-    const newIndex = blocks.findIndex((b) => b.id === over.id);
-    setBlocks(arrayMove(blocks, oldIndex, newIndex));
-  }
-
-  function addBlock() {
-    setBlocks((prev) => [...prev, { id: newBlockId(), type: addType, data: emptyBlockData(addType) } as BrandBlock]);
-  }
-
-  function updateBlockData(id: string, data: BrandBlock["data"]) {
-    setBlocks((prev) => prev.map((b) => (b.id === id ? ({ ...b, data } as BrandBlock) : b)));
-  }
-
-  function removeBlock(id: string) {
-    setBlocks((prev) => prev.filter((b) => b.id !== id));
+  function updateBlockData(id: string, data: BrandContentBlock["data"]) {
+    setBlocks((prev) => prev.map((b) => (b.id === id ? ({ ...b, data } as BrandContentBlock) : b)));
   }
 
   function handleSave() {
@@ -96,24 +83,45 @@ export function BrandBuilder({
             href={backHref}
             className="flex items-center gap-1.5 text-sm font-medium text-ink-500 hover:text-ink-900"
           >
-            <ArrowLeft size={14} /> Kembali ke Page
+            <ArrowLeft size={14} /> {backLabel}
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-ink-900">Landing Page — {brandName}</h1>
-          <p className="text-sm text-ink-500">Susun, urutkan, dan isi konten halaman ini.</p>
+          <h1 className="mt-1 text-2xl font-bold text-ink-900">{heading ?? `Landing Page — ${brandName}`}</h1>
+          <p className="text-sm text-ink-500">{description}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
-          <Link
-            href={`/merk/${brandSlug}`}
-            target="_blank"
-            className="flex items-center gap-1.5 rounded-xl border border-ink-900/10 px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-900/5"
-          >
-            <ExternalLink size={14} /> Lihat Page
-          </Link>
+          {previewContext && (
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setMode((m) => (m === "edit" ? "preview" : "edit"))}
+            >
+              {mode === "edit" ? (
+                <>
+                  <Eye size={14} /> Preview
+                </>
+              ) : (
+                <>
+                  <Pencil size={14} /> Edit
+                </>
+              )}
+            </Button>
+          )}
+          {brandSlug && (
+            <Link
+              href={`/merk/${brandSlug}`}
+              target="_blank"
+              className="flex items-center gap-1.5 rounded-xl border border-ink-900/10 px-3 py-2 text-sm font-medium text-ink-600 hover:bg-ink-900/5"
+            >
+              <ExternalLink size={14} /> Lihat Page
+            </Link>
+          )}
           <Button type="button" variant={buttonVariant} onClick={handleSave} disabled={isPending}>
             {isPending ? "Menyimpan..." : "Simpan Perubahan"}
           </Button>
         </div>
       </div>
+
+      {headerSlot}
 
       {message && (
         <p
@@ -128,72 +136,31 @@ export function BrandBuilder({
 
       {blocks.length === 0 && (
         <div className="mb-4 rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-          Belum ada blok. Tambahkan blok pertama untuk mulai menyusun landing page.
+          Tema untuk halaman ini belum punya section. Minta platform admin menyusun section di tema
+          terlebih dahulu.
         </div>
       )}
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-        <SortableContext items={blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
-          <div className="flex flex-col gap-4">
-            {blocks.map((block) => (
-              <SortableBlock
-                key={block.id}
-                block={block}
-                products={products}
-                onChange={(data) => updateBlockData(block.id, data)}
-                onRemove={() => removeBlock(block.id)}
-              />
-            ))}
-          </div>
-        </SortableContext>
-      </DndContext>
-
-      <div className="mt-6 flex flex-wrap items-center gap-2.5 rounded-2xl border border-dashed border-ink-900/15 bg-white p-4">
-        <Select
-          value={addType}
-          onChange={(e) => setAddType(e.target.value as BrandBlockType)}
-          className="w-56"
-        >
-          {BLOCK_TYPES.map((t) => (
-            <option key={t.type} value={t.type}>
-              {t.label}
-            </option>
+      {mode === "preview" && previewContext ? (
+        <div className="overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5">
+          {themeBlocks.map((themeBlock) => {
+            const contentBlock = blocks.find((b) => b.id === themeBlock.id);
+            if (!contentBlock) return null;
+            return <div key={themeBlock.id}>{renderBrandBlock(themeBlock, contentBlock, previewContext)}</div>;
+          })}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-4">
+          {blocks.map((block) => (
+            <BlockEditorCard
+              key={block.id}
+              block={block}
+              onChange={(data) => updateBlockData(block.id, data)}
+              products={products}
+            />
           ))}
-        </Select>
-        <Button type="button" variant="secondary" size="sm" onClick={addBlock}>
-          <Plus size={14} /> Tambah Blok
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function SortableBlock({
-  block,
-  products,
-  onChange,
-  onRemove,
-}: {
-  block: BrandBlock;
-  products: PickableProduct[];
-  onChange: (data: BrandBlock["data"]) => void;
-  onRemove: () => void;
-}) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
-    id: block.id,
-  });
-  const style = { transform: CSS.Transform.toString(transform), transition };
-
-  return (
-    <div ref={setNodeRef} style={style}>
-      <BlockEditorCard
-        block={block}
-        onChange={onChange}
-        onRemove={onRemove}
-        products={products}
-        dragHandleProps={{ ...attributes, ...listeners }}
-        isDragging={isDragging}
-      />
+        </div>
+      )}
     </div>
   );
 }

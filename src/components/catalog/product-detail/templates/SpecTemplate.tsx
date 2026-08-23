@@ -8,23 +8,23 @@ import { ProductReviews } from "@/components/catalog/product-detail/ProductRevie
 import { RelatedProducts } from "@/components/catalog/product-detail/RelatedProducts";
 import type { ProductTemplateProps } from "@/components/catalog/product-detail/templates/types";
 
-export function SpecTemplate({ product, relatedProducts }: ProductTemplateProps) {
+export function SpecTemplate({ product, relatedProducts, theme }: ProductTemplateProps) {
   const images = [product.imageUrl, ...product.images.map((i) => i.url)];
 
   return (
     <div className="flex flex-col gap-10">
-      <CategoryThemeHero category={product.category} />
+      <CategoryThemeHero category={product.category} theme={theme} />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <ProductGallery images={images} alt={product.name} themeKey={product.category.themeKey} />
-        <ProductBuyBox product={product} />
+        <ProductGallery images={images} alt={product.name} accent={theme.accent} />
+        <ProductBuyBox product={product} theme={theme} />
       </div>
 
       <div className="flex flex-col gap-8">
-        <ProductSpecTable specifications={product.specifications} themeKey={product.category.themeKey} />
-        <ProductHighlights highlights={product.highlights} themeKey={product.category.themeKey} />
-        <ProductDescription description={product.description} themeKey={product.category.themeKey} />
-        <ProductReviews product={product} />
+        <ProductSpecTable specifications={product.specifications} theme={theme} />
+        <ProductHighlights highlights={product.highlights} theme={theme} />
+        <ProductDescription description={product.description} theme={theme} />
+        <ProductReviews product={product} theme={theme} />
       </div>
 
       <RelatedProducts products={relatedProducts} />

@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
+import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 
 type SiteSettingFormProps = {
@@ -17,6 +18,8 @@ type SiteSettingFormProps = {
     footerDescription: string;
     contactWhatsapp: string | null;
     contactEmail: string | null;
+    contactAddress?: string | null;
+    homeTheme?: string;
   };
   action?: (prevState: SiteSettingFormState, formData: FormData) => Promise<SiteSettingFormState>;
   theme?: "tenant" | "platform";
@@ -85,6 +88,27 @@ export function SiteSettingForm({
             />
           </FormField>
         </div>
+
+        <FormField label="Alamat Kontak (opsional)" error={errors.contactAddress}>
+          <Input
+            name="contactAddress"
+            defaultValue={defaultValues.contactAddress ?? undefined}
+            placeholder="Jl. Contoh No. 1, Kota"
+          />
+        </FormField>
+
+        {theme === "tenant" && (
+          <FormField
+            label="Tema Homepage"
+            error={errors.homeTheme}
+            hint="Menentukan tampilan halaman utama (/) situs publik."
+          >
+            <Select name="homeTheme" defaultValue={defaultValues.homeTheme ?? "furniture"}>
+              <option value="furniture">Furniture — katalog lintas merek</option>
+              <option value="sarab">Sarab — restoran/fast food</option>
+            </Select>
+          </FormField>
+        )}
 
         <div className="pt-2">
           <Button type="submit" variant={buttonVariant} disabled={pending}>

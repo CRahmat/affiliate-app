@@ -15,6 +15,8 @@ import {
   Users,
   Settings,
   ChartNoAxesCombined,
+  Palette,
+  Blocks,
 } from "lucide-react";
 import { platformLogoutAction } from "@/app/platform/actions";
 import type { CurrentPlatformAdmin } from "@/lib/platformSession";
@@ -34,6 +36,8 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/platform", label: "Dashboard", icon: LayoutDashboard, exact: true },
       { href: "/platform/organizations", label: "Organisasi", icon: Building2 },
+      { href: "/platform/themes", label: "Tema", icon: Palette },
+      { href: "/platform/components", label: "Komponen", icon: Blocks },
     ],
   },
   {

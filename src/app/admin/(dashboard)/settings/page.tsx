@@ -31,6 +31,8 @@ export default async function AdminSettingsPage() {
           footerDescription: settings.footerDescription,
           contactWhatsapp: settings.contactWhatsapp,
           contactEmail: settings.contactEmail,
+          contactAddress: settings.contactAddress,
+          homeTheme: settings.homeTheme,
         }}
         action={override ? platformUpdateSiteSettingsAction.bind(null, override.organizationId) : undefined}
         theme={override ? "platform" : "tenant"}

@@ -49,6 +49,8 @@ export default async function PlatformPengaturanPage({
             footerDescription: settings?.footerDescription ?? DEFAULT_SETTINGS.footerDescription,
             contactWhatsapp: settings?.contactWhatsapp ?? DEFAULT_SETTINGS.contactWhatsapp,
             contactEmail: settings?.contactEmail ?? DEFAULT_SETTINGS.contactEmail,
+            contactAddress: settings?.contactAddress ?? DEFAULT_SETTINGS.contactAddress,
+            homeTheme: settings?.homeTheme ?? DEFAULT_SETTINGS.homeTheme,
           }}
           action={platformUpdateSiteSettingsAction.bind(null, org)}
           theme="platform"

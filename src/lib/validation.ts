@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PLATFORM_COLOR_OPTIONS } from "@/lib/platformColors";
 import { PRODUCT_TEMPLATES } from "@/lib/productTemplates";
-import { CATEGORY_THEMES } from "@/lib/categoryThemes";
+import { isFontFamilyKey, isFontSizeKey, isFontWeightKey, isTextAlignKey } from "@/lib/blockTypography";
 
 function emptyToUndefined(value: FormDataEntryValue | null): string | undefined {
   const str = (value ?? "").toString().trim();
@@ -174,7 +174,6 @@ export const reviewSchema = z.object({
 // ---------- Category ----------
 
 const productTemplateValues = PRODUCT_TEMPLATES.map((t) => t.key) as [string, ...string[]];
-const categoryThemeValues = CATEGORY_THEMES.map((t) => t.key) as [string, ...string[]];
 
 export function categoryFormDataToInput(formData: FormData) {
   return {
@@ -191,7 +190,9 @@ export const categorySchema = z.object({
     .min(2, "Nama kategori minimal 2 karakter")
     .max(60, "Nama kategori maksimal 60 karakter"),
   detailTemplate: z.enum(productTemplateValues).default("standard"),
-  themeKey: z.enum(categoryThemeValues).default("fresh-green"),
+  // Divalidasi terhadap tabel Theme yang live di action layer (bukan array statis) — lihat
+  // isCategoryThemeKey di src/lib/categoryThemes.ts.
+  themeKey: z.string().trim().min(1, "Pilih tema").default("fresh-green"),
 });
 
 // ---------- Platform ----------
@@ -224,6 +225,8 @@ export function siteSettingFormDataToInput(formData: FormData) {
     footerDescription: emptyToUndefined(formData.get("footerDescription")),
     contactWhatsapp: emptyToUndefined(formData.get("contactWhatsapp")),
     contactEmail: emptyToUndefined(formData.get("contactEmail")),
+    contactAddress: emptyToUndefined(formData.get("contactAddress")),
+    homeTheme: emptyToUndefined(formData.get("homeTheme")),
   };
 }
 
@@ -263,6 +266,11 @@ export const siteSettingSchema = z.object({
       }
       return v;
     }),
+  contactAddress: z
+    .string()
+    .optional()
+    .transform((v) => v ?? null),
+  homeTheme: z.enum(["furniture", "sarab"]).default("furniture"),
 });
 
 // ---------- Admin user ----------
@@ -351,8 +359,6 @@ export const privilegeSchema = z.object({
 
 // ---------- Brand ----------
 
-const brandThemeValues = CATEGORY_THEMES.map((t) => t.key) as [string, ...string[]];
-
 export function brandFormDataToInput(formData: FormData) {
   return {
     name: emptyToUndefined(formData.get("name")),
@@ -378,7 +384,79 @@ export const brandSchema = z.object({
       }
       return v;
     }),
-  themeKey: z.enum(brandThemeValues).default("fresh-green"),
+  // Divalidasi terhadap tabel Theme yang live di action layer (bukan array statis) — lihat
+  // isCategoryThemeKey di src/lib/categoryThemes.ts.
+  themeKey: z.string().trim().min(1, "Pilih tema").default("fresh-green"),
+});
+
+// ---------- Theme ----------
+
+const requiredHexColorSchema = (label: string) =>
+  z
+    .string({ error: `${label} wajib diisi` })
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, `${label} harus berformat #rrggbb`);
+
+export function themeFormDataToInput(formData: FormData) {
+  return {
+    label: emptyToUndefined(formData.get("label")),
+    mode: emptyToUndefined(formData.get("mode")),
+    accent: emptyToUndefined(formData.get("accent")),
+    accentSoft: emptyToUndefined(formData.get("accentSoft")),
+    band: emptyToUndefined(formData.get("band")),
+    bandText: emptyToUndefined(formData.get("bandText")),
+  };
+}
+
+export const themeSchema = z.object({
+  label: z
+    .string({ error: "Nama tema wajib diisi" })
+    .trim()
+    .min(2, "Nama tema minimal 2 karakter")
+    .max(60, "Nama tema maksimal 60 karakter"),
+  mode: z.enum(["LIGHT", "DARK"], { error: "Pilih mode tema" }),
+  accent: requiredHexColorSchema("Warna aksen"),
+  accentSoft: requiredHexColorSchema("Warna aksen lembut"),
+  band: requiredHexColorSchema("Warna band"),
+  bandText: requiredHexColorSchema("Warna teks band"),
+});
+
+export function componentFormDataToInput(formData: FormData) {
+  return {
+    name: emptyToUndefined(formData.get("name")),
+    category: emptyToUndefined(formData.get("category")),
+    placement: emptyToUndefined(formData.get("placement")),
+    description: emptyToUndefined(formData.get("description")),
+    thumbnailUrl: emptyToUndefined(formData.get("thumbnailUrl")),
+    status: emptyToUndefined(formData.get("status")),
+  };
+}
+
+export const componentSchema = z.object({
+  name: z
+    .string({ error: "Nama komponen wajib diisi" })
+    .trim()
+    .min(2, "Nama komponen minimal 2 karakter")
+    .max(60, "Nama komponen maksimal 60 karakter"),
+  category: z
+    .string({ error: "Kategori wajib diisi" })
+    .trim()
+    .min(2, "Kategori minimal 2 karakter")
+    .max(40, "Kategori maksimal 40 karakter"),
+  placement: z.enum(["FLEXIBLE", "HEADER", "FOOTER"], { error: "Pilih penempatan komponen" }),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Deskripsi maksimal 500 karakter")
+    .optional()
+    .transform((v) => (v ? v : null)),
+  thumbnailUrl: z
+    .string()
+    .trim()
+    .max(500, "URL preview maksimal 500 karakter")
+    .optional()
+    .transform((v) => (v ? v : null)),
+  status: z.enum(["ACTIVE", "INACTIVE"], { error: "Pilih status komponen" }),
 });
 
 const hexColorSchema = z
@@ -457,28 +535,70 @@ const ctaBlockDataSchema = z.object({
   buttonLabel: z.string().trim().max(60),
   buttonHref: z.string().trim().max(300),
 });
+const footerBlockDataSchema = z.object({
+  text: z.string().trim().max(600),
+  contactWhatsapp: z.string().trim().max(60),
+  contactEmail: z.string().trim().max(120),
+});
 
-export const brandBlockSchema = z.discriminatedUnion("type", [
+const blockVariantSchema = z.string().trim().max(40).default("default");
+const blockColorOverrideSchema = z
+  .object({
+    accent: hexColorSchema,
+    background: hexColorSchema,
+    text: hexColorSchema,
+  })
+  .default({ accent: null, background: null, text: null });
+
+function nullableKeySchema(isValid: (value: string) => boolean, message: string) {
+  return z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v) => (v ? v : null))
+    .refine((v) => v === null || isValid(v), message);
+}
+
+const blockTypographyStyleSchema = z
+  .object({
+    fontFamily: nullableKeySchema(isFontFamilyKey, "Pilihan font tidak valid"),
+    fontSize: nullableKeySchema(isFontSizeKey, "Pilihan ukuran font tidak valid"),
+    fontWeight: nullableKeySchema(isFontWeightKey, "Pilihan ketebalan font tidak valid"),
+    textAlign: nullableKeySchema(isTextAlignKey, "Pilihan perataan teks tidak valid"),
+  })
+  .default({ fontFamily: null, fontSize: null, fontWeight: null, textAlign: null });
+
+/** Struktur & gaya section di level Theme (platform admin) — tanpa wording. */
+export const themeBlockSchema = z.discriminatedUnion("type", [
+  z.object({ id: z.string(), type: z.literal("hero"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("story"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("featuredProducts"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("allProducts"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("gallery"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("ingredients"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("profileSpotlight"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("testimonial"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("cta"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+  z.object({ id: z.string(), type: z.literal("footer"), variant: blockVariantSchema, colorOverride: blockColorOverrideSchema, style: blockTypographyStyleSchema }),
+]);
+
+export const themeBlocksSchema = z.array(themeBlockSchema).max(30);
+
+/** Konten section di level Brand (admin tenant) — hanya wording/gambar/produk. */
+export const brandContentBlockSchema = z.discriminatedUnion("type", [
   z.object({ id: z.string(), type: z.literal("hero"), data: heroBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("story"), data: storyBlockDataSchema }),
-  z.object({
-    id: z.string(),
-    type: z.literal("featuredProducts"),
-    data: featuredProductsBlockDataSchema,
-  }),
+  z.object({ id: z.string(), type: z.literal("featuredProducts"), data: featuredProductsBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("allProducts"), data: allProductsBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("gallery"), data: galleryBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("ingredients"), data: ingredientsBlockDataSchema }),
-  z.object({
-    id: z.string(),
-    type: z.literal("profileSpotlight"),
-    data: profileSpotlightBlockDataSchema,
-  }),
+  z.object({ id: z.string(), type: z.literal("profileSpotlight"), data: profileSpotlightBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("testimonial"), data: testimonialBlockDataSchema }),
   z.object({ id: z.string(), type: z.literal("cta"), data: ctaBlockDataSchema }),
+  z.object({ id: z.string(), type: z.literal("footer"), data: footerBlockDataSchema }),
 ]);
 
-export const brandBlocksSchema = z.array(brandBlockSchema).max(30);
+export const brandContentBlocksSchema = z.array(brandContentBlockSchema).max(30);
 
 // ---------- Platform Admin ----------
 

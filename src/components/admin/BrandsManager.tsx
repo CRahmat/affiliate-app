@@ -18,6 +18,7 @@ type BrandAction = (prevState: BrandFormState, formData: FormData) => Promise<Br
 
 export function BrandsManager({
   brands,
+  themes,
   basePath = "/admin/pages",
   createAction = createBrandAction,
   updateAction = updateBrandAction,
@@ -26,6 +27,7 @@ export function BrandsManager({
   theme = "tenant",
 }: {
   brands: BrandListItem[];
+  themes: { key: string; label: string; accent: string; band: string; bandText: string }[];
   basePath?: string;
   createAction?: BrandAction;
   updateAction?: BrandAction;
@@ -64,10 +66,12 @@ export function BrandsManager({
 
       <BrandTable
         brands={brands}
+        themes={themes}
         onEdit={(brand) => setModal({ mode: "edit", brand })}
         builderBasePath={basePath}
         reorderAction={reorderAction}
         deleteAction={deleteAction}
+        theme={theme}
       />
 
       <Modal
@@ -81,6 +85,7 @@ export function BrandsManager({
             action={updateAction}
             submitLabel="Simpan Perubahan"
             submitVariant={buttonVariant}
+            themes={themes}
             defaultValues={{
               id: modal.brand.id,
               name: modal.brand.name,
@@ -96,6 +101,7 @@ export function BrandsManager({
             action={createAction}
             submitLabel="Simpan Page"
             submitVariant={buttonVariant}
+            themes={themes}
             onSuccess={handleSuccess}
             onCancel={() => setModal(null)}
           />

@@ -4,6 +4,7 @@ import { Pencil } from "lucide-react";
 import { deletePrivilegeAction } from "@/app/admin/(dashboard)/privileges/actions";
 import { DeleteEntityButton } from "@/components/admin/DeleteEntityButton";
 import { Button } from "@/components/ui/Button";
+import { AdminDataTable, type DataTableSlot } from "@/components/ui/DataTable";
 
 export type PrivilegeListItem = {
   id: string;
@@ -27,33 +28,39 @@ export function PrivilegeTable({
     );
   }
 
-  return (
-    <div className="overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5">
-      <ul className="divide-y divide-ink-900/8">
-        {privileges.map((privilege) => (
-          <li key={privilege.id} className="flex items-center gap-3 px-4 py-3">
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-medium text-ink-900">{privilege.label}</p>
-              <p className="text-xs text-ink-500">
-                key: <code className="rounded bg-canvas-50 px-1 py-0.5">{privilege.key}</code> ·{" "}
-                {privilege._count.roles} role
-              </p>
-            </div>
+  const renderKey: DataTableSlot<PrivilegeListItem> = (_data, row) => (
+    <code className="rounded bg-canvas-50 px-1.5 py-0.5 text-[11px]">{row.key}</code>
+  );
 
-            <div className="flex shrink-0 items-center gap-2">
-              <Button type="button" variant="secondary" size="sm" onClick={() => onEdit(privilege)}>
-                <Pencil size={12} /> Edit
-              </Button>
-              <DeleteEntityButton
-                id={privilege.id}
-                name={privilege.label}
-                confirmLabel={`Hapus privilege "{name}"? Role yang memakainya akan kehilangan akses menu ini. Tindakan ini tidak bisa dibatalkan.`}
-                action={deletePrivilegeAction}
-              />
-            </div>
-          </li>
-        ))}
-      </ul>
+  const renderCount: DataTableSlot<PrivilegeListItem> = (_data, row) => (
+    <span className="text-ink-600">{row._count.roles}</span>
+  );
+
+  const renderActions: DataTableSlot<PrivilegeListItem> = (_data, row) => (
+    <div className="flex items-center justify-end gap-2">
+      <Button type="button" variant="secondary" size="sm" onClick={() => onEdit(row)}>
+        <Pencil size={12} /> Edit
+      </Button>
+      <DeleteEntityButton
+        id={row.id}
+        name={row.label}
+        confirmLabel={`Hapus privilege "{name}"? Role yang memakainya akan kehilangan akses menu ini. Tindakan ini tidak bisa dibatalkan.`}
+        action={deletePrivilegeAction}
+      />
     </div>
+  );
+
+  return (
+    <AdminDataTable
+      data={privileges}
+      emptyMessage="Belum ada privilege."
+      columns={[
+        { title: "Label", data: "label" },
+        { title: "Key", data: "key" },
+        { title: "Role", data: "_count.roles", className: "dt-body-center", width: "90px" },
+        { title: "Aksi", data: null, orderable: false, searchable: false, className: "dt-body-right", width: "160px" },
+      ]}
+      slots={{ 1: renderKey, 2: renderCount, 3: renderActions }}
+    />
   );
 }

@@ -1,11 +1,20 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { Quote } from "lucide-react";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 import type { StoryBlockData } from "@/lib/brandBlocks";
 import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { Eyebrow } from "@/components/brand/blocks/Eyebrow";
 
-export function StoryBlock({ data, theme }: { data: StoryBlockData; theme: CategoryTheme }) {
+export function StoryBlock({
+  data,
+  theme,
+  style,
+}: {
+  data: StoryBlockData;
+  theme: CategoryTheme;
+  style?: CSSProperties;
+}) {
   const imageFirst = data.imagePosition === "left";
 
   return (
@@ -41,12 +50,15 @@ export function StoryBlock({ data, theme }: { data: StoryBlockData; theme: Categ
             aria-hidden
           />
           {data.heading && (
-            <h2 className="-mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl">
+            <h2
+              className="-mt-3 text-2xl font-extrabold leading-tight tracking-tight text-ink-950 sm:text-3xl"
+              style={style}
+            >
               {data.heading}
             </h2>
           )}
           {data.body && (
-            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-600 sm:text-base">
+            <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-600 sm:text-base" style={style}>
               {data.body}
             </p>
           )}

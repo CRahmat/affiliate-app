@@ -1,10 +1,19 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 import type { IngredientsBlockData } from "@/lib/brandBlocks";
 import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { Eyebrow } from "@/components/brand/blocks/Eyebrow";
 
-export function IngredientsBlock({ data, theme }: { data: IngredientsBlockData; theme: CategoryTheme }) {
+export function IngredientsBlock({
+  data,
+  theme,
+  style,
+}: {
+  data: IngredientsBlockData;
+  theme: CategoryTheme;
+  style?: CSSProperties;
+}) {
   if (data.items.length === 0) return null;
 
   return (
@@ -12,7 +21,9 @@ export function IngredientsBlock({ data, theme }: { data: IngredientsBlockData; 
       {data.heading && (
         <ScrollReveal className="mb-10 text-center">
           <Eyebrow theme={theme}>Bahan & Komposisi</Eyebrow>
-          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">{data.heading}</h2>
+          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl" style={style}>
+            {data.heading}
+          </h2>
         </ScrollReveal>
       )}
 

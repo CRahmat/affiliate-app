@@ -5,7 +5,8 @@ import { getBrandBySlug, getProductsByIds, getProductsPage } from "@/lib/product
 import { getSiteSettings } from "@/lib/settings";
 import { getCategoryTheme } from "@/lib/categoryThemes";
 import { getBrandCategoriesWithProducts } from "@/lib/categories";
-import { parseBrandBlocks } from "@/lib/brandBlocks";
+import { parseThemeBlocks, parseBrandContentBlocks, type BrandContentBlock } from "@/lib/brandBlocks";
+import { prisma } from "@/lib/prisma";
 import { ScrollProgressBar } from "@/components/brand/ScrollProgressBar";
 import { renderBrandBlock } from "@/components/brand/blocks";
 import type { ProductCardData } from "@/lib/products";
@@ -38,34 +39,46 @@ export default async function BrandLandingPage({
 
   if (!brand) notFound();
 
-  const theme = getCategoryTheme(brand.themeKey);
-  const blocks = parseBrandBlocks(brand.blocks);
+  const [theme, themeRow] = await Promise.all([
+    getCategoryTheme(brand.themeKey),
+    prisma.theme.findUnique({ where: { key: brand.themeKey }, select: { blocks: true } }),
+  ]);
+  const themeBlocks = parseThemeBlocks(themeRow?.blocks);
+  const contentById = new Map(parseBrandContentBlocks(brand.blocks).map((c) => [c.id, c]));
 
   const heroProductsByBlock = new Map<string, ProductCardData[]>();
   const featuredProductsByBlock = new Map<string, ProductCardData[]>();
   let allProductsPage: { items: ProductCardData[]; hasMore: boolean; total: number } | null = null;
 
-  for (const block of blocks) {
-    if (block.type === "hero") {
-      heroProductsByBlock.set(block.id, await getProductsByIds(block.data.productIds));
-    } else if (block.type === "featuredProducts") {
-      featuredProductsByBlock.set(block.id, await getProductsByIds(block.data.productIds));
-    } else if (block.type === "allProducts" && !allProductsPage) {
+  for (const themeBlock of themeBlocks) {
+    const content = contentById.get(themeBlock.id);
+    if (!content) continue;
+    if (content.type === "hero") {
+      heroProductsByBlock.set(content.id, await getProductsByIds(content.data.productIds));
+    } else if (content.type === "featuredProducts") {
+      featuredProductsByBlock.set(content.id, await getProductsByIds(content.data.productIds));
+    } else if (content.type === "allProducts" && !allProductsPage) {
       allProductsPage = await getProductsPage({ brand: slug, page: 1 });
     }
   }
 
-  const categories = blocks.some((b) => b.type === "allProducts")
+  const categories = themeBlocks.some((b) => b.type === "allProducts")
     ? await getBrandCategoriesWithProducts(brand.id)
     : [];
 
-  const renderedBlocks = blocks.map((block) => (
-    <Fragment key={block.id}>
-      {renderBrandBlock(block, {
+  const renderablePairs: { themeBlock: (typeof themeBlocks)[number]; content: BrandContentBlock }[] = [];
+  for (const themeBlock of themeBlocks) {
+    const content = contentById.get(themeBlock.id);
+    if (content) renderablePairs.push({ themeBlock, content });
+  }
+
+  const renderedBlocks = renderablePairs.map(({ themeBlock, content }) => (
+    <Fragment key={themeBlock.id}>
+      {renderBrandBlock(themeBlock, content, {
         theme,
         brandSlug: slug,
-        heroProducts: heroProductsByBlock.get(block.id) ?? [],
-        featuredProducts: featuredProductsByBlock.get(block.id) ?? [],
+        heroProducts: heroProductsByBlock.get(content.id) ?? [],
+        featuredProducts: featuredProductsByBlock.get(content.id) ?? [],
         allProductsPage,
         categories,
       })}
@@ -73,12 +86,12 @@ export default async function BrandLandingPage({
   ));
 
   return (
-    <>
+    <div className="storefront-theme contents">
       <ScrollProgressBar color={theme.accent} />
 
       <main className="w-full flex-1 bg-white" style={{ animation: "fade-in 0.5s ease-out" }}>
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6">
-          {blocks.length === 0 ? (
+          {renderablePairs.length === 0 ? (
             <p className="py-14 text-center text-sm text-ink-500">
               Landing page merek ini belum memiliki konten.
             </p>
@@ -93,6 +106,6 @@ export default async function BrandLandingPage({
           {settings.siteName} · Semua tautan mengarah ke platform pihak ketiga.
         </p>
       </footer>
-    </>
+    </div>
   );
 }

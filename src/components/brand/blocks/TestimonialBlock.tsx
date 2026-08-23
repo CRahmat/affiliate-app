@@ -1,10 +1,19 @@
+import type { CSSProperties } from "react";
 import { Star, Quote } from "lucide-react";
 import type { CategoryTheme } from "@/lib/categoryThemes";
 import type { TestimonialBlockData } from "@/lib/brandBlocks";
 import { ScrollReveal } from "@/components/catalog/ScrollReveal";
 import { Eyebrow } from "@/components/brand/blocks/Eyebrow";
 
-export function TestimonialBlock({ data, theme }: { data: TestimonialBlockData; theme: CategoryTheme }) {
+export function TestimonialBlock({
+  data,
+  theme,
+  style,
+}: {
+  data: TestimonialBlockData;
+  theme: CategoryTheme;
+  style?: CSSProperties;
+}) {
   if (data.items.length === 0) return null;
 
   return (
@@ -12,7 +21,9 @@ export function TestimonialBlock({ data, theme }: { data: TestimonialBlockData; 
       {data.heading && (
         <ScrollReveal className="mb-10 text-center">
           <Eyebrow theme={theme}>Testimoni</Eyebrow>
-          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl">{data.heading}</h2>
+          <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ink-950 sm:text-3xl" style={style}>
+            {data.heading}
+          </h2>
         </ScrollReveal>
       )}
 
