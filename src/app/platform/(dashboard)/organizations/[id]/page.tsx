@@ -23,10 +23,10 @@ export default async function PlatformOrganizationDetailPage({
       subscriptionStatus: true,
       subscriptionExpiresAt: true,
       subscriptionNotes: true,
-      domains: { select: { id: true, hostname: true }, orderBy: { createdAt: "asc" } },
+      domains: { select: { id: true, hostname: true }, orderBy: { DateIn: "asc" } },
       adminUsers: {
         select: { id: true, name: true, email: true, lastLoginAt: true },
-        orderBy: { createdAt: "asc" },
+        orderBy: { DateIn: "asc" },
       },
       subscriptionRenewals: {
         select: { id: true, durationMonths: true, previousExpiresAt: true, newExpiresAt: true, createdAt: true },

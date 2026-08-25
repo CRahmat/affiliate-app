@@ -121,8 +121,8 @@ export type ProductDetailData = ProductCardData & {
 
 export type ProductSortKey = "terbaru" | "termurah" | "termahal" | "nama";
 
-const SORT_ORDER_BY: Record<ProductSortKey, { createdAt: "desc" } | { price: "asc" | "desc" } | { name: "asc" }> = {
-  terbaru: { createdAt: "desc" },
+const SORT_ORDER_BY: Record<ProductSortKey, { DateIn: "desc" } | { price: "asc" | "desc" } | { name: "asc" }> = {
+  terbaru: { DateIn: "desc" },
   termurah: { price: "asc" },
   termahal: { price: "desc" },
   nama: { name: "asc" },
@@ -358,7 +358,7 @@ const TRENDING_WINDOW_DAYS = 30;
 export async function getLatestProducts(limit: number): Promise<ProductCardData[]> {
   const [items, accentByKey] = await Promise.all([
     prisma.product.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: { DateIn: "desc" },
       take: limit,
       select: cardSelect,
     }),
@@ -439,7 +439,7 @@ export async function getMostViewedProducts(limit: number): Promise<ProductCardD
   // Belum cukup data pageview (situs baru) — lengkapi dengan produk terbaru.
   const rest = await prisma.product.findMany({
     where: { id: { notIn: items.map((p) => p.id) } },
-    orderBy: { createdAt: "desc" },
+    orderBy: { DateIn: "desc" },
     take: limit - items.length,
     select: cardSelect,
   });

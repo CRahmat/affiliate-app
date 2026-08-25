@@ -21,7 +21,7 @@ export default async function PlatformProdukPage({
         ...(org ? { organizationId: org } : {}),
         ...(q ? { name: { contains: q } } : {}),
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { DateIn: "desc" },
       take: 200,
       select: {
         id: true,

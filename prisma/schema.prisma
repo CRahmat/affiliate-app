@@ -13,7 +13,7 @@ enum ThemeMode {
 }
 
 model Theme {
-  id            String    @id @default(cuid())
+  id            String    @id @default(uuid())
   key           String    @unique
   label         String
   mode          ThemeMode @default(LIGHT)
@@ -24,10 +24,14 @@ model Theme {
   headerVariant String    @default("classic")
   blocks        Json?
   sortOrder     Int       @default(0)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  DateIn        DateTime  @default(now())
+  DateUp        DateTime  @updatedAt
+  UserIn        String?
+  UserUp        String?
+  IsDeleted     Boolean   @default(false)
 
   @@index([sortOrder])
+  @@index([IsDeleted])
 }
 
 enum ComponentPlacement {
@@ -42,7 +46,7 @@ enum ComponentStatus {
 }
 
 model Component {
-  id           String             @id @default(cuid())
+  id           String             @id @default(uuid())
   name         String
   slug         String             @unique
   category     String
@@ -51,20 +55,29 @@ model Component {
   thumbnailUrl String?
   status       ComponentStatus    @default(ACTIVE)
   sortOrder    Int                @default(0)
-  createdAt    DateTime           @default(now())
-  updatedAt    DateTime           @updatedAt
+  DateIn       DateTime           @default(now())
+  DateUp       DateTime           @updatedAt
+  UserIn       String?
+  UserUp       String?
+  IsDeleted    Boolean            @default(false)
 
   @@index([sortOrder])
   @@index([category])
+  @@index([IsDeleted])
 }
 
 model PlatformAdmin {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   name         String
   email        String   @unique
   passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  DateIn       DateTime @default(now())
+  DateUp       DateTime @updatedAt
+  UserIn       String?
+  UserUp       String?
+  IsDeleted    Boolean  @default(false)
+
+  @@index([IsDeleted])
 }
 
 enum SubscriptionStatus {
@@ -73,9 +86,13 @@ enum SubscriptionStatus {
 }
 
 model Organization {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   name      String
-  createdAt DateTime @default(now())
+  DateIn    DateTime @default(now())
+  DateUp    DateTime @updatedAt
+  UserIn    String?
+  UserUp    String?
+  IsDeleted Boolean  @default(false)
 
   subscriptionStatus    SubscriptionStatus @default(ACTIVE)
   subscriptionExpiresAt DateTime?
@@ -97,21 +114,28 @@ model Organization {
   articles    Article[]
   reservationRequests ReservationRequest[]
   contactMessages ContactMessage[]
+
+  @@index([IsDeleted])
 }
 
 model Domain {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   hostname       String   @unique
   organizationId String
-  createdAt      DateTime @default(now())
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId])
+  @@index([organizationId, IsDeleted])
 }
 
 model SubscriptionRenewal {
-  id                String    @id @default(cuid())
+  id                String    @id @default(uuid())
   organizationId    String
   durationMonths    Int
   previousExpiresAt DateTime?
@@ -124,32 +148,39 @@ model SubscriptionRenewal {
 }
 
 model AdminUser {
-  id             String    @id @default(cuid())
+  id             String    @id @default(uuid())
   organizationId String
   name           String
   email          String    @unique
   passwordHash   String
   roleId         String
   lastLoginAt    DateTime?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  DateIn         DateTime  @default(now())
+  DateUp         DateTime  @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean   @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   role         Role         @relation(fields: [roleId], references: [id])
 
   @@index([organizationId])
+  @@index([organizationId, IsDeleted])
   @@index([roleId])
 }
 
 model Role {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   slug           String
   description    String?
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   users        AdminUser[]
@@ -157,19 +188,24 @@ model Role {
 
   @@unique([organizationId, slug])
   @@index([sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model Privilege {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   key       String   @unique
   label     String
   sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  DateIn    DateTime @default(now())
+  DateUp    DateTime @updatedAt
+  UserIn    String?
+  UserUp    String?
+  IsDeleted Boolean  @default(false)
 
   roles RolePrivilege[]
 
   @@index([sortOrder])
+  @@index([IsDeleted])
 }
 
 model RolePrivilege {
@@ -184,7 +220,7 @@ model RolePrivilege {
 }
 
 model Category {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   brandId        String
   name           String
@@ -192,8 +228,11 @@ model Category {
   detailTemplate String   @default("standard")
   themeKey       String   @default("fresh-green")
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Restrict)
@@ -201,17 +240,21 @@ model Category {
 
   @@unique([brandId, slug])
   @@index([sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model Platform {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   slug           String
   color          String   @default("ink")
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   productLinks    ProductPlatformLink[]
@@ -219,10 +262,11 @@ model Platform {
 
   @@unique([organizationId, slug])
   @@index([sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model Product {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   slug           String
@@ -237,8 +281,11 @@ model Product {
   highlights     Json?
   specifications Json?
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   category        Category              @relation(fields: [categoryId], references: [id])
@@ -253,15 +300,17 @@ model Product {
   @@index([categoryId])
   @@index([brandId])
   @@index([sortOrder])
+  @@index([organizationId, IsDeleted])
+  @@index([organizationId, IsDeleted, DateIn])
 }
 
 model ProductPlatformLink {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   productId    String
   platformId   String
   affiliateUrl String
   sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
+  DateIn       DateTime @default(now())
 
   product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   platform Platform @relation(fields: [platformId], references: [id])
@@ -271,7 +320,7 @@ model ProductPlatformLink {
 }
 
 model Brand {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   slug           String
@@ -279,8 +328,11 @@ model Brand {
   themeKey       String   @default("fresh-green")
   blocks         Json?
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   categories   Category[]
@@ -288,14 +340,15 @@ model Brand {
 
   @@unique([organizationId, slug])
   @@index([sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model ProductImage {
-  id        String   @id @default(cuid())
+  id        String   @id @default(uuid())
   productId String
   url       String
   sortOrder Int      @default(0)
-  createdAt DateTime @default(now())
+  DateIn    DateTime @default(now())
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
@@ -303,23 +356,27 @@ model ProductImage {
 }
 
 model ProductReview {
-  id           String   @id @default(cuid())
+  id           String   @id @default(uuid())
   productId    String
   reviewerName String
   rating       Int
   comment      String   @db.Text
   reviewedAt   DateTime @default(now())
   sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  DateIn       DateTime @default(now())
+  DateUp       DateTime @updatedAt
+  UserIn       String?
+  UserUp       String?
+  IsDeleted    Boolean  @default(false)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@index([productId, sortOrder])
+  @@index([productId, IsDeleted])
 }
 
 model PageView {
-  id                String   @id @default(cuid())
+  id                String   @id @default(uuid())
   organizationId    String
   path              String
   pageType          String
@@ -344,7 +401,7 @@ model PageView {
 }
 
 model AffiliateClick {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   productId      String
   platformId     String
@@ -361,7 +418,7 @@ model AffiliateClick {
 }
 
 model SiteSetting {
-  id                String   @id @default(cuid())
+  id                String   @id @default(uuid())
   organizationId    String   @unique
   siteName          String   @default("Affiliate App")
   tagline           String   @default("Kurasi Belanja Harian")
@@ -375,7 +432,11 @@ model SiteSetting {
   // untuk halaman Brand, dikelola Platform Admin). Tidak saling berelasi.
   homeTheme         String   @default("furniture")
   businessHours     Json?
-  updatedAt         DateTime @updatedAt
+  DateIn            DateTime @default(now())
+  DateUp            DateTime @updatedAt
+  UserIn            String?
+  UserUp            String?
+  IsDeleted         Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 }
@@ -385,38 +446,46 @@ model SiteSetting {
 // StaffMember = tim/chef, Milestone = sejarah/timeline, Article = blog.
 
 model StaffMember {
-  id               String   @id @default(cuid())
+  id               String   @id @default(uuid())
   organizationId   String
   name             String
   role             String
   experienceYears  Int?
   imageUrl         String
   sortOrder        Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  DateIn           DateTime @default(now())
+  DateUp           DateTime @updatedAt
+  UserIn           String?
+  UserUp           String?
+  IsDeleted        Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model Milestone {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   year           String
   title          String
   description    String   @db.Text
   sortOrder      Int      @default(0)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  DateIn         DateTime @default(now())
+  DateUp         DateTime @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@index([organizationId, sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model Article {
-  id             String    @id @default(cuid())
+  id             String    @id @default(uuid())
   organizationId String
   title          String
   slug           String
@@ -426,17 +495,21 @@ model Article {
   tag            String
   publishedAt    DateTime  @default(now())
   sortOrder      Int       @default(0)
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  DateIn         DateTime  @default(now())
+  DateUp         DateTime  @updatedAt
+  UserIn         String?
+  UserUp         String?
+  IsDeleted      Boolean   @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([organizationId, slug])
   @@index([organizationId, sortOrder])
+  @@index([organizationId, IsDeleted])
 }
 
 model ReservationRequest {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   phone          String
@@ -453,7 +526,7 @@ model ReservationRequest {
 }
 
 model ContactMessage {
-  id             String   @id @default(cuid())
+  id             String   @id @default(uuid())
   organizationId String
   name           String
   email          String

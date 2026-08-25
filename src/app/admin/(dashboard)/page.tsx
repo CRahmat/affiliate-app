@@ -49,9 +49,9 @@ export default async function AdminDashboardPage() {
     prisma.adminUser.count({
       where: { organizationId: admin.organizationId, lastLoginAt: { gte: sevenDaysAgo } },
     }),
-    prisma.product.count({ where: { createdAt: { gte: sevenDaysAgo } } }),
+    prisma.product.count({ where: { DateIn: { gte: sevenDaysAgo } } }),
     prisma.product.findMany({
-      orderBy: { createdAt: "desc" },
+      orderBy: { DateIn: "desc" },
       take: 5,
       select: {
         id: true,
@@ -65,14 +65,14 @@ export default async function AdminDashboardPage() {
         },
       },
     }),
-    prisma.product.findMany({ select: { createdAt: true } }),
+    prisma.product.findMany({ select: { DateIn: true } }),
     prisma.platform.findMany({
       orderBy: { sortOrder: "asc" },
       select: { name: true, _count: { select: { productLinks: true } } },
     }),
   ]);
 
-  const trendData = buildMonthlyTrend(productDates.map((p) => p.createdAt));
+  const trendData = buildMonthlyTrend(productDates.map((p) => p.DateIn));
   const donutData = platforms
     .filter((p) => p._count.productLinks > 0)
     .map((p) => ({ name: p.name, count: p._count.productLinks }));

@@ -10,7 +10,7 @@ import { SUBSCRIPTION_STATUS_LABEL, SUBSCRIPTION_STATUS_TONE, getExpiryBadge } f
 export type OrganizationListItem = {
   id: string;
   name: string;
-  createdAt: Date;
+  DateIn: Date;
   subscriptionStatus: SubscriptionStatus;
   subscriptionExpiresAt: Date | null;
   _count: { domains: number; adminUsers: number; products: number };
@@ -46,7 +46,7 @@ export function OrganizationTable({ organizations }: { organizations: Organizati
 
   const renderCreatedAt: DataTableSlot<OrganizationListItem> = (_data, row) => (
     <span className="text-ink-600">
-      {row.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+      {row.DateIn.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
     </span>
   );
 
@@ -63,7 +63,7 @@ export function OrganizationTable({ organizations }: { organizations: Organizati
     <AdminDataTable
       data={organizations.map((org) => ({
         ...org,
-        createdAtSort: org.createdAt.getTime(),
+        createdAtSort: org.DateIn.getTime(),
         expirySort: org.subscriptionExpiresAt ? org.subscriptionExpiresAt.getTime() : 0,
       }))}
       emptyMessage="Belum ada organisasi."

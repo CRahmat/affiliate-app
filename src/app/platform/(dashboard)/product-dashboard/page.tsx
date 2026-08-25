@@ -36,10 +36,10 @@ export default async function PlatformProdukDashboardPage({
     getCategoryBreakdownAcrossTenants(),
     getPlatformBreakdownAcrossTenants(),
     getProductTrafficTimeBuckets(activeRange),
-    rawPrisma.product.findMany({ select: { createdAt: true } }),
+    rawPrisma.product.findMany({ select: { DateIn: true } }),
   ]);
 
-  const trendData = buildMonthlyTrend(productDates.map((p) => p.createdAt));
+  const trendData = buildMonthlyTrend(productDates.map((p) => p.DateIn));
 
   return (
     <div>

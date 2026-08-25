@@ -20,7 +20,7 @@ export default async function PlatformPenggunaPage({
         ...(org ? { organizationId: org } : {}),
         ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }] } : {}),
       },
-      orderBy: { createdAt: "desc" },
+      orderBy: { DateIn: "desc" },
       take: 200,
       select: {
         id: true,

@@ -10,11 +10,11 @@ export default async function PlatformOrganizationsPage() {
   await requirePlatformAdmin();
 
   const organizations = await prisma.organization.findMany({
-    orderBy: { createdAt: "desc" },
+    orderBy: { DateIn: "desc" },
     select: {
       id: true,
       name: true,
-      createdAt: true,
+      DateIn: true,
       subscriptionStatus: true,
       subscriptionExpiresAt: true,
       _count: { select: { domains: true, adminUsers: true, products: true } },

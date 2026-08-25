@@ -7,9 +7,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [brands, products] = await Promise.all([
     prisma.brand.findMany({
       where: { products: { some: {} } },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, DateUp: true },
     }),
-    prisma.product.findMany({ select: { slug: true, updatedAt: true } }),
+    prisma.product.findMany({ select: { slug: true, DateUp: true } }),
   ]);
 
   return [
@@ -17,13 +17,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${SITE_URL}/merk`, changeFrequency: "weekly", priority: 0.9 },
     ...brands.map((b) => ({
       url: `${SITE_URL}/merk/${b.slug}`,
-      lastModified: b.updatedAt,
+      lastModified: b.DateUp,
       changeFrequency: "weekly" as const,
       priority: 0.7,
     })),
     ...products.map((p) => ({
       url: `${SITE_URL}/produk/${p.slug}`,
-      lastModified: p.updatedAt,
+      lastModified: p.DateUp,
       changeFrequency: "weekly" as const,
       priority: 0.6,
     })),

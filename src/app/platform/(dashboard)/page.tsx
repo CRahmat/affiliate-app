@@ -32,7 +32,7 @@ export default async function PlatformDashboardPage() {
       select: {
         id: true,
         name: true,
-        createdAt: true,
+        DateIn: true,
         subscriptionStatus: true,
         subscriptionExpiresAt: true,
         _count: {
@@ -45,7 +45,7 @@ export default async function PlatformDashboardPage() {
         },
       },
     }),
-    prisma.organization.findMany({ select: { createdAt: true } }),
+    prisma.organization.findMany({ select: { DateIn: true } }),
   ]);
 
   for (const org of orgs) {
@@ -61,10 +61,10 @@ export default async function PlatformDashboardPage() {
     .filter((org) => org._count.pageViews > 0 || org._count.products > 0)
     .slice(0, 5);
 
-  const recentOrgs = [...orgs].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5);
+  const recentOrgs = [...orgs].sort((a, b) => b.DateIn.getTime() - a.DateIn.getTime()).slice(0, 5);
   const needsAttention = orgs.filter((org) => isSubscriptionLocked(org.subscriptionStatus));
 
-  const trendData = buildMonthlyTrend(orgDates.map((o) => o.createdAt));
+  const trendData = buildMonthlyTrend(orgDates.map((o) => o.DateIn));
 
   const stats = [
     {
@@ -229,7 +229,7 @@ export default async function PlatformDashboardPage() {
                     <td className="px-5 py-3 text-ink-600">{org._count.adminUsers}</td>
                     <td className="px-5 py-3 text-ink-600">{org._count.products}</td>
                     <td className="px-5 py-3 text-right text-ink-600">
-                      {org.createdAt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
+                      {org.DateIn.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" })}
                     </td>
                   </tr>
                   );

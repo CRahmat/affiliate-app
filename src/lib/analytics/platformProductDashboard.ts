@@ -40,7 +40,7 @@ export async function getPlatformProductStats(): Promise<PlatformProductStats> {
     loginsThisWeek,
   ] = await Promise.all([
     rawPrisma.product.count(),
-    rawPrisma.product.count({ where: { createdAt: { gte: since30d } } }),
+    rawPrisma.product.count({ where: { DateIn: { gte: since30d } } }),
     rawPrisma.pageView.count({ where: { pageType: "product", createdAt: { gte: since30d } } }),
     rawPrisma.affiliateClick.count({ where: { createdAt: { gte: since30d } } }),
     rawPrisma.organization.findMany({

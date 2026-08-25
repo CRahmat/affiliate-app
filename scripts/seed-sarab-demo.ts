@@ -9,7 +9,7 @@ import { getDominantColor } from "../src/lib/dominantColor";
 const prisma = new PrismaClient();
 
 async function main() {
-  const organization = await prisma.organization.findFirst({ orderBy: { createdAt: "asc" } });
+  const organization = await prisma.organization.findFirst({ orderBy: { DateIn: "asc" } });
   if (!organization) throw new Error("Belum ada Organization — jalankan `npm run db:seed` dulu.");
 
   await prisma.siteSetting.upsert({

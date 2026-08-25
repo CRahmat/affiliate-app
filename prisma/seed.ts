@@ -733,11 +733,9 @@ const PRODUCT_DETAIL_COMPONENTS = [
 ];
 
 async function main() {
-  const org = await prisma.organization.upsert({
-    where: { id: "demo-org" },
-    create: { id: "demo-org", name: "Demo Store" },
-    update: { name: "Demo Store" },
-  });
+  const org =
+    (await prisma.organization.findFirst({ where: { name: "Demo Store" } })) ??
+    (await prisma.organization.create({ data: { name: "Demo Store" } }));
   const organizationId = org.id;
 
   await prisma.domain.upsert({
