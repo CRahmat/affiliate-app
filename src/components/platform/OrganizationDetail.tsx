@@ -8,6 +8,7 @@ import type { SubscriptionStatus } from "@prisma/client";
 import { Card } from "@/components/ui/Card";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Button } from "@/components/ui/Button";
@@ -338,7 +339,7 @@ export function OrganizationDetail({
               <Input name="adminEmail" type="email" required />
             </FormField>
             <FormField label="Password" error={adminState.fieldErrors?.adminPassword} hint="Minimal 8 karakter.">
-              <Input name="adminPassword" type="password" required />
+              <PasswordInput name="adminPassword" required />
             </FormField>
             <div className="flex items-center gap-3">
               <Button type="submit" variant="platform" disabled={adminPending}>

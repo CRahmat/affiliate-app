@@ -5,6 +5,7 @@ import type { OrganizationFormState } from "@/app/platform/(dashboard)/organizat
 import { createOrganizationAction } from "@/app/platform/(dashboard)/organizations/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 
 const initialState: OrganizationFormState = {};
@@ -53,7 +54,7 @@ export function OrganizationForm({
       </FormField>
 
       <FormField label="Password Admin Pertama" error={errors.adminPassword} hint="Minimal 8 karakter.">
-        <Input name="adminPassword" type="password" required placeholder="••••••••" />
+        <PasswordInput name="adminPassword" required placeholder="••••••••" />
       </FormField>
 
       <div className="flex items-center gap-3 pt-2">

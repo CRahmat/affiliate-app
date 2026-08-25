@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { platformLoginAction, type PlatformLoginState } from "@/app/platform/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Button } from "@/components/ui/Button";
 
 const initialState: PlatformLoginState = {};
@@ -20,10 +21,9 @@ export function PlatformLoginForm({ next }: { next: string }) {
       </FormField>
 
       <FormField label="Password">
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           required
           autoComplete="current-password"
           placeholder="••••••••"

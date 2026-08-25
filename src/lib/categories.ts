@@ -1,20 +1,20 @@
 import { prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/slugify";
 
-/** Semua kategori tenant ini, dikelompokkan per merek — dipakai form Produk (pilih merek dulu, opsi kategori mengikuti). */
-export function getCategoryOptionsByBrand() {
+/** Semua kategori tenant ini, dikelompokkan per page — dipakai form Produk (pilih page dulu, opsi kategori mengikuti). */
+export function getCategoryOptionsByPage() {
   return prisma.category.findMany({
     orderBy: { sortOrder: "asc" },
-    select: { id: true, name: true, brandId: true },
+    select: { id: true, name: true, pageId: true },
   });
 }
 
-/** Kategori merek yang benar-benar punya produk — dipakai untuk filter di landing page publik. */
-export async function getBrandCategoriesWithProducts(
-  brandId: string
+/** Kategori page yang benar-benar punya produk — dipakai untuk filter di landing page publik. */
+export async function getPageCategoriesWithProducts(
+  pageId: string
 ): Promise<{ name: string; slug: string }[]> {
   const categories = await prisma.category.findMany({
-    where: { brandId, products: { some: {} } },
+    where: { pageId, products: { some: {} } },
     orderBy: { sortOrder: "asc" },
     select: { name: true, slug: true },
   });
@@ -24,40 +24,40 @@ export async function getBrandCategoriesWithProducts(
 /**
  * Kategori tidak dikelola manual — cuma muncul otomatis dari nama yang diketik admin
  * di form produk. Dicari dulu (case-insensitive lewat collation MySQL default), kalau
- * belum ada baru dibuat, mewarisi tema warna merek induknya.
+ * belum ada baru dibuat, mewarisi tema warna page induknya.
  */
 export async function findOrCreateCategory(params: {
   organizationId: string;
-  brandId: string;
+  pageId: string;
   name: string;
 }) {
-  const { organizationId, brandId, name } = params;
+  const { organizationId, pageId, name } = params;
 
-  const existing = await prisma.category.findFirst({ where: { brandId, name } });
+  const existing = await prisma.category.findFirst({ where: { pageId, name } });
   if (existing) return existing;
 
-  const brand = await prisma.brand.findUniqueOrThrow({
-    where: { id: brandId },
+  const page = await prisma.page.findUniqueOrThrow({
+    where: { id: pageId },
     select: { themeKey: true },
   });
 
   const base = slugify(name) || "kategori";
   let slug = base;
   let suffix = 2;
-  while (await prisma.category.findFirst({ where: { brandId, slug }, select: { id: true } })) {
+  while (await prisma.category.findFirst({ where: { pageId, slug }, select: { id: true } })) {
     slug = `${base}-${suffix}`;
     suffix += 1;
   }
 
-  const maxOrder = await prisma.category.aggregate({ where: { brandId }, _max: { sortOrder: true } });
+  const maxOrder = await prisma.category.aggregate({ where: { pageId }, _max: { sortOrder: true } });
 
   return prisma.category.create({
     data: {
       organizationId,
-      brandId,
+      pageId,
       name,
       slug,
-      themeKey: brand.themeKey,
+      themeKey: page.themeKey,
       sortOrder: (maxOrder._max.sortOrder ?? -1) + 1,
     },
   });

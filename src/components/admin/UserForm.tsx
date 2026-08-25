@@ -4,6 +4,7 @@ import { useActionState, useEffect } from "react";
 import type { UserFormState } from "@/app/admin/(dashboard)/users/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
+import { PasswordInput } from "@/components/ui/PasswordInput";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
 
@@ -79,9 +80,8 @@ export function UserForm({
         label={`Password${passwordOptional ? " (kosongkan jika tidak diubah)" : ""}`}
         error={errors.password}
       >
-        <Input
+        <PasswordInput
           name="password"
-          type="password"
           required={!passwordOptional}
           autoComplete="new-password"
           placeholder="Minimal 8 karakter"

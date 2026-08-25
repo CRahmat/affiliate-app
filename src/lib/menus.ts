@@ -5,7 +5,7 @@ export const MENU_DEFINITIONS = [
   { key: "analytics", label: "Analytics" },
   { key: "products", label: "Produk" },
   { key: "platforms", label: "Platform" },
-  { key: "brands", label: "Page" },
+  { key: "pages", label: "Page" },
   { key: "settings", label: "Pengaturan Situs" },
   { key: "users", label: "Pengguna" },
   { key: "roles", label: "Role" },

@@ -12,25 +12,17 @@ export type CrossTenantUserListItem = {
   name: string;
   email: string;
   role: { id: string; name: string };
-  lastLoginAt: Date | null;
+  lastLoginAt: string | null;
   organization: { id: string; name: string };
 };
 
 export function CrossTenantUserTable({
-  users,
+  organizationId,
   onEdit,
 }: {
-  users: CrossTenantUserListItem[];
+  organizationId?: string;
   onEdit: (user: CrossTenantUserListItem) => void;
 }) {
-  if (users.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Tidak ada pengguna yang cocok.
-      </div>
-    );
-  }
-
   const renderName: DataTableSlot<CrossTenantUserListItem> = (_data, row) => (
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white shadow-sm shadow-brand-600/20">
@@ -71,15 +63,15 @@ export function CrossTenantUserTable({
   );
 
   return (
-    <AdminDataTable
-      data={users.map((u) => ({ ...u, lastLoginSort: u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : 0 }))}
+    <AdminDataTable<CrossTenantUserListItem>
+      ajaxUrl={`/api/platform/users/list?organizationId=${organizationId ?? ""}`}
       emptyMessage="Tidak ada pengguna yang cocok."
       columns={[
         { title: "Nama", data: "name" },
         { title: "Email", data: "email" },
         { title: "Organisasi", data: "organization.name" },
         { title: "Role", data: "role.name" },
-        { title: "Login Terakhir", data: "lastLoginSort", type: "num" },
+        { title: "Login Terakhir", data: "lastLoginAt" },
         { title: "Aksi", data: null, orderable: false, searchable: false, className: "dt-body-right", width: "160px" },
       ]}
       slots={{ 0: renderName, 2: renderOrganization, 3: renderRole, 4: renderLastLogin, 5: renderActions }}

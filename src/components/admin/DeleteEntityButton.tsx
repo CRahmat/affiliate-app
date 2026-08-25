@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { confirmAction } from "@/lib/confirm";
 
 export function DeleteEntityButton({
   id,
@@ -24,8 +25,9 @@ export function DeleteEntityButton({
         variant="danger"
         size="sm"
         disabled={isPending}
-        onClick={() => {
-          if (!window.confirm(confirmLabel.replace("{name}", name))) return;
+        onClick={async () => {
+          const confirmed = await confirmAction({ title: confirmLabel.replace("{name}", name) });
+          if (!confirmed) return;
           setError(null);
           const formData = new FormData();
           formData.set("id", id);

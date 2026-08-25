@@ -83,17 +83,17 @@ export default async function ProductDetailPage({
 
       <header className="border-b border-ink-900/8 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href={`/merk/${product.brand.slug}`} className="flex items-center gap-2.5">
+          <Link href={`/halaman/${product.page.slug}`} className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-950 text-sm font-black text-white">
               {settings.siteName.charAt(0)}
             </span>
             <span className="text-lg font-extrabold tracking-tight text-ink-950">{settings.siteName}</span>
           </Link>
           <Link
-            href={`/merk/${product.brand.slug}`}
+            href={`/halaman/${product.page.slug}`}
             className="flex items-center gap-1.5 text-sm font-medium text-ink-500 transition hover:text-ink-900"
           >
-            <ArrowLeft size={15} /> Kembali ke {product.brand.name}
+            <ArrowLeft size={15} /> Kembali ke {product.page.name}
           </Link>
         </div>
       </header>

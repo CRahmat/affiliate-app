@@ -12,28 +12,21 @@ export type UserListItem = {
   name: string;
   email: string;
   role: { id: string; name: string };
-  lastLoginAt: Date | null;
+  lastLoginAt: string | null;
 };
 
 export function UserTable({
-  users,
   currentUserId,
+  organizationId,
   onEdit,
   deleteAction = deleteUserAction,
 }: {
-  users: UserListItem[];
   currentUserId: string;
+  /** Diisi hanya saat dibuka Platform Admin lewat mode override (lihat organizationOverride.ts). */
+  organizationId?: string;
   onEdit: (user: UserListItem) => void;
   deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
 }) {
-  if (users.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Belum ada pengguna lain.
-      </div>
-    );
-  }
-
   const renderName: DataTableSlot<UserListItem> = (_data, row) => (
     <div className="flex items-center gap-3">
       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-xs font-bold text-white shadow-sm shadow-brand-600/20">
@@ -75,14 +68,14 @@ export function UserTable({
   );
 
   return (
-    <AdminDataTable
-      data={users.map((u) => ({ ...u, lastLoginSort: u.lastLoginAt ? new Date(u.lastLoginAt).getTime() : 0 }))}
+    <AdminDataTable<UserListItem>
+      ajaxUrl={`/api/admin/users/list${organizationId ? `?organizationId=${organizationId}` : ""}`}
       emptyMessage="Belum ada pengguna lain."
       columns={[
         { title: "Nama", data: "name" },
         { title: "Email", data: "email" },
         { title: "Role", data: "role.name" },
-        { title: "Login Terakhir", data: "lastLoginSort", type: "num" },
+        { title: "Login Terakhir", data: "lastLoginAt" },
         { title: "Aksi", data: null, orderable: false, searchable: false, className: "dt-body-right", width: "160px" },
       ]}
       slots={{ 0: renderName, 2: renderRole, 3: renderLastLogin, 4: renderActions }}

@@ -107,7 +107,7 @@ export type ProductDetailData = ProductCardData & {
   categoryId: string;
   images: { id: string; url: string }[];
   category: { name: string; slug: string; themeKey: string; detailTemplate: string; accent: string };
-  brand: { name: string; slug: string };
+  page: { name: string; slug: string };
   reviews: {
     id: string;
     reviewerName: string;
@@ -131,14 +131,14 @@ const SORT_ORDER_BY: Record<ProductSortKey, { DateIn: "desc" } | { price: "asc" 
 export async function getProductsPage({
   category,
   platform,
-  brand,
+  pageSlug,
   q,
   sort,
   page,
 }: {
   category?: string;
   platform?: string;
-  brand?: string;
+  pageSlug?: string;
   q?: string;
   sort?: ProductSortKey;
   page: number;
@@ -146,7 +146,7 @@ export async function getProductsPage({
   const where = {
     ...(category ? { category: { slug: category } } : {}),
     ...(platform ? { platformLinks: { some: { platform: { slug: platform } } } } : {}),
-    ...(brand ? { brand: { slug: brand } } : {}),
+    ...(pageSlug ? { page: { slug: pageSlug } } : {}),
     ...(q ? { name: { contains: q } } : {}),
   };
   const orderBy = sort && SORT_ORDER_BY[sort] ? SORT_ORDER_BY[sort] : { sortOrder: "asc" as const };
@@ -194,7 +194,7 @@ export async function getProductBySlug(slug: string): Promise<ProductDetailData 
         highlights: true,
         specifications: true,
         category: { select: { name: true, slug: true, themeKey: true, detailTemplate: true } },
-        brand: { select: { name: true, slug: true } },
+        page: { select: { name: true, slug: true } },
         images: { orderBy: { sortOrder: "asc" }, select: { id: true, url: true } },
         reviews: {
           orderBy: [{ sortOrder: "asc" }, { reviewedAt: "desc" }],
@@ -288,9 +288,9 @@ export async function getFeaturedReviews(limit: number): Promise<FeaturedReview[
   }));
 }
 
-// ---------- Brand ----------
+// ---------- Page ----------
 
-export type BrandSummary = {
+export type PageSummary = {
   id: string;
   name: string;
   slug: string;
@@ -300,8 +300,8 @@ export type BrandSummary = {
   productCount: number;
 };
 
-export async function getBrandBySlug(slug: string): Promise<BrandSummary | null> {
-  const brand = await prisma.brand.findFirst({
+export async function getPageBySlug(slug: string): Promise<PageSummary | null> {
+  const page = await prisma.page.findFirst({
     where: { slug },
     select: {
       id: true,
@@ -314,15 +314,15 @@ export async function getBrandBySlug(slug: string): Promise<BrandSummary | null>
     },
   });
 
-  if (!brand) return null;
-  const { _count, ...rest } = brand;
+  if (!page) return null;
+  const { _count, ...rest } = page;
   return { ...rest, productCount: _count.products };
 }
 
-export async function getBrandsWithProducts(): Promise<
+export async function getPagesWithProducts(): Promise<
   { name: string; slug: string; logoUrl: string | null; themeKey: string; productCount: number }[]
 > {
-  const brands = await prisma.brand.findMany({
+  const pages = await prisma.page.findMany({
     where: { products: { some: {} } },
     orderBy: { sortOrder: "asc" },
     select: {
@@ -334,7 +334,7 @@ export async function getBrandsWithProducts(): Promise<
     },
   });
 
-  return brands.map(({ _count, ...rest }) => ({ ...rest, productCount: _count.products }));
+  return pages.map(({ _count, ...rest }) => ({ ...rest, productCount: _count.products }));
 }
 
 /** Ambil produk berdasarkan daftar id, urutannya mengikuti `ids` (untuk block "Produk Unggulan"). */
@@ -351,7 +351,7 @@ export async function getProductsByIds(ids: string[]): Promise<ProductCardData[]
     .map((p) => toCardData(p, accentByKey));
 }
 
-// ---------- Homepage (lintas merek) ----------
+// ---------- Homepage (lintas page) ----------
 
 const TRENDING_WINDOW_DAYS = 30;
 

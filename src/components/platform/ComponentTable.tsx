@@ -1,11 +1,11 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { GripVertical, Pencil, Image as ImageIcon, Eye, ChevronDown, Trash2 } from "lucide-react";
+import { GripVertical, Pencil, Image as ImageIcon, Eye, ChevronDown, Trash2, ChevronLeft, ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { ComponentPreviewFrame } from "@/components/platform/ComponentPreviewFrame";
-import { renderComponentPreview, hasComponentPreview } from "@/lib/componentPreviewRegistry";
+import { renderComponentPreview, renderCustomComponentPreview } from "@/lib/componentPreviewRegistry";
 import {
   DndContext,
   closestCenter,
@@ -17,17 +17,28 @@ import {
 import { SortableContext, rectSortingStrategy, useSortable, arrayMove } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { reorderComponentsAction, deleteComponentAction } from "@/app/platform/(dashboard)/components/actions";
+import { confirmAction } from "@/lib/confirm";
 
 export type ComponentListItem = {
   id: string;
   name: string;
   slug: string;
-  category: string;
+  categoryRef: { id: string; key: string; label: string };
   placement: "FLEXIBLE" | "HEADER" | "FOOTER";
   description: string | null;
   thumbnailUrl: string | null;
   status: "ACTIVE" | "INACTIVE";
+  /** Diisi hanya untuk komponen hasil upload template (`sourceType: "CUSTOM"`) — preview-nya
+   * di-render dari data baris ini langsung (Shadow DOM), bukan lewat switch statis
+   * `renderComponentPreview`. */
+  custom?: { htmlTemplate: string | null; cssSource: string | null; fieldSchema: unknown };
 };
+
+function componentPreview(component: ComponentListItem) {
+  return component.custom ? renderCustomComponentPreview(component.custom) : renderComponentPreview(component.slug);
+}
+
+const PAGE_SIZE = 8;
 
 const placementLabel: Record<ComponentListItem["placement"], string> = {
   FLEXIBLE: "Bebas",
@@ -35,24 +46,22 @@ const placementLabel: Record<ComponentListItem["placement"], string> = {
   FOOTER: "Footer",
 };
 
-function humanizeCategory(category: string): string {
-  return category
-    .split("-")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(" ");
-}
-
-function groupByCategory(items: ComponentListItem[]): { category: string; items: ComponentListItem[] }[] {
+function groupByCategory(
+  items: ComponentListItem[]
+): { categoryKey: string; categoryLabel: string; items: ComponentListItem[] }[] {
   const order: string[] = [];
+  const labels = new Map<string, string>();
   const map = new Map<string, ComponentListItem[]>();
   for (const item of items) {
-    if (!map.has(item.category)) {
-      map.set(item.category, []);
-      order.push(item.category);
+    const key = item.categoryRef.key;
+    if (!map.has(key)) {
+      map.set(key, []);
+      labels.set(key, item.categoryRef.label);
+      order.push(key);
     }
-    map.get(item.category)!.push(item);
+    map.get(key)!.push(item);
   }
-  return order.map((category) => ({ category, items: map.get(category)! }));
+  return order.map((categoryKey) => ({ categoryKey, categoryLabel: labels.get(categoryKey)!, items: map.get(categoryKey)! }));
 }
 
 export function ComponentTable({
@@ -66,9 +75,11 @@ export function ComponentTable({
 }) {
   const [prevComponents, setPrevComponents] = useState(components);
   const [items, setItems] = useState(components);
+  const [page, setPage] = useState<Record<string, number>>({});
   if (components !== prevComponents) {
     setPrevComponents(components);
     setItems(components);
+    setPage({});
   }
   const [isPending, startTransition] = useTransition();
   const [previewItem, setPreviewItem] = useState<ComponentListItem | null>(null);
@@ -87,7 +98,7 @@ export function ComponentTable({
       if (!over || active.id === over.id) return;
 
       const indices = items
-        .map((item, index) => (item.category === category ? index : -1))
+        .map((item, index) => (item.categoryRef.key === category ? index : -1))
         .filter((index) => index >= 0);
       const subItems = indices.map((index) => items[index]);
       const oldIndex = subItems.findIndex((item) => item.id === active.id);
@@ -122,8 +133,11 @@ export function ComponentTable({
   return (
     <div className="flex flex-col gap-4">
       {groups.map((group) => {
-        const isCollapsed = collapsed[group.category] ?? false;
-        const cards = group.items.map((component) => (
+        const isCollapsed = collapsed[group.categoryKey] ?? false;
+        const totalPages = Math.max(1, Math.ceil(group.items.length / PAGE_SIZE));
+        const currentPage = Math.min(page[group.categoryKey] ?? 1, totalPages);
+        const pageItems = group.items.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+        const cards = pageItems.map((component) => (
           <ComponentCard
             key={component.id}
             component={component}
@@ -133,14 +147,18 @@ export function ComponentTable({
           />
         ));
 
+        function goToPage(next: number) {
+          setPage((prev) => ({ ...prev, [group.categoryKey]: Math.min(Math.max(1, next), totalPages) }));
+        }
+
         return (
           <div
-            key={group.category}
+            key={group.categoryKey}
             className="overflow-hidden rounded-2xl border border-ink-900/8 bg-white shadow-sm shadow-ink-900/5"
           >
             <button
               type="button"
-              onClick={() => toggleGroup(group.category)}
+              onClick={() => toggleGroup(group.categoryKey)}
               className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-ink-900/2"
             >
               <span className="flex items-center gap-2.5">
@@ -148,7 +166,7 @@ export function ComponentTable({
                   size={16}
                   className={`text-ink-400 transition-transform ${isCollapsed ? "-rotate-90" : ""}`}
                 />
-                <span className="text-sm font-bold text-ink-900">{humanizeCategory(group.category)}</span>
+                <span className="text-sm font-bold text-ink-900">{group.categoryLabel}</span>
                 <Badge tone="neutral">{group.items.length}</Badge>
               </span>
               {canDrag && !isCollapsed && (
@@ -162,17 +180,43 @@ export function ComponentTable({
               <div className="border-t border-ink-900/8 p-4">
                 {canDrag ? (
                   <DndContext
-                    id={`component-group-${group.category}`}
+                    id={`component-group-${group.categoryKey}`}
                     sensors={sensors}
                     collisionDetection={closestCenter}
-                    onDragEnd={handleDragEndInCategory(group.category)}
+                    onDragEnd={handleDragEndInCategory(group.categoryKey)}
                   >
-                    <SortableContext items={group.items.map((c) => c.id)} strategy={rectSortingStrategy}>
+                    <SortableContext items={pageItems.map((c) => c.id)} strategy={rectSortingStrategy}>
                       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{cards}</div>
                     </SortableContext>
                   </DndContext>
                 ) : (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{cards}</div>
+                )}
+
+                {totalPages > 1 && (
+                  <div className="mt-4 flex items-center justify-center gap-3 border-t border-ink-900/8 pt-3">
+                    <button
+                      type="button"
+                      onClick={() => goToPage(currentPage - 1)}
+                      disabled={currentPage <= 1}
+                      className="rounded-lg p-1.5 text-ink-500 transition hover:bg-ink-900/5 hover:text-ink-900 disabled:opacity-30 disabled:hover:bg-transparent"
+                      aria-label="Halaman sebelumnya"
+                    >
+                      <ChevronLeft size={16} />
+                    </button>
+                    <span className="text-xs text-ink-500">
+                      Halaman {currentPage} dari {totalPages}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => goToPage(currentPage + 1)}
+                      disabled={currentPage >= totalPages}
+                      className="rounded-lg p-1.5 text-ink-500 transition hover:bg-ink-900/5 hover:text-ink-900 disabled:opacity-30 disabled:hover:bg-transparent"
+                      aria-label="Halaman berikutnya"
+                    >
+                      <ChevronRight size={16} />
+                    </button>
+                  </div>
                 )}
               </div>
             )}
@@ -189,8 +233,8 @@ export function ComponentTable({
         bodyClassName="max-h-[85vh] overflow-auto bg-ink-900/2 p-4 sm:p-6"
       >
         {previewItem &&
-          (renderComponentPreview(previewItem.slug) ? (
-            <ComponentPreviewFrame>{renderComponentPreview(previewItem.slug)}</ComponentPreviewFrame>
+          (componentPreview(previewItem) ? (
+            <ComponentPreviewFrame>{componentPreview(previewItem)}</ComponentPreviewFrame>
           ) : (
             <p className="p-6 text-center text-sm text-ink-500">Belum ada preview untuk komponen ini.</p>
           ))}
@@ -216,7 +260,7 @@ function ComponentCard({
   });
 
   const style = { transform: CSS.Transform.toString(transform), transition };
-  const previewable = hasComponentPreview(component.slug);
+  const previewable = componentPreview(component) !== null;
 
   return (
     <div
@@ -241,6 +285,14 @@ function ComponentCard({
         }`}
         aria-label={previewable ? `Preview ${component.name}` : undefined}
       >
+        <div className="pointer-events-none absolute right-2 top-2 z-10 flex flex-wrap justify-end gap-1.5">
+          <Badge tone={component.placement === "FLEXIBLE" ? "neutral" : "brand"}>
+            {placementLabel[component.placement]}
+          </Badge>
+          <Badge tone={component.status === "ACTIVE" ? "brand" : "red"}>
+            {component.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
+          </Badge>
+        </div>
         {component.thumbnailUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={component.thumbnailUrl} alt={component.name} className="h-full w-full object-cover" />
@@ -251,7 +303,7 @@ function ComponentCard({
               style={{ width: "400%", transform: "scale(0.25)" }}
               aria-hidden
             >
-              {renderComponentPreview(component.slug)}
+              {componentPreview(component)}
             </div>
             <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-ink-950/0 opacity-0 transition group-hover:bg-ink-950/25 group-hover:opacity-100">
               <Eye size={18} className="text-white" />
@@ -281,16 +333,7 @@ function ComponentCard({
           )}
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone={component.placement === "FLEXIBLE" ? "neutral" : "brand"}>
-            {placementLabel[component.placement]}
-          </Badge>
-          <Badge tone={component.status === "ACTIVE" ? "brand" : "red"}>
-            {component.status === "ACTIVE" ? "Aktif" : "Nonaktif"}
-          </Badge>
-        </div>
-
-        <div className="mt-auto flex items-center justify-end gap-1 pt-1">
+        <div className="mt-auto flex items-center justify-end gap-1 border-t border-ink-900/8 pt-2">
           <button
             type="button"
             onClick={() => onEdit(component)}
@@ -315,8 +358,12 @@ function DeleteCardButton({ id, name }: { id: string; name: string }) {
       <button
         type="button"
         disabled={isPending}
-        onClick={() => {
-          if (!window.confirm(`Hapus komponen "${name}"? Tindakan ini tidak bisa dibatalkan.`)) return;
+        onClick={async () => {
+          const confirmed = await confirmAction({
+            title: `Hapus komponen "${name}"?`,
+            text: "Komponen ini akan disembunyikan dari katalog dan tidak bisa dipakai lagi di section baru.",
+          });
+          if (!confirmed) return;
           setError(null);
           const formData = new FormData();
           formData.set("id", id);

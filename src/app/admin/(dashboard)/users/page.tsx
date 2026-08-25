@@ -1,4 +1,3 @@
-import { prisma } from "@/lib/prisma";
 import { requireAdmin, hasPrivilege } from "@/lib/session";
 import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { getRoleOptions } from "@/lib/roles";
@@ -17,30 +16,17 @@ export default async function AdminUsersPage() {
   const admin = await requireAdmin();
   if (!hasPrivilege(admin, "users")) return <AccessDenied />;
 
-  const [users, roles] = await Promise.all([
-    prisma.adminUser.findMany({
-      where: { organizationId: admin.organizationId },
-      orderBy: { DateIn: "asc" },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        lastLoginAt: true,
-        role: { select: { id: true, name: true } },
-      },
-    }),
-    getRoleOptions(admin.organizationId),
-  ]);
+  const roles = await getRoleOptions(admin.organizationId);
 
   const override = getPlatformOverrideContext();
-  if (!override) return <UsersManager users={users} roles={roles} currentUserId={admin.id} />;
+  if (!override) return <UsersManager roles={roles} currentUserId={admin.id} />;
 
   return (
     <UsersManager
-      users={users}
       roles={roles}
       currentUserId={admin.id}
       basePath={`/platform/organizations/${override.organizationId}/users`}
+      organizationId={override.organizationId}
       createAction={platformCreateUserAction.bind(null, override.organizationId)}
       updateAction={platformUpdateUserAction.bind(null, override.organizationId)}
       deleteAction={platformDeleteUserAction.bind(null, override.organizationId)}

@@ -22,11 +22,11 @@ import { getUserFormOptionsAction } from "@/app/platform/(dashboard)/users/actio
 type ModalState = { mode: "create" } | { mode: "edit"; user: CrossTenantUserListItem } | null;
 
 export function CrossTenantUsersManager({
-  users,
   organizations,
+  organizationId,
 }: {
-  users: CrossTenantUserListItem[];
   organizations: { id: string; name: string }[];
+  organizationId?: string;
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalState>(null);
@@ -69,9 +69,9 @@ export function CrossTenantUsersManager({
         </Button>
       </div>
 
-      <CrossTenantFilterBar organizations={organizations} searchPlaceholder="Cari nama atau email..." />
+      <CrossTenantFilterBar organizations={organizations} />
 
-      <CrossTenantUserTable users={users} onEdit={(user) => setModal({ mode: "edit", user })} />
+      <CrossTenantUserTable organizationId={organizationId} onEdit={(user) => setModal({ mode: "edit", user })} />
 
       <Modal
         open={modal !== null}

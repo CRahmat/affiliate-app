@@ -9,6 +9,7 @@ import {
   geoFromHeaders,
   parsePath,
   isRateLimited,
+  isDuplicatePageview,
 } from "@/lib/analytics/track";
 
 const NO_CONTENT = new NextResponse(null, { status: 204 });
@@ -63,7 +64,12 @@ export async function POST(request: NextRequest) {
 
     if (payload.type === "pageview" && typeof payload.path === "string") {
       const path = payload.path.slice(0, 500);
-      if (path.startsWith("/admin")) return NO_CONTENT;
+      if (isDuplicatePageview(`${visitorHash}:${path}`)) return NO_CONTENT;
+
+      // "ADMIN" = navigasi admin tenant sendiri di panel CMS-nya, "PUBLIC" = pengunjung
+      // storefront — dipisah di kolom `source` supaya statistik pengunjung asli di
+      // Analytics tidak tercampur trafik internal admin.
+      const source = path.startsWith("/admin") ? "ADMIN" : "PUBLIC";
 
       const { pageType, slug, searchTerm } = parsePath(path);
       const { referrerHost, referrerSource } = parseReferrer(payload.referrer, headers.get("host"));
@@ -85,6 +91,7 @@ export async function POST(request: NextRequest) {
           organizationId,
           path,
           pageType,
+          source,
           productId,
           referrerHost,
           referrerSource,

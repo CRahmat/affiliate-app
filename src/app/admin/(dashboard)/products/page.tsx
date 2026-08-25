@@ -4,8 +4,8 @@ import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { ProductsManager } from "@/components/admin/ProductsManager";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { parseHighlights, parseSpecifications } from "@/lib/products";
-import { getBrandOptions } from "@/lib/brands";
-import { getCategoryOptionsByBrand } from "@/lib/categories";
+import { getPageOptions } from "@/lib/pages";
+import { getCategoryOptionsByPage } from "@/lib/categories";
 import {
   platformCreateProductAction,
   platformUpdateProductAction,
@@ -32,7 +32,7 @@ export default async function AdminProductsPage({
   const deleteAction = override ? platformDeleteProductAction.bind(null, override.organizationId) : undefined;
   const reorderAction = override ? platformReorderProductsAction.bind(null, override.organizationId) : undefined;
 
-  const [rawProducts, categories, platforms, brands] = await Promise.all([
+  const [rawProducts, categories, platforms, pages] = await Promise.all([
     prisma.product.findMany({
       where: search ? { name: { contains: search } } : {},
       orderBy: { sortOrder: "asc" },
@@ -44,7 +44,7 @@ export default async function AdminProductsPage({
         badge: true,
         imageUrl: true,
         categoryId: true,
-        brandId: true,
+        pageId: true,
         description: true,
         highlights: true,
         specifications: true,
@@ -60,9 +60,9 @@ export default async function AdminProductsPage({
         },
       },
     }),
-    getCategoryOptionsByBrand(),
+    getCategoryOptionsByPage(),
     prisma.platform.findMany({ orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
-    getBrandOptions(),
+    getPageOptions(),
   ]);
 
   const products = rawProducts.map((p) => ({
@@ -77,7 +77,7 @@ export default async function AdminProductsPage({
       products={products}
       categories={categories}
       platforms={platforms}
-      brands={brands}
+      pages={pages}
       search={search}
       basePath={basePath}
       createAction={createAction}

@@ -1,10 +1,24 @@
-import { PlatformSkeletonShell } from "@/components/platform/PlatformSkeletonShell";
-import { TableContentSkeleton } from "@/components/admin/AdminContentSkeletons";
+﻿import { TableContentSkeleton, TenantFilterSkeleton } from "@/components/admin/AdminContentSkeletons";
 
 export default function Loading() {
   return (
-    <PlatformSkeletonShell>
-      <TableContentSkeleton rows={6} />
-    </PlatformSkeletonShell>
+    <CrossTenantUsersSkeleton />
+  );
+}
+
+/** `CrossTenantUserTable` selalu didahului `CrossTenantFilterBar` (dropdown tenant). */
+function CrossTenantUsersSkeleton() {
+  return (
+    <div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <div className="h-7 w-32 animate-pulse rounded-xl bg-ink-900/6" />
+          <div className="h-3 w-72 animate-pulse rounded-xl bg-ink-900/6" />
+        </div>
+        <div className="h-10 w-36 shrink-0 animate-pulse rounded-xl bg-ink-900/6" />
+      </div>
+      <TenantFilterSkeleton />
+      <TableContentSkeleton rows={6} columns={6} avatar="circle" header={false} />
+    </div>
   );
 }

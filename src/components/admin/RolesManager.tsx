@@ -12,13 +12,7 @@ import { Button } from "@/components/ui/Button";
 type PrivilegeOption = { id: string; key: string; label: string };
 type ModalState = { mode: "create" } | { mode: "edit"; role: RoleListItem } | null;
 
-export function RolesManager({
-  roles,
-  privileges,
-}: {
-  roles: RoleListItem[];
-  privileges: PrivilegeOption[];
-}) {
+export function RolesManager({ privileges }: { privileges: PrivilegeOption[] }) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const wantsNew = searchParams.get("new");
@@ -47,7 +41,7 @@ export function RolesManager({
         </Button>
       </div>
 
-      <RoleTable roles={roles} onEdit={(role) => setModal({ mode: "edit", role })} />
+      <RoleTable onEdit={(role) => setModal({ mode: "edit", role })} />
 
       <Modal
         open={modal !== null}

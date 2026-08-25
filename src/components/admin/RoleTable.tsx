@@ -16,21 +16,7 @@ export type RoleListItem = {
   privileges: { privilege: { id: string; key: string; label: string } }[];
 };
 
-export function RoleTable({
-  roles,
-  onEdit,
-}: {
-  roles: RoleListItem[];
-  onEdit: (role: RoleListItem) => void;
-}) {
-  if (roles.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Belum ada role. Klik &quot;Tambah Role&quot; untuk membuat role pertama.
-      </div>
-    );
-  }
-
+export function RoleTable({ onEdit }: { onEdit: (role: RoleListItem) => void }) {
   const renderName: DataTableSlot<RoleListItem> = (_data, row) => (
     <div>
       <p className="font-medium text-ink-900">{row.name}</p>
@@ -74,8 +60,8 @@ export function RoleTable({
   );
 
   return (
-    <AdminDataTable
-      data={roles}
+    <AdminDataTable<RoleListItem>
+      ajaxUrl="/api/admin/roles/list"
       emptyMessage="Belum ada role."
       columns={[
         { title: "Role", data: "name" },

@@ -10,7 +10,7 @@ export type ReviewItem = {
   reviewerName: string;
   rating: number;
   comment: string;
-  reviewedAt: Date;
+  reviewedAt: Date | string;
 };
 
 export type ReviewFormState = {

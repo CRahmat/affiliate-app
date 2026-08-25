@@ -12,6 +12,7 @@ import {
   deleteReviewAction,
   type ReviewItem,
 } from "@/app/admin/(dashboard)/products/reviews-actions";
+import { confirmAction } from "@/lib/confirm";
 
 type Mode = { type: "list" } | { type: "add" } | { type: "edit"; review: ReviewItem };
 
@@ -55,8 +56,12 @@ export function ProductReviewsModal({
     router.refresh();
   }
 
-  function handleDelete(id: string) {
-    if (!window.confirm("Hapus review ini? Tindakan ini tidak bisa dibatalkan.")) return;
+  async function handleDelete(id: string) {
+    const confirmed = await confirmAction({
+      title: "Hapus review ini?",
+      text: "Tindakan ini tidak bisa dibatalkan.",
+    });
+    if (!confirmed) return;
     const formData = new FormData();
     formData.set("id", id);
     startTransition(() => {

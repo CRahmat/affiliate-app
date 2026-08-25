@@ -1,10 +1,7 @@
-import { AdminSkeletonShell } from "@/components/admin/AdminSkeletonShell";
-import { TableContentSkeleton } from "@/components/admin/AdminContentSkeletons";
+﻿import { TableContentSkeleton } from "@/components/admin/AdminContentSkeletons";
 
 export default function Loading() {
   return (
-    <AdminSkeletonShell>
-      <TableContentSkeleton rows={5} />
-    </AdminSkeletonShell>
+    <TableContentSkeleton rows={5} columns={4} controls="reorder" avatar="circle" />
   );
 }

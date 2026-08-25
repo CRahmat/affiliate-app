@@ -47,6 +47,10 @@ dev.log
 # tidak perlu masuk git; README-nya tetap dilacak
 /design-templates/*
 !/design-templates/README.md
+/design-templates
 
 # konfigurasi lokal Claude Code (permission, dll) — spesifik per mesin
 /.claude/settings.local.json
+
+/upload/*
+/public/uploads/components

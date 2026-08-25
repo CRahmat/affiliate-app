@@ -205,7 +205,7 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: "Century Gothic", CenturyGothic, AppleGothic, var(--font-jost), ui-sans-serif, system-ui, sans-serif;
-  font-size: 1rem;
+  font-size: 1.2rem;
   accent-color: var(--color-ink-950);
 }
 
@@ -216,6 +216,26 @@ body {
   color: #fff;
 }
 
+/* Kursor pointer untuk semua elemen yang bisa diklik — link, tombol, checkbox/radio,
+   opsi select, dst. Browser default memakai cursor teks/panah biasa untuk beberapa
+   elemen ini (mis. <button> di beberapa reset CSS), jadi disamakan di sini supaya
+   pengguna tahu elemen tersebut bisa diklik. */
+a,
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+select,
+summary,
+input[type="checkbox"],
+input[type="radio"],
+label[for] {
+  cursor: pointer;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
 /* Tombol "x" bawaan browser pada <input type="search"> ikut warna aksen sistem
    (sering biru di Windows) dan tidak bisa diwarnai lewat accent-color — dimatikan
    di sini, ProductSearchBox punya ikon & interaksi clear sendiri. */
@@ -223,6 +243,71 @@ input[type="search"]::-webkit-search-cancel-button,
 input[type="search"]::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+/* Dialog konfirmasi SweetAlert2 (lihat src/lib/confirm.ts) — didesain ulang supaya
+   senada dengan tampilan aplikasi (kartu putih rounded-2xl, tombol gaya Button.tsx)
+   alih-alih tampilan default SweetAlert2. `!important` diperlukan karena SweetAlert2
+   menyuntikkan stylesheet-nya sendiri ke <head> saat dialog pertama kali dipanggil —
+   itu terjadi SETELAH file CSS ini dimuat, jadi tanpa `!important` aturan bawaan
+   mereka akan menang di urutan sumber meski spesifisitasnya sama. */
+.app-swal-popup {
+  border-radius: 1.25rem !important;
+  padding: 1.75rem 1.75rem 1.5rem !important;
+  font-family: "Century Gothic", CenturyGothic, AppleGothic, ui-sans-serif, system-ui, sans-serif !important;
+  box-shadow: 0 20px 60px rgba(20, 15, 5, 0.18) !important;
+}
+
+.app-swal-icon.swal2-icon.swal2-warning {
+  border-color: #fecaca !important;
+  color: #dc2626 !important;
+}
+
+.app-swal-title {
+  font-size: 1.1rem !important;
+  font-weight: 700 !important;
+  color: var(--color-ink-900) !important;
+  padding-top: 0.5rem !important;
+}
+
+.app-swal-text {
+  font-size: 0.95rem !important;
+  color: var(--color-ink-700) !important;
+}
+
+.app-swal-actions {
+  gap: 0.6rem !important;
+  margin-top: 1.4rem !important;
+}
+
+.app-swal-confirm,
+.app-swal-cancel {
+  border-radius: 0.75rem !important;
+  padding: 0.6rem 1.25rem !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: filter 0.15s ease, background 0.15s ease !important;
+}
+
+.app-swal-confirm {
+  color: #fff !important;
+  background: linear-gradient(to bottom, #ef4444, #dc2626) !important;
+  box-shadow: 0 2px 10px rgba(220, 38, 38, 0.3) !important;
+}
+
+.app-swal-confirm:hover {
+  filter: brightness(1.06);
+}
+
+.app-swal-cancel {
+  color: var(--color-ink-700) !important;
+  background: color-mix(in srgb, var(--color-ink-900) 5%, transparent) !important;
+}
+
+.app-swal-cancel:hover {
+  background: color-mix(in srgb, var(--color-ink-900) 9%, transparent) !important;
 }
 
 @keyframes shimmer {

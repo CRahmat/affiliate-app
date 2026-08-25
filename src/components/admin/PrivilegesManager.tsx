@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/Button";
 
 type ModalState = { mode: "create" } | { mode: "edit"; privilege: PrivilegeListItem } | null;
 
-export function PrivilegesManager({ privileges }: { privileges: PrivilegeListItem[] }) {
+export function PrivilegesManager() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const wantsNew = searchParams.get("new");
@@ -40,7 +40,7 @@ export function PrivilegesManager({ privileges }: { privileges: PrivilegeListIte
         </Button>
       </div>
 
-      <PrivilegeTable privileges={privileges} onEdit={(privilege) => setModal({ mode: "edit", privilege })} />
+      <PrivilegeTable onEdit={(privilege) => setModal({ mode: "edit", privilege })} />
 
       <Modal
         open={modal !== null}

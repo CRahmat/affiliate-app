@@ -59,7 +59,7 @@ async function main() {
       data: { organizationId: organization.id, name: "Shopee", slug: "shopee", color: "orange", sortOrder: 0 },
     }));
 
-  const brand = await prisma.brand.upsert({
+  const page = await prisma.page.upsert({
     where: { organizationId_slug: { organizationId: organization.id, slug: "sarab-kitchen" } },
     update: {},
     create: {
@@ -82,9 +82,9 @@ async function main() {
   const categories = new Map<string, string>();
   for (const c of categoryDefs) {
     const cat = await prisma.category.upsert({
-      where: { brandId_slug: { brandId: brand.id, slug: c.slug } },
+      where: { pageId_slug: { pageId: page.id, slug: c.slug } },
       update: {},
-      create: { organizationId: organization.id, brandId: brand.id, name: c.name, slug: c.slug, themeKey: "bakery-orange" },
+      create: { organizationId: organization.id, pageId: page.id, name: c.name, slug: c.slug, themeKey: "bakery-orange" },
     });
     categories.set(c.slug, cat.id);
   }
@@ -167,7 +167,7 @@ async function main() {
       create: {
         organizationId: organization.id,
         categoryId: categories.get(item.category)!,
-        brandId: brand.id,
+        pageId: page.id,
         name: item.name,
         slug: item.slug,
         price: item.price,
@@ -181,7 +181,7 @@ async function main() {
     });
   }
 
-  const allProducts = await prisma.product.findMany({ where: { brandId: brand.id }, select: { id: true } });
+  const allProducts = await prisma.product.findMany({ where: { pageId: page.id }, select: { id: true } });
   for (const [i, p] of allProducts.entries()) {
     const link = await prisma.productPlatformLink.findFirst({ where: { productId: p.id } });
     if (!link) {

@@ -23,7 +23,7 @@ export function ProductsManager({
   products,
   categories,
   platforms,
-  brands,
+  pages,
   search,
   basePath = "/admin/products",
   createAction = createProductAction,
@@ -33,9 +33,9 @@ export function ProductsManager({
   theme = "tenant",
 }: {
   products: ProductListItem[];
-  categories: { id: string; name: string; brandId: string }[];
+  categories: { id: string; name: string; pageId: string }[];
   platforms: { id: string; name: string }[];
-  brands: { id: string; name: string }[];
+  pages: { id: string; name: string }[];
   search?: string;
   basePath?: string;
   createAction?: ProductAction;
@@ -114,12 +114,12 @@ export function ProductsManager({
             submitVariant={buttonVariant}
             categories={categories}
             platforms={platforms}
-            brands={brands}
+            pages={pages}
             defaultValues={{
               id: modal.product.id,
               name: modal.product.name,
               categoryName: modal.product.category.name,
-              brandId: modal.product.brandId,
+              pageId: modal.product.pageId,
               price: modal.product.price,
               compareAtPrice: modal.product.compareAtPrice,
               badge: modal.product.badge,
@@ -144,7 +144,7 @@ export function ProductsManager({
             submitVariant={buttonVariant}
             categories={categories}
             platforms={platforms}
-            brands={brands}
+            pages={pages}
             onSuccess={handleSuccess}
             onCancel={() => setModal(null)}
           />

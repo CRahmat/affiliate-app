@@ -6,7 +6,6 @@ import { prisma } from "@/lib/prisma";
 import { requirePlatformAdmin } from "@/lib/platformSession";
 import { themeFormDataToInput, themeSchema, themeBlocksSchema, flattenZodError } from "@/lib/validation";
 import { slugify } from "@/lib/slugify";
-import { isHeaderVariantKey } from "@/lib/headerVariants";
 
 export type ThemeFormState = {
   formError?: string;
@@ -109,16 +108,20 @@ export async function deleteThemeAction(formData: FormData): Promise<{ error?: s
 
 export type SaveThemeContentState = { error?: string; success?: boolean };
 
-export async function saveThemeContentAction(
-  themeId: string,
-  headerVariant: string,
-  blocksJson: string
-): Promise<SaveThemeContentState> {
-  await requirePlatformAdmin();
+async function validateCatalogBlockVariant(
+  placement: "HEADER" | "FOOTER",
+  slugPrefix: string,
+  variant: string
+): Promise<boolean> {
+  const component = await prisma.component.findFirst({
+    where: { slug: `${slugPrefix}-${variant}`, placement, status: "ACTIVE", IsDeleted: false },
+    select: { id: true },
+  });
+  return component !== null;
+}
 
-  if (!isHeaderVariantKey(headerVariant)) {
-    return { error: "Komponen header tidak valid." };
-  }
+export async function saveThemeContentAction(themeId: string, blocksJson: string): Promise<SaveThemeContentState> {
+  await requirePlatformAdmin();
 
   let raw: unknown;
   try {
@@ -132,10 +135,40 @@ export async function saveThemeContentAction(
     return { error: "Ada isian section yang tidak valid: " + parsed.error.issues[0]?.message };
   }
 
-  await prisma.theme.update({
+  const headerBlock = parsed.data.find((b) => b.type === "header");
+  if (headerBlock && !(await validateCatalogBlockVariant("HEADER", "header", headerBlock.variant))) {
+    return { error: "Komponen header tidak valid." };
+  }
+
+  const footerBlock = parsed.data.find((b) => b.type === "footer");
+  if (footerBlock && !(await validateCatalogBlockVariant("FOOTER", "footer", footerBlock.variant))) {
+    return { error: "Komponen footer tidak valid." };
+  }
+
+  const customComponentIds = [
+    ...new Set(parsed.data.filter((b) => b.type === "custom").map((b) => b.componentId)),
+  ];
+  if (customComponentIds.length > 0) {
+    const found = await prisma.component.findMany({
+      where: { id: { in: customComponentIds }, sourceType: "CUSTOM", IsDeleted: false },
+      select: { id: true },
+    });
+    if (found.length !== customComponentIds.length) {
+      return { error: "Ada komponen custom yang sudah tidak ada di katalog." };
+    }
+  }
+
+  const theme = await prisma.theme.update({
     where: { id: themeId },
-    data: { headerVariant, blocks: parsed.data },
+    data: { blocks: parsed.data },
+    select: { key: true },
   });
+
+  const affectedPages = await prisma.page.findMany({
+    where: { themeKey: theme.key, IsDeleted: false },
+    select: { slug: true },
+  });
+  for (const page of affectedPages) revalidatePath(`/halaman/${page.slug}`);
 
   revalidatePath(`/platform/themes/${themeId}/builder`);
   revalidatePath("/platform/themes");

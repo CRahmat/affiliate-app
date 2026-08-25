@@ -1,21 +1,36 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Plus } from "lucide-react";
-import { ThemeTable, type ThemeListItem } from "@/components/platform/ThemeTable";
+import { Plus, Search } from "lucide-react";
+import { ThemeTable, type ThemeListItem, type ThemeCustomComponent } from "@/components/platform/ThemeTable";
 import { ThemeForm } from "@/components/platform/ThemeForm";
 import { createThemeAction, updateThemeAction } from "@/app/platform/(dashboard)/themes/actions";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+
+const MODE_FILTERS: { key: ThemeListItem["mode"] | null; label: string }[] = [
+  { key: null, label: "Semua" },
+  { key: "LIGHT", label: "Terang" },
+  { key: "DARK", label: "Gelap" },
+];
 
 type ModalState = { mode: "create" } | { mode: "edit"; theme: ThemeListItem } | null;
 
-export function ThemesManager({ themes }: { themes: ThemeListItem[] }) {
+export function ThemesManager({
+  themes,
+  customComponents = [],
+}: {
+  themes: ThemeListItem[];
+  customComponents?: ThemeCustomComponent[];
+}) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const wantsNew = searchParams.get("new");
   const [modal, setModal] = useState<ModalState>(wantsNew ? { mode: "create" } : null);
+  const [search, setSearch] = useState("");
+  const [modeFilter, setModeFilter] = useState<ThemeListItem["mode"] | null>(null);
 
   useEffect(() => {
     if (wantsNew) router.replace("/platform/themes");
@@ -25,6 +40,15 @@ export function ThemesManager({ themes }: { themes: ThemeListItem[] }) {
     setModal(null);
     router.refresh();
   }
+
+  const query = search.trim().toLowerCase();
+  const filtered = useMemo(() => {
+    return themes.filter((theme) => {
+      if (modeFilter && theme.mode !== modeFilter) return false;
+      if (!query) return true;
+      return theme.label.toLowerCase().includes(query) || theme.key.toLowerCase().includes(query);
+    });
+  }, [themes, query, modeFilter]);
 
   return (
     <div>
@@ -40,7 +64,39 @@ export function ThemesManager({ themes }: { themes: ThemeListItem[] }) {
         </Button>
       </div>
 
-      <ThemeTable themes={themes} onEdit={(theme) => setModal({ mode: "edit", theme })} />
+      <div className="relative mb-4 max-w-sm">
+        <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Cari nama atau key tema..."
+          className="pl-9"
+        />
+      </div>
+
+      <div className="mb-4 flex flex-wrap items-center gap-1.5">
+        {MODE_FILTERS.map((filter) => (
+          <button
+            key={filter.label}
+            type="button"
+            onClick={() => setModeFilter(filter.key)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
+              modeFilter === filter.key
+                ? "border-ink-900 bg-ink-900 text-white"
+                : "border-ink-900/15 bg-white text-ink-500 hover:border-ink-900/30 hover:text-ink-900"
+            }`}
+          >
+            {filter.label}
+          </button>
+        ))}
+      </div>
+
+      <ThemeTable
+        themes={filtered}
+        customComponents={customComponents}
+        onEdit={(theme) => setModal({ mode: "edit", theme })}
+        searchActive={query !== "" || modeFilter !== null}
+      />
 
       <Modal
         open={modal !== null}

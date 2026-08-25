@@ -3,6 +3,7 @@
 import { useTransition } from "react";
 import { deleteProductAction } from "@/app/admin/(dashboard)/products/actions";
 import { Button } from "@/components/ui/Button";
+import { confirmAction } from "@/lib/confirm";
 
 export function DeleteProductButton({
   id,
@@ -20,10 +21,12 @@ export function DeleteProductButton({
       variant="danger"
       size="sm"
       disabled={isPending}
-      onClick={() => {
-        if (!window.confirm(`Hapus produk "${name}"? Tindakan ini tidak bisa dibatalkan.`)) {
-          return;
-        }
+      onClick={async () => {
+        const confirmed = await confirmAction({
+          title: `Hapus produk "${name}"?`,
+          text: "Tindakan ini tidak bisa dibatalkan.",
+        });
+        if (!confirmed) return;
         const formData = new FormData();
         formData.set("id", id);
         startTransition(() => {

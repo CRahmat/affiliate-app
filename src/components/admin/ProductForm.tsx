@@ -15,14 +15,14 @@ type ProductFormProps = {
   action: (prevState: ProductFormState, formData: FormData) => Promise<ProductFormState>;
   submitLabel: string;
   submitVariant?: "primary" | "platform";
-  categories: { id: string; name: string; brandId: string }[];
+  categories: { id: string; name: string; pageId: string }[];
   platforms: { id: string; name: string }[];
-  brands: { id: string; name: string }[];
+  pages: { id: string; name: string }[];
   defaultValues?: {
     id?: string;
     name: string;
     categoryName: string;
-    brandId: string;
+    pageId: string;
     price: number;
     compareAtPrice: number | null;
     badge: string | null;
@@ -51,15 +51,15 @@ export function ProductForm({
   submitVariant = "primary",
   categories,
   platforms,
-  brands,
+  pages,
   defaultValues,
   onSuccess,
   onCancel,
 }: ProductFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
-  const [brandId, setBrandId] = useState(defaultValues?.brandId ?? "");
-  const brandCategories = categories.filter((cat) => cat.brandId === brandId);
+  const [pageId, setPageId] = useState(defaultValues?.pageId ?? "");
+  const pageCategories = categories.filter((cat) => cat.pageId === pageId);
 
   useEffect(() => {
     if (state.success) onSuccess?.();
@@ -76,7 +76,7 @@ export function ProductForm({
         </p>
       )}
 
-      {brands.length === 0 || platforms.length === 0 ? (
+      {pages.length === 0 || platforms.length === 0 ? (
         <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-700" role="alert">
           Kamu perlu membuat minimal 1 halaman (menu Page) dan 1 platform (menu Platform) sebelum
           menambah produk.
@@ -95,19 +95,19 @@ export function ProductForm({
         />
       </FormField>
 
-      <FormField label="Page" error={errors.brandId} hint="Menentukan landing page tempat produk ini tampil, sekaligus daftar kategori yang tersedia di bawah.">
+      <FormField label="Page" error={errors.pageId} hint="Menentukan landing page tempat produk ini tampil, sekaligus daftar kategori yang tersedia di bawah.">
         <Select
-          name="brandId"
-          value={brandId}
-          onChange={(e) => setBrandId(e.target.value)}
+          name="pageId"
+          value={pageId}
+          onChange={(e) => setPageId(e.target.value)}
           required
         >
           <option value="" disabled>
             Pilih page
           </option>
-          {brands.map((brand) => (
-            <option key={brand.id} value={brand.id}>
-              {brand.name}
+          {pages.map((page) => (
+            <option key={page.id} value={page.id}>
+              {page.name}
             </option>
           ))}
         </Select>
@@ -117,7 +117,7 @@ export function ProductForm({
         label="Kategori"
         error={errors.categoryName}
         hint={
-          brandId
+          pageId
             ? "Ketik nama kategori — kategori baru dibuat otomatis kalau belum ada di halaman ini."
             : "Pilih halaman dulu untuk melihat kategori yang sudah ada."
         }
@@ -127,11 +127,11 @@ export function ProductForm({
           list="category-suggestions"
           defaultValue={defaultValues?.categoryName}
           required
-          disabled={!brandId}
-          placeholder={brandId ? "mis. Serum & Treatment" : "Pilih page dulu"}
+          disabled={!pageId}
+          placeholder={pageId ? "mis. Serum & Treatment" : "Pilih page dulu"}
         />
         <datalist id="category-suggestions">
-          {brandCategories.map((cat) => (
+          {pageCategories.map((cat) => (
             <option key={cat.id} value={cat.name} />
           ))}
         </datalist>

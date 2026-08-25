@@ -11,7 +11,7 @@ export function ProductGrid({
   initialHasMore,
   category,
   platform,
-  brand,
+  pageSlug,
   q,
   sort,
 }: {
@@ -19,7 +19,7 @@ export function ProductGrid({
   initialHasMore: boolean;
   category?: string;
   platform?: string;
-  brand?: string;
+  pageSlug?: string;
   q?: string;
   sort?: ProductSortKey;
 }) {
@@ -31,7 +31,7 @@ export function ProductGrid({
   function handleLoadMore() {
     startTransition(async () => {
       const nextPage = page + 1;
-      const result = await loadMoreProductsAction(category, nextPage, q, platform, sort, brand);
+      const result = await loadMoreProductsAction(category, nextPage, q, platform, sort, pageSlug);
       setItems((prev) => [...prev, ...result.items]);
       setHasMore(result.hasMore);
       setPage(nextPage);

@@ -17,20 +17,12 @@ export type CrossTenantPlatformListItem = {
 };
 
 export function CrossTenantPlatformTable({
-  platforms,
+  organizationId,
   onEdit,
 }: {
-  platforms: CrossTenantPlatformListItem[];
+  organizationId?: string;
   onEdit: (platform: CrossTenantPlatformListItem) => void;
 }) {
-  if (platforms.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Tidak ada platform yang cocok.
-      </div>
-    );
-  }
-
   const renderName: DataTableSlot<CrossTenantPlatformListItem> = (_data, row) => (
     <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${platformBadgeClass(row.color)}`}>
       {row.name}
@@ -58,8 +50,8 @@ export function CrossTenantPlatformTable({
   );
 
   return (
-    <AdminDataTable
-      data={platforms}
+    <AdminDataTable<CrossTenantPlatformListItem>
+      ajaxUrl={`/api/platform/platforms/list?organizationId=${organizationId ?? ""}`}
       emptyMessage="Tidak ada platform yang cocok."
       columns={[
         { title: "Platform", data: "name" },

@@ -12,9 +12,9 @@ function themeBlock(id: string, type: string, variant = "default") {
 
 // Data warna dipindah ke sini dari src/lib/categoryThemes.ts (yang sekarang baca live dari tabel
 // Theme) — seed inilah satu-satunya penulis satu-arah untuk 5 preset bawaan. `blocks` di sini
-// mendefinisikan struktur section untuk tema yang dipakai brand demo (blush-soft, bakery-orange)
-// supaya id-nya cocok dengan Brand.blocks yang di-seed di bawah — tanpa ini section brand demo
-// tidak akan tampil sama sekali (struktur section sekarang berasal dari Theme, bukan Brand).
+// mendefinisikan struktur section untuk tema yang dipakai page demo (blush-soft, bakery-orange)
+// supaya id-nya cocok dengan Page.blocks yang di-seed di bawah — tanpa ini section page demo
+// tidak akan tampil sama sekali (struktur section sekarang berasal dari Theme, bukan Page).
 const CATEGORY_THEME_PRESETS = [
   {
     key: "fresh-green",
@@ -93,7 +93,7 @@ const ADMIN_ROLE_PRIVILEGE_KEYS = [
   "analytics",
   "products",
   "platforms",
-  "brands",
+  "pages",
   "settings",
 ];
 
@@ -102,7 +102,7 @@ const platforms = [
   { name: "TikTok Shop", slug: "tiktok-shop", color: "black", sortOrder: 1 },
 ];
 
-const brands = [
+const pages = [
   {
     name: "Glow Naturals",
     slug: "glow-naturals",
@@ -132,7 +132,7 @@ const products = [
     name: "Serum Niacinamide 10% + Zinc 30ml",
     categorySlug: "serum-treatment",
     platformSlug: "shopee",
-    brandSlug: "glow-naturals",
+    pageSlug: "glow-naturals",
     price: 39000,
     compareAtPrice: 65000,
     badge: "Terlaris",
@@ -165,7 +165,7 @@ const products = [
     name: "Sunscreen Gel SPF 50 PA++++ 40ml",
     categorySlug: "cleanser-sunscreen",
     platformSlug: "shopee",
-    brandSlug: "glow-naturals",
+    pageSlug: "glow-naturals",
     price: 49000,
     compareAtPrice: 75000,
     badge: "Terlaris",
@@ -197,7 +197,7 @@ const products = [
     name: "Facial Wash Gentle Cleanser 100ml",
     categorySlug: "cleanser-sunscreen",
     platformSlug: "tiktok-shop",
-    brandSlug: "glow-naturals",
+    pageSlug: "glow-naturals",
     price: 32000,
     compareAtPrice: null,
     badge: null,
@@ -224,7 +224,7 @@ const products = [
     name: "Roti Sourdough Artisan 500g",
     categorySlug: "roti",
     platformSlug: "shopee",
-    brandSlug: "artisan-bakery",
+    pageSlug: "artisan-bakery",
     price: 45000,
     compareAtPrice: 60000,
     badge: "Terlaris",
@@ -251,7 +251,7 @@ const products = [
     name: "Croissant Butter Klasik (isi 4)",
     categorySlug: "pastry-kue",
     platformSlug: "tiktok-shop",
-    brandSlug: "artisan-bakery",
+    pageSlug: "artisan-bakery",
     price: 55000,
     compareAtPrice: null,
     badge: null,
@@ -277,7 +277,7 @@ const products = [
     name: "Cookies Coklat Chip Premium (isi 6)",
     categorySlug: "pastry-kue",
     platformSlug: "shopee",
-    brandSlug: "artisan-bakery",
+    pageSlug: "artisan-bakery",
     price: 38000,
     compareAtPrice: 50000,
     badge: "Diskon",
@@ -303,7 +303,7 @@ const products = [
     name: "Roti Gandum Utuh 400g",
     categorySlug: "roti",
     platformSlug: "tiktok-shop",
-    brandSlug: "artisan-bakery",
+    pageSlug: "artisan-bakery",
     price: 40000,
     compareAtPrice: null,
     badge: null,
@@ -333,7 +333,7 @@ const HEADER_COMPONENTS = [
     name: "Header Classic",
     category: "header",
     placement: "HEADER" as const,
-    description: "Logo & navigasi sederhana di satu baris, dipakai pada tema Brand/Kategori bawaan.",
+    description: "Logo & navigasi sederhana di satu baris, dipakai pada tema Page/Kategori bawaan.",
     thumbnailUrl: null,
     status: "ACTIVE" as const,
   },
@@ -373,7 +373,7 @@ const FOOTER_COMPONENTS = [
     name: "Footer Kolom Lengkap",
     category: "footer",
     placement: "FOOTER" as const,
-    description: "Teks disclaimer affiliate dan kontak WhatsApp/email, dipakai pada tema Brand/Kategori bawaan.",
+    description: "Teks disclaimer affiliate dan kontak WhatsApp/email, dipakai pada tema Page/Kategori bawaan.",
     thumbnailUrl: null,
     status: "ACTIVE" as const,
   },
@@ -404,7 +404,7 @@ const HERO_COMPONENTS = [
     name: "Hero Showcase Kolase",
     category: "hero",
     placement: "FLEXIBLE" as const,
-    description: "Judul, deskripsi, tombol CTA, dan kolase 4 produk melayang — dipakai pada tema Brand/Kategori bawaan.",
+    description: "Judul, deskripsi, tombol CTA, dan kolase 4 produk melayang — dipakai pada tema Page/Kategori bawaan.",
     thumbnailUrl: null,
     status: "ACTIVE" as const,
   },
@@ -789,46 +789,75 @@ async function main() {
     });
   }
 
+  const categoryIdCache = new Map<string, string>();
+  async function resolveCategoryId(key: string): Promise<string> {
+    const cached = categoryIdCache.get(key);
+    if (cached) return cached;
+    const label = key
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+    const category = await prisma.componentCategory.upsert({
+      where: { key },
+      create: { key, label, sortOrder: categoryIdCache.size },
+      update: {},
+    });
+    categoryIdCache.set(key, category.id);
+    return category.id;
+  }
+
   for (const [index, c] of HEADER_COMPONENTS.entries()) {
+    const { category, ...rest } = c;
+    const categoryId = await resolveCategoryId(category);
     await prisma.component.upsert({
       where: { slug: c.slug },
-      create: { ...c, sortOrder: index },
-      update: { ...c },
+      create: { ...rest, categoryId, sortOrder: index },
+      update: { ...rest, categoryId },
     });
   }
 
   for (const [index, c] of FOOTER_COMPONENTS.entries()) {
+    const { category, ...rest } = c;
+    const categoryId = await resolveCategoryId(category);
     await prisma.component.upsert({
       where: { slug: c.slug },
-      create: { ...c, sortOrder: HEADER_COMPONENTS.length + index },
-      update: { ...c },
+      create: { ...rest, categoryId, sortOrder: HEADER_COMPONENTS.length + index },
+      update: { ...rest, categoryId },
     });
   }
 
   for (const [index, c] of HERO_COMPONENTS.entries()) {
+    const { category, ...rest } = c;
+    const categoryId = await resolveCategoryId(category);
     await prisma.component.upsert({
       where: { slug: c.slug },
-      create: { ...c, sortOrder: HEADER_COMPONENTS.length + FOOTER_COMPONENTS.length + index },
-      update: { ...c },
+      create: { ...rest, categoryId, sortOrder: HEADER_COMPONENTS.length + FOOTER_COMPONENTS.length + index },
+      update: { ...rest, categoryId },
     });
   }
 
   for (const [index, c] of SECTION_COMPONENTS.entries()) {
+    const { category, ...rest } = c;
+    const categoryId = await resolveCategoryId(category);
     await prisma.component.upsert({
       where: { slug: c.slug },
       create: {
-        ...c,
+        ...rest,
+        categoryId,
         sortOrder: HEADER_COMPONENTS.length + FOOTER_COMPONENTS.length + HERO_COMPONENTS.length + index,
       },
-      update: { ...c },
+      update: { ...rest, categoryId },
     });
   }
 
   for (const [index, c] of PRODUCT_DETAIL_COMPONENTS.entries()) {
+    const { category, ...rest } = c;
+    const categoryId = await resolveCategoryId(category);
     await prisma.component.upsert({
       where: { slug: c.slug },
       create: {
-        ...c,
+        ...rest,
+        categoryId,
         sortOrder:
           HEADER_COMPONENTS.length +
           FOOTER_COMPONENTS.length +
@@ -836,7 +865,7 @@ async function main() {
           SECTION_COMPONENTS.length +
           index,
       },
-      update: { ...c },
+      update: { ...rest, categoryId },
     });
   }
 
@@ -919,22 +948,22 @@ async function main() {
     update: {},
   });
 
-  for (const { categories, ...brand } of brands) {
-    const savedBrand = await prisma.brand.upsert({
-      where: { organizationId_slug: { organizationId, slug: brand.slug } },
-      create: { ...brand, organizationId },
+  for (const { categories, ...page } of pages) {
+    const savedPage = await prisma.page.upsert({
+      where: { organizationId_slug: { organizationId, slug: page.slug } },
+      create: { ...page, organizationId },
       update: {
-        name: brand.name,
-        logoUrl: brand.logoUrl,
-        themeKey: brand.themeKey,
-        sortOrder: brand.sortOrder,
+        name: page.name,
+        logoUrl: page.logoUrl,
+        themeKey: page.themeKey,
+        sortOrder: page.sortOrder,
       },
     });
 
     for (const category of categories) {
       await prisma.category.upsert({
-        where: { brandId_slug: { brandId: savedBrand.id, slug: category.slug } },
-        create: { ...category, organizationId, brandId: savedBrand.id },
+        where: { pageId_slug: { pageId: savedPage.id, slug: category.slug } },
+        create: { ...category, organizationId, pageId: savedPage.id },
         update: {
           name: category.name,
           detailTemplate: category.detailTemplate,
@@ -946,11 +975,11 @@ async function main() {
   }
 
   for (const [index, product] of products.entries()) {
-    const brand = await prisma.brand.findFirstOrThrow({
-      where: { organizationId, slug: product.brandSlug },
+    const page = await prisma.page.findFirstOrThrow({
+      where: { organizationId, slug: product.pageSlug },
     });
     const category = await prisma.category.findFirstOrThrow({
-      where: { brandId: brand.id, slug: product.categorySlug },
+      where: { pageId: page.id, slug: product.categorySlug },
     });
     const slug = slugify(product.name);
     const dominantColor = await getDominantColor(product.imageUrl);
@@ -971,7 +1000,7 @@ async function main() {
       organizationId,
       name: product.name,
       categoryId: category.id,
-      brandId: brand.id,
+      pageId: page.id,
       price: product.price,
       compareAtPrice: product.compareAtPrice,
       badge: product.badge,
@@ -1012,15 +1041,15 @@ async function main() {
     });
   }
 
-  const glowNaturals = await prisma.brand.findFirst({ where: { organizationId, slug: "glow-naturals" } });
+  const glowNaturals = await prisma.page.findFirst({ where: { organizationId, slug: "glow-naturals" } });
   if (glowNaturals) {
-    const brandProducts = await prisma.product.findMany({
-      where: { brandId: glowNaturals.id },
+    const pageProducts = await prisma.product.findMany({
+      where: { pageId: glowNaturals.id },
       orderBy: { sortOrder: "asc" },
       select: { id: true },
     });
 
-    await prisma.brand.update({
+    await prisma.page.update({
       where: { id: glowNaturals.id },
       data: {
         blocks: [
@@ -1031,9 +1060,9 @@ async function main() {
               heading: "Glow Naturals",
               subheading: "Perawatan kulit berbahan alami untuk kulit sehat dan bercahaya setiap hari.",
               ctaLabel: "Belanja Sekarang",
-              ctaHref: "/merk/glow-naturals",
+              ctaHref: "/halaman/glow-naturals",
               accentColor: null,
-              productIds: brandProducts.map((p) => p.id),
+              productIds: pageProducts.map((p) => p.id),
             },
           },
           {
@@ -1052,7 +1081,7 @@ async function main() {
             data: {
               heading: "Produk Unggulan",
               subheading: "Pilihan favorit pelanggan Glow Naturals",
-              productIds: brandProducts.map((p) => p.id),
+              productIds: pageProducts.map((p) => p.id),
             },
           },
           {
@@ -1090,7 +1119,7 @@ async function main() {
               heading: "Mulai Rutinitas Glow-mu Hari Ini",
               subheading: "Dapatkan kulit sehat bercahaya dengan produk pilihan Glow Naturals.",
               buttonLabel: "Lihat Semua Produk",
-              buttonHref: "/merk/glow-naturals",
+              buttonHref: "/halaman/glow-naturals",
             },
           },
         ],
@@ -1098,15 +1127,15 @@ async function main() {
     });
   }
 
-  const artisanBakery = await prisma.brand.findFirst({ where: { organizationId, slug: "artisan-bakery" } });
+  const artisanBakery = await prisma.page.findFirst({ where: { organizationId, slug: "artisan-bakery" } });
   if (artisanBakery) {
     const bakeryProducts = await prisma.product.findMany({
-      where: { brandId: artisanBakery.id },
+      where: { pageId: artisanBakery.id },
       orderBy: { sortOrder: "asc" },
       select: { id: true },
     });
 
-    await prisma.brand.update({
+    await prisma.page.update({
       where: { id: artisanBakery.id },
       data: {
         blocks: [
@@ -1117,7 +1146,7 @@ async function main() {
               heading: "Artisan Bakery Co",
               subheading: "Roti dan pastry dipanggang segar setiap hari dari bahan-bahan pilihan tanpa pengawet.",
               ctaLabel: "Pesan Sekarang",
-              ctaHref: "/merk/artisan-bakery",
+              ctaHref: "/halaman/artisan-bakery",
               accentColor: null,
               productIds: bakeryProducts.map((p) => p.id),
             },
@@ -1177,7 +1206,7 @@ async function main() {
               imageUrl: "https://images.unsplash.com/photo-1486427944299-d1955d23e34d?w=900&q=80",
               badgeLabel: "Dipanggang Segar",
               ctaLabel: "Pesan Sekarang",
-              ctaHref: "/merk/artisan-bakery",
+              ctaHref: "/halaman/artisan-bakery",
               imagePosition: "left",
             },
           },
@@ -1191,7 +1220,7 @@ async function main() {
               imageUrl: "https://images.unsplash.com/photo-1608198093002-ad4e005484ec?w=900&q=80",
               badgeLabel: "Tanpa Pengawet",
               ctaLabel: "Lihat Koleksi",
-              ctaHref: "/merk/artisan-bakery",
+              ctaHref: "/halaman/artisan-bakery",
               imagePosition: "right",
             },
           },
@@ -1213,7 +1242,7 @@ async function main() {
               heading: "Lapar? Pesan Roti Favoritmu Sekarang",
               subheading: "Dipanggang segar setiap hari, dikirim langsung ke rumahmu.",
               buttonLabel: "Belanja Sekarang",
-              buttonHref: "/merk/artisan-bakery",
+              buttonHref: "/halaman/artisan-bakery",
             },
           },
         ],

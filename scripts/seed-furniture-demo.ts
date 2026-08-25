@@ -19,7 +19,7 @@ async function main() {
       data: { organizationId: organization.id, name: "Shopee", slug: "shopee", color: "orange", sortOrder: 0 },
     }));
 
-  const brand = await prisma.brand.upsert({
+  const page = await prisma.page.upsert({
     where: { organizationId_slug: { organizationId: organization.id, slug: "furniture-living" } },
     update: {},
     create: {
@@ -32,11 +32,11 @@ async function main() {
   });
 
   const category = await prisma.category.upsert({
-    where: { brandId_slug: { brandId: brand.id, slug: "furniture" } },
+    where: { pageId_slug: { pageId: page.id, slug: "furniture" } },
     update: {},
     create: {
       organizationId: organization.id,
-      brandId: brand.id,
+      pageId: page.id,
       name: "Furniture",
       slug: "furniture",
       themeKey: "bakery-orange",
@@ -117,7 +117,7 @@ async function main() {
       create: {
         organizationId: organization.id,
         categoryId: category.id,
-        brandId: brand.id,
+        pageId: page.id,
         name: item.name,
         slug: item.slug,
         price: item.price,
@@ -155,7 +155,7 @@ async function main() {
     }
   }
 
-  console.log(`Selesai. Brand: /merk/${brand.slug}`);
+  console.log(`Selesai. Page: /halaman/${page.slug}`);
 }
 
 main()

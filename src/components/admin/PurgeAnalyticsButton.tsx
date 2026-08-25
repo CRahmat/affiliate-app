@@ -4,6 +4,7 @@ import { useTransition } from "react";
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { purgeOldAnalyticsAction } from "@/app/admin/(dashboard)/analytics/actions";
+import { confirmAction } from "@/lib/confirm";
 
 export function PurgeAnalyticsButton() {
   const [isPending, startTransition] = useTransition();
@@ -14,14 +15,12 @@ export function PurgeAnalyticsButton() {
       variant="secondary"
       size="sm"
       disabled={isPending}
-      onClick={() => {
-        if (
-          !window.confirm(
-            "Hapus permanen semua data analytics yang lebih lama dari 12 bulan? Tindakan ini tidak bisa dibatalkan."
-          )
-        ) {
-          return;
-        }
+      onClick={async () => {
+        const confirmed = await confirmAction({
+          title: "Hapus permanen semua data analytics yang lebih lama dari 12 bulan?",
+          text: "Tindakan ini tidak bisa dibatalkan.",
+        });
+        if (!confirmed) return;
         startTransition(() => {
           purgeOldAnalyticsAction();
         });

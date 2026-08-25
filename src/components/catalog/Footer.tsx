@@ -48,7 +48,7 @@ export function Footer({
                 </Link>
               </li>
               <li>
-                <Link href="/merk" className="transition hover:text-white">
+                <Link href="/halaman" className="transition hover:text-white">
                   Semua Merek
                 </Link>
               </li>
@@ -115,7 +115,7 @@ export function Footer({
             © {new Date().getFullYear()} {siteName}. Semua tautan mengarah ke platform pihak ketiga.
           </p>
           <Link
-            href="/merk"
+            href="/halaman"
             className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-ink-950 shadow-sm transition hover:bg-cream-100"
           >
             Jelajahi Merek

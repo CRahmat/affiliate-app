@@ -1,36 +1,36 @@
-import { getAllBrands } from "@/lib/brands";
+import { getAllPages } from "@/lib/pages";
 import { requireAdmin, hasPrivilege } from "@/lib/session";
 import { getPlatformOverrideContext } from "@/lib/organizationOverride";
 import { listCategoryThemes } from "@/lib/categoryThemes";
-import { BrandsManager } from "@/components/admin/BrandsManager";
+import { PagesManager } from "@/components/admin/PagesManager";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import {
-  platformCreateBrandAction,
-  platformUpdateBrandAction,
-  platformDeleteBrandAction,
-  platformReorderBrandsAction,
+  platformCreatePageAction,
+  platformUpdatePageAction,
+  platformDeletePageAction,
+  platformReorderPagesAction,
 } from "@/app/platform/(dashboard)/organizations/[id]/pages/actions";
 
 export const metadata = { title: "Page — Affiliate App CMS" };
 export const dynamic = "force-dynamic";
 
-export default async function AdminBrandsPage() {
+export default async function AdminPagesPage() {
   const admin = await requireAdmin();
-  if (!hasPrivilege(admin, "brands")) return <AccessDenied />;
-  const [brands, themes] = await Promise.all([getAllBrands(), listCategoryThemes()]);
+  if (!hasPrivilege(admin, "pages")) return <AccessDenied />;
+  const [pages, themes] = await Promise.all([getAllPages(), listCategoryThemes()]);
 
   const override = getPlatformOverrideContext();
-  if (!override) return <BrandsManager brands={brands} themes={themes} />;
+  if (!override) return <PagesManager pages={pages} themes={themes} />;
 
   return (
-    <BrandsManager
-      brands={brands}
+    <PagesManager
+      pages={pages}
       themes={themes}
       basePath={`/platform/organizations/${override.organizationId}/pages`}
-      createAction={platformCreateBrandAction.bind(null, override.organizationId)}
-      updateAction={platformUpdateBrandAction.bind(null, override.organizationId)}
-      deleteAction={platformDeleteBrandAction.bind(null, override.organizationId)}
-      reorderAction={platformReorderBrandsAction.bind(null, override.organizationId)}
+      createAction={platformCreatePageAction.bind(null, override.organizationId)}
+      updateAction={platformUpdatePageAction.bind(null, override.organizationId)}
+      deleteAction={platformDeletePageAction.bind(null, override.organizationId)}
+      reorderAction={platformReorderPagesAction.bind(null, override.organizationId)}
       theme="platform"
     />
   );

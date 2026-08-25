@@ -21,7 +21,6 @@ model Theme {
   accentSoft    String
   band          String
   bandText      String
-  headerVariant String    @default("classic")
   blocks        Json?
   sortOrder     Int       @default(0)
   DateIn        DateTime  @default(now())
@@ -45,25 +44,61 @@ enum ComponentStatus {
   INACTIVE
 }
 
-model Component {
-  id           String             @id @default(uuid())
-  name         String
-  slug         String             @unique
-  category     String
-  placement    ComponentPlacement @default(FLEXIBLE)
-  description  String?            @db.Text
-  thumbnailUrl String?
-  status       ComponentStatus    @default(ACTIVE)
-  sortOrder    Int                @default(0)
-  DateIn       DateTime           @default(now())
-  DateUp       DateTime           @updatedAt
-  UserIn       String?
-  UserUp       String?
-  IsDeleted    Boolean            @default(false)
+enum ComponentSourceType {
+  BUILTIN
+  CUSTOM
+}
+
+enum ComponentReviewStatus {
+  DRAFT
+  APPROVED
+}
+
+model ComponentCategory {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  label     String
+  sortOrder Int      @default(0)
+  DateIn    DateTime @default(now())
+  DateUp    DateTime @updatedAt
+  UserIn    String?
+  UserUp    String?
+  IsDeleted Boolean  @default(false)
+
+  components Component[]
 
   @@index([sortOrder])
-  @@index([category])
   @@index([IsDeleted])
+}
+
+model Component {
+  id               String                @id @default(uuid())
+  name             String
+  slug             String                @unique
+  categoryId       String
+  categoryRef      ComponentCategory     @relation(fields: [categoryId], references: [id])
+  placement        ComponentPlacement    @default(FLEXIBLE)
+  description      String?               @db.Text
+  thumbnailUrl     String?
+  status           ComponentStatus       @default(ACTIVE)
+  sourceType       ComponentSourceType   @default(BUILTIN)
+  reviewStatus     ComponentReviewStatus @default(APPROVED)
+  htmlTemplate     String?               @db.Text
+  cssSource        String?               @db.Text
+  fieldSchema      Json?
+  sourceUploadName String?
+  sortOrder        Int                   @default(0)
+  DateIn           DateTime              @default(now())
+  DateUp           DateTime              @updatedAt
+  UserIn           String?
+  UserUp           String?
+  IsDeleted        Boolean               @default(false)
+
+  @@index([sortOrder])
+  @@index([categoryId])
+  @@index([IsDeleted])
+  @@index([sourceType])
+  @@index([reviewStatus])
 }
 
 model PlatformAdmin {
@@ -101,7 +136,7 @@ model Organization {
   domains     Domain[]
   categories  Category[]
   platforms   Platform[]
-  brands      Brand[]
+  pages       Page[]
   products    Product[]
   siteSetting SiteSetting?
   roles       Role[]
@@ -222,7 +257,7 @@ model RolePrivilege {
 model Category {
   id             String   @id @default(uuid())
   organizationId String
-  brandId        String
+  pageId         String
   name           String
   slug           String
   detailTemplate String   @default("standard")
@@ -235,10 +270,10 @@ model Category {
   IsDeleted      Boolean  @default(false)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  brand        Brand        @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  page         Page         @relation(fields: [pageId], references: [id], onDelete: Restrict)
   products     Product[]
 
-  @@unique([brandId, slug])
+  @@unique([pageId, slug])
   @@index([sortOrder])
   @@index([organizationId, IsDeleted])
 }
@@ -271,7 +306,7 @@ model Product {
   name           String
   slug           String
   categoryId     String
-  brandId        String
+  pageId         String
   price          Int
   compareAtPrice Int?
   badge          String?
@@ -289,7 +324,7 @@ model Product {
 
   organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   category        Category              @relation(fields: [categoryId], references: [id])
-  brand           Brand                 @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  page            Page                  @relation(fields: [pageId], references: [id], onDelete: Restrict)
   images          ProductImage[]
   reviews         ProductReview[]
   pageViews       PageView[]
@@ -298,7 +333,7 @@ model Product {
 
   @@unique([organizationId, slug])
   @@index([categoryId])
-  @@index([brandId])
+  @@index([pageId])
   @@index([sortOrder])
   @@index([organizationId, IsDeleted])
   @@index([organizationId, IsDeleted, DateIn])
@@ -319,7 +354,7 @@ model ProductPlatformLink {
   @@index([platformId])
 }
 
-model Brand {
+model Page {
   id             String   @id @default(uuid())
   organizationId String
   name           String
@@ -380,6 +415,11 @@ model PageView {
   organizationId    String
   path              String
   pageType          String
+  /** "PUBLIC" (storefront pengunjung) atau "ADMIN" (panel CMS tenant) — dipisah supaya
+   * navigasi admin sendiri di panelnya tidak tercampur ke statistik pengunjung asli.
+   * Platform Admin (lintas tenant, tanpa organizationId tunggal) sengaja belum
+   * dilacak di sini. */
+  source            String   @default("PUBLIC")
   productId         String?
   referrerHost      String?
   referrerSource    String   @default("direct")
@@ -398,6 +438,7 @@ model PageView {
   @@index([productId])
   @@index([visitorHash, createdAt])
   @@index([referrerSource])
+  @@index([organizationId, source, createdAt])
 }
 
 model AffiliateClick {
@@ -429,7 +470,7 @@ model SiteSetting {
   contactAddress    String?
   // Pilihan "jenis situs" homepage (mis. "furniture" katalog default vs "sarab"
   // restoran) — beda konsep dari model `Theme` (preset header+block warna/layout
-  // untuk halaman Brand, dikelola Platform Admin). Tidak saling berelasi.
+  // untuk Page, dikelola Platform Admin). Tidak saling berelasi.
   homeTheme         String   @default("furniture")
   businessHours     Json?
   DateIn            DateTime @default(now())

@@ -8,8 +8,8 @@ export async function loadMoreProductsAction(
   q?: string,
   platform?: string,
   sort?: ProductSortKey,
-  brand?: string
+  pageSlug?: string
 ): Promise<{ items: ProductCardData[]; hasMore: boolean }> {
-  const { items, hasMore } = await getProductsPage({ category, platform, brand, q, sort, page });
+  const { items, hasMore } = await getProductsPage({ category, platform, pageSlug, q, sort, page });
   return { items, hasMore };
 }

@@ -34,7 +34,7 @@ export type ProductListItem = {
   badge: string | null;
   imageUrl: string;
   categoryId: string;
-  brandId: string;
+  pageId: string;
   description: string | null;
   highlights: string[];
   specifications: { label: string; value: string }[];
@@ -50,7 +50,7 @@ export type ProductListItem = {
     reviewerName: string;
     rating: number;
     comment: string;
-    reviewedAt: Date;
+    reviewedAt: Date | string;
   }[];
 };
 
@@ -142,7 +142,12 @@ export function ProductTable({
             </tr>
           </thead>
           {canDrag ? (
-            <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+              accessibility={{ container: typeof document !== "undefined" ? document.body : undefined }}
+            >
               <SortableContext items={pageItems.map((p) => p.id)} strategy={verticalListSortingStrategy}>
                 <tbody className="divide-y divide-ink-900/8">{rows}</tbody>
               </SortableContext>

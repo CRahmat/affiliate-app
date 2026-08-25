@@ -5,15 +5,15 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requirePrivilege } from "@/lib/session";
 import {
-  brandFormDataToInput,
-  brandSchema,
-  brandContentBlocksSchema,
+  pageFormDataToInput,
+  pageSchema,
+  pageContentBlocksSchema,
   flattenZodError,
 } from "@/lib/validation";
 import { slugify } from "@/lib/slugify";
 import { isCategoryThemeKey } from "@/lib/categoryThemes";
 
-export type BrandFormState = {
+export type PageFormState = {
   formError?: string;
   fieldErrors?: Record<string, string>;
   success?: boolean;
@@ -24,7 +24,7 @@ async function uniqueSlug(name: string, ignoreId?: string): Promise<string> {
   let slug = base;
   let suffix = 2;
   while (
-    await prisma.brand.findFirst({
+    await prisma.page.findFirst({
       where: { slug, ...(ignoreId ? { id: { not: ignoreId } } : {}) },
       select: { id: true },
     })
@@ -35,13 +35,13 @@ async function uniqueSlug(name: string, ignoreId?: string): Promise<string> {
   return slug;
 }
 
-export async function createBrandAction(
-  _prevState: BrandFormState,
+export async function createPageAction(
+  _prevState: PageFormState,
   formData: FormData
-): Promise<BrandFormState> {
-  const admin = await requirePrivilege("brands");
+): Promise<PageFormState> {
+  const admin = await requirePrivilege("pages");
 
-  const parsed = brandSchema.safeParse(brandFormDataToInput(formData));
+  const parsed = pageSchema.safeParse(pageFormDataToInput(formData));
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
   }
@@ -50,8 +50,8 @@ export async function createBrandAction(
   }
 
   const slug = await uniqueSlug(parsed.data.name);
-  const maxOrder = await prisma.brand.aggregate({ _max: { sortOrder: true } });
-  await prisma.brand.create({
+  const maxOrder = await prisma.page.aggregate({ _max: { sortOrder: true } });
+  await prisma.page.create({
     data: {
       organizationId: admin.organizationId,
       name: parsed.data.name,
@@ -63,20 +63,21 @@ export async function createBrandAction(
   });
 
   revalidatePath("/");
+  revalidatePath("/halaman");
   revalidatePath("/admin/pages");
   return { success: true };
 }
 
-export async function updateBrandAction(
-  _prevState: BrandFormState,
+export async function updatePageAction(
+  _prevState: PageFormState,
   formData: FormData
-): Promise<BrandFormState> {
-  await requirePrivilege("brands");
+): Promise<PageFormState> {
+  await requirePrivilege("pages");
 
   const id = (formData.get("id") ?? "").toString();
   if (!id) return { formError: "ID halaman tidak ditemukan." };
 
-  const parsed = brandSchema.safeParse(brandFormDataToInput(formData));
+  const parsed = pageSchema.safeParse(pageFormDataToInput(formData));
   if (!parsed.success) {
     return { fieldErrors: flattenZodError(parsed.error) };
   }
@@ -84,8 +85,9 @@ export async function updateBrandAction(
     return { fieldErrors: { themeKey: "Tema tidak ditemukan." } };
   }
 
+  const existing = await prisma.page.findUnique({ where: { id }, select: { slug: true } });
   const slug = await uniqueSlug(parsed.data.name, id);
-  await prisma.brand.update({
+  await prisma.page.update({
     where: { id },
     data: {
       name: parsed.data.name,
@@ -96,17 +98,22 @@ export async function updateBrandAction(
   });
 
   revalidatePath("/");
+  revalidatePath("/halaman");
+  if (existing) revalidatePath(`/halaman/${existing.slug}`);
+  revalidatePath(`/halaman/${slug}`);
   revalidatePath("/admin/pages");
   return { success: true };
 }
 
-export async function deleteBrandAction(formData: FormData): Promise<{ error?: string } | void> {
-  await requirePrivilege("brands");
+export async function deletePageAction(formData: FormData): Promise<{ error?: string } | void> {
+  await requirePrivilege("pages");
   const id = (formData.get("id") ?? "").toString();
   if (!id) return;
 
+  let slug: string | undefined;
   try {
-    await prisma.brand.delete({ where: { id } });
+    const deleted = await prisma.page.delete({ where: { id }, select: { slug: true } });
+    slug = deleted.slug;
   } catch (err) {
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === "P2003") {
       return { error: "Halaman masih dipakai oleh produk. Lepaskan dari produk terlebih dahulu." };
@@ -115,14 +122,16 @@ export async function deleteBrandAction(formData: FormData): Promise<{ error?: s
   }
 
   revalidatePath("/");
+  revalidatePath("/halaman");
+  if (slug) revalidatePath(`/halaman/${slug}`);
   revalidatePath("/admin/pages");
 }
 
-export async function reorderBrandsAction(orderedIds: string[]): Promise<void> {
-  await requirePrivilege("brands");
+export async function reorderPagesAction(orderedIds: string[]): Promise<void> {
+  await requirePrivilege("pages");
 
   await prisma.$transaction(
-    orderedIds.map((id, index) => prisma.brand.update({ where: { id }, data: { sortOrder: index } }))
+    orderedIds.map((id, index) => prisma.page.update({ where: { id }, data: { sortOrder: index } }))
   );
 
   revalidatePath("/");
@@ -131,11 +140,11 @@ export async function reorderBrandsAction(orderedIds: string[]): Promise<void> {
 
 export type SaveBlocksState = { error?: string; success?: boolean };
 
-export async function saveBrandBlocksAction(
-  brandId: string,
+export async function savePageBlocksAction(
+  pageId: string,
   blocksJson: string
 ): Promise<SaveBlocksState> {
-  await requirePrivilege("brands");
+  await requirePrivilege("pages");
 
   let raw: unknown;
   try {
@@ -144,14 +153,32 @@ export async function saveBrandBlocksAction(
     return { error: "Data blok tidak valid." };
   }
 
-  const parsed = brandContentBlocksSchema.safeParse(raw);
+  const parsed = pageContentBlocksSchema.safeParse(raw);
   if (!parsed.success) {
     return { error: "Ada isian blok yang tidak valid: " + parsed.error.issues[0]?.message };
   }
 
-  await prisma.brand.update({ where: { id: brandId }, data: { blocks: parsed.data } });
+  const customComponentIds = [
+    ...new Set(parsed.data.filter((b) => b.type === "custom").map((b) => b.componentId)),
+  ];
+  if (customComponentIds.length > 0) {
+    const found = await prisma.component.findMany({
+      where: { id: { in: customComponentIds }, sourceType: "CUSTOM", IsDeleted: false },
+      select: { id: true },
+    });
+    if (found.length !== customComponentIds.length) {
+      return { error: "Ada komponen custom yang sudah tidak ada di katalog." };
+    }
+  }
+
+  const page = await prisma.page.update({
+    where: { id: pageId },
+    data: { blocks: parsed.data },
+    select: { slug: true },
+  });
 
   revalidatePath("/");
-  revalidatePath(`/admin/pages/${brandId}/builder`);
+  revalidatePath(`/halaman/${page.slug}`);
+  revalidatePath(`/admin/pages/${pageId}/builder`);
   return { success: true };
 }

@@ -8,7 +8,7 @@ import { SearchToggle } from "@/components/catalog/SearchToggle";
 const NAV_ITEMS = [
   { href: "/", label: "Beranda" },
   { href: "/produk", label: "Menu" },
-  { href: "/merk", label: "Merek" },
+  { href: "/halaman", label: "Merek" },
 ];
 
 export function SarabHeader({

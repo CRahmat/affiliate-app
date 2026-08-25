@@ -4,7 +4,7 @@ import { SearchToggle } from "@/components/catalog/SearchToggle";
 
 const NAV_ITEMS = [
   { href: "/produk", label: "Semua Produk", shortLabel: "Produk" },
-  { href: "/merk", label: "Merek", shortLabel: "Merek" },
+  { href: "/halaman", label: "Merek", shortLabel: "Merek" },
 ];
 
 export function SiteHeader({ siteName, tagline }: { siteName: string; tagline?: string }) {

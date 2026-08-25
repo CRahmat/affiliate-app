@@ -44,7 +44,7 @@ export async function createProductAction(
   const { images, platformLinks, categoryName, ...data } = parsed.data;
   const category = await findOrCreateCategory({
     organizationId: admin.organizationId,
-    brandId: data.brandId,
+    pageId: data.pageId,
     name: categoryName,
   });
   const slug = await uniqueSlug(data.name);
@@ -93,7 +93,7 @@ export async function updateProductAction(
   });
   const category = await findOrCreateCategory({
     organizationId: admin.organizationId,
-    brandId: data.brandId,
+    pageId: data.pageId,
     name: categoryName,
   });
   const slug = await uniqueSlug(data.name, id);

@@ -27,7 +27,11 @@ export function PageViewTracker() {
   const query = searchParams.toString();
 
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
+    // Platform Admin lintas tenant (tanpa organizationId tunggal) sengaja belum
+    // dilacak — lihat komentar `source` di model PageView. Admin tenant (/admin) SUDAH
+    // dilacak (ditandai source "ADMIN" di server) supaya bisa dibedakan dari trafik
+    // publik di dashboard Analytics.
+    if (pathname.startsWith("/platform")) return;
 
     sendTrackEvent({
       type: "pageview",

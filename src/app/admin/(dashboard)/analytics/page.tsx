@@ -22,6 +22,7 @@ import {
   getTopSearches,
   getZeroResultSearches,
   getTimeBucketedTraffic,
+  getSourceBreakdown,
 } from "@/lib/analytics/queries";
 
 export const metadata = { title: "Analytics — Affiliate App CMS" };
@@ -67,7 +68,7 @@ export default async function AdminAnalyticsPage({
   const days = parseRangeDays(range);
   const activeTrafficRange = parseRangeKey(trafficRange);
 
-  const [summary, trend, topProducts, sources, devices, countries, searches, zeroSearches, timeBuckets] =
+  const [summary, trend, topProducts, sources, devices, countries, searches, zeroSearches, timeBuckets, sourceBreakdown] =
     await Promise.all([
       getAnalyticsSummary(days),
       getDailyTrend(days),
@@ -78,6 +79,7 @@ export default async function AdminAnalyticsPage({
       getTopSearches(days),
       getZeroResultSearches(days),
       getTimeBucketedTraffic(activeTrafficRange),
+      getSourceBreakdown(days),
     ]);
 
   const geoAvailable = countries.some((c) => c.label !== "Tidak diketahui");
@@ -144,7 +146,7 @@ export default async function AdminAnalyticsPage({
         />
       </div>
 
-      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-4">
         <div className="lg:col-span-2">
           <Card title="Tren Kunjungan" subtitle={`Pengunjung unik dan kunjungan halaman, ${days} hari terakhir`}>
             <VisitorsTrendChart data={trend} />
@@ -154,6 +156,9 @@ export default async function AdminAnalyticsPage({
           <BreakdownDonutChart
             data={sources.map((s) => ({ ...s, label: SOURCE_LABELS[s.label] ?? s.label }))}
           />
+        </Card>
+        <Card title="Admin vs Publik" subtitle="Navigasi panel admin sendiri vs pengunjung storefront">
+          <BreakdownDonutChart data={sourceBreakdown} />
         </Card>
       </div>
 

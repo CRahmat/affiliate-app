@@ -1,0 +1,1075 @@
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <ThemeBlockBuilder themeId="ff5f4f01-0..." themeLabel="Testing Tema" initialBlocks={[...]} headerSlot={<div>} ...>
+      <div>
+        <div>
+        <div>
+        <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+          <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+            <div className="flex flex-...">
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-1"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-1"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-1"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-1"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+          ...
+          ...
+        ...
+ 
+⨯ ReferenceError: location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net"; {
+  digest: '36451693'
+}
+[browser] Uncaught Error: Switched to client rendering because the server rendering errored:
+
+location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net";
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <ThemeBlockBuilder themeId="ff5f4f01-0..." themeLabel="Testing Tema" initialBlocks={[...]} headerSlot={<div>} ...>
+      <div>
+        <div>
+        <div>
+        <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+          <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+            <div className="flex flex-...">
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-2"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-2"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-2"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-2"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+          ...
+          ...
+        ...
+ 
+⨯ ReferenceError: location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net"; {
+  digest: '36451693'
+}
+[browser] Uncaught Error: Switched to client rendering because the server rendering errored:
+
+location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net";
+⨯ ReferenceError: location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net"; {
+  digest: '36451693'
+}
+[browser] Uncaught Error: Switched to client rendering because the server rendering errored:
+
+location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net";
+(node:18308) ExperimentalWarning: Importing JSON modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[browser] In HTML, <div> cannot be a child of <table>.
+This will cause a hydration error.
+
+  ...
+    <LoadingBoundary name="pages/" loading={[...]}>
+      <Suspense name="pages/" fallback={<Fragment>}>
+        <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+          <RedirectBoundary>
+            <RedirectErrorBoundary router={{...}}>
+              <InnerLayoutRouter url="/admin/pages" tree={[...]} params={{}} cacheNode={{rsc:<Fragment>, ...}} ...>
+                <SegmentViewNode type="page" pagePath="admin/(das...">
+                  <SegmentTrieNode>
+                  <AdminBrandsPage>
+                    <BrandsManager brands={[...]} themes={[...]}>
+                      <div>
+                        <div>
+                        <BrandTable brands={[...]} themes={[...]} onEdit={function onEdit} builderBasePath="/admin/pages" ...>
+                          <div className="overflow-h...">
+                            <div>
+                            <div className="overflow-x...">
+>                             <table className="w-full text-sm">
+                                <thead>
+                                <DndContext sensors={[...]} collisionDetection={function closestCenter} ...>
+                                  <SortableContext>
+                                  <RestoreFocus>
+                                  <Accessibility hiddenTextDescribedById="DndDescrib...">
+                                    <HiddenText id="DndDescrib..." value={"\n    To..."}>
+>                                     <div id="DndDescribedBy-0" style={{display:"none"}}>
+                                    ...
+                            ...
+                        ...
+                ...
+              ...
+ 
+[browser] <table> cannot contain a nested <div>.
+See this log for the ancestor stack trace. 
+⨯ ReferenceError: location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net"; {
+  digest: '36451693'
+}
+[browser] Uncaught Error: Switched to client rendering because the server rendering errored:
+
+location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net";
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <ThemeBlockBuilder themeId="ff5f4f01-0..." themeLabel="Testing Tema" initialBlocks={[...]} headerSlot={<div>} ...>
+      <div>
+        <div>
+        <div>
+        <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+          <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+            <div className="flex flex-...">
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-3"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-3"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-3"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-3"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+          ...
+          ...
+        ...
+ 
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <ThemeBlockBuilder themeId="ff5f4f01-0..." themeLabel="Testing Tema" initialBlocks={[...]} headerSlot={<div>} ...>
+      <div>
+        <div>
+        <div>
+        <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+          <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+            <div className="flex flex-...">
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-4"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-4"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-4"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-4"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+          ...
+          ...
+        ...
+ 
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <ThemeBlockBuilder themeId="ff5f4f01-0..." themeLabel="Testing Tema" initialBlocks={[...]} headerSlot={<div>} ...>
+      <div>
+        <div>
+        <div>
+        <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+          <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+            <div className="flex flex-...">
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-5"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-5"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-5"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+              <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                  <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                    <div className={"rounded-..."}>
+                      <div className="flex items...">
+                        <button
+                          type="button"
+                          role="button"
+                          tabIndex={0}
+                          aria-disabled={false}
+                          aria-pressed={undefined}
+                          aria-roledescription="sortable"
++                         aria-describedby="DndDescribedBy-0"
+-                         aria-describedby="DndDescribedBy-5"
+                          onPointerDown={function useSyntheticListeners.useMemo}
+                          className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:curso..."
+                          aria-label="Seret untuk atur urutan section"
+                        >
+                        ...
+                      ...
+          ...
+          ...
+        ...
+ 
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+(node:19608) ExperimentalWarning: Importing JSON modules is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[browser] In HTML, <div> cannot be a child of <table>.
+This will cause a hydration error.
+
+  ...
+    <LoadingBoundary name="products/" loading={[...]}>
+      <Suspense name="products/" fallback={<Fragment>}>
+        <HTTPAccessFallbackBoundary notFound={undefined} forbidden={undefined} unauthorized={undefined}>
+          <RedirectBoundary>
+            <RedirectErrorBoundary router={{...}}>
+              <InnerLayoutRouter url="/platform/..." tree={[...]} params={{id:"dd8c45..."}} ...>
+                <SegmentViewNode type="page" pagePath="platform/(...">
+                  <SegmentTrieNode>
+                  <PlatformOrgProductsPage>
+                    <ProductsManager products={[...]} categories={[...]} platforms={[...]} brands={[...]} ...>
+                      <div>
+                        <div>
+                        <div>
+                        <ProductTable products={[...]} draggable={true} onEdit={function onEdit} ...>
+                          <div className="overflow-h...">
+                            <div>
+                            <div className="overflow-x...">
+>                             <table className="w-full text-sm">
+                                <thead>
+                                <DndContext sensors={[...]} collisionDetection={function closestCenter} ...>
+                                  <SortableContext>
+                                  <RestoreFocus>
+                                  <Accessibility hiddenTextDescribedById="DndDescrib...">
+                                    <HiddenText id="DndDescrib..." value={"\n    To..."}>
+>                                     <div id="DndDescribedBy-0" style={{display:"none"}}>
+                                    ...
+                            ...
+                        ...
+                ...
+              ...
+ 
+[browser] <table> cannot contain a nested <div>.
+See this log for the ancestor stack trace. 
+⨯ upstream image response failed for https://images.unsplash.com/photo-1555507036-ab794f4afe5a?w=600&q=80 404
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+⨯ ReferenceError: location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net"; {
+  digest: '36451693'
+}
+[browser] Uncaught Error: Switched to client rendering because the server rendering errored:
+
+location is not defined
+    at module evaluation (src\components\ui\DataTable.tsx:4:1)
+    at module evaluation (src\components\platform\OrganizationTable.tsx:7:1)
+    at module evaluation (src\components\platform\OrganizationsManager.tsx:6:1)
+  2 |
+  3 | import DataTablesComponent from "datatables.net-react";
+> 4 | import DT from "datatables.net-dt";
+    | ^
+  5 | import "datatables.net-dt/css/dataTables.dataTables.css";
+  6 | import "@/components/ui/datatable-theme.css";
+  7 | import type { Options, ColumnsConfig } from "datatables.net";
+[browser] Image with src "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=700&q=80" has "fill" prop and "sizes" prop of "100vw", but image is not rendered at full viewport width. Please adjust "sizes" to improve page performance. Read more: https://nextjs.org/docs/api-reference/next/image#sizes
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <div>
+      <div>
+      <div>
+      <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+        <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+          <div className="flex flex-...">
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-6"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-6"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-6"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-6"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+        ...
+        ...
+      ...
+ 
+[browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <div>
+      <div>
+      <div>
+      <DndContext sensors={[...]} collisionDetection={function closestCenter} onDragEnd={function handleDragEnd}>
+        <SortableContext items={[...]} strategy={function verticalListSortingStrategy}>
+          <div className="flex flex-...">
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-7"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-7"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-7"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+            <SortableThemeBlock block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+              <div ref={function useCombinedRefs.useMemo} style={{...}}>
+                <ThemeBlockEditorCard block={{id:"blk_17...", ...}} onVariantChange={function onVariantChange} ...>
+                  <div className={"rounded-..."}>
+                    <div className="flex items...">
+                      <button
+                        type="button"
+                        role="button"
+                        tabIndex={0}
+                        aria-disabled={false}
+                        aria-pressed={undefined}
+                        aria-roledescription="sortable"
++                       aria-describedby="DndDescribedBy-0"
+-                       aria-describedby="DndDescribedBy-7"
+                        onPointerDown={function useSyntheticListeners.useMemo}
+                        className="cursor-grab touch-none rounded p-1.5 text-ink-400 hover:bg-ink-900/5 active:cursor-..."
+                        aria-label="Seret untuk atur urutan section"
+                      >
+                      ...
+                    ...
+        ...
+        ...
+      ...
+ 
+[browser] In HTML, <html> cannot be a child of <body>.
+This will cause a hydration error.
+
+  ...
+    <HotReload globalError={[...]} webSocket={WebSocket} staticIndicatorState={{pathname:"...", ...}}>
+      <AppDevOverlayErrorBoundary globalError={[...]}>
+        <ReplaySsrOnlyErrors>
+        <DevRootHTTPAccessFallbackBoundary>
+          <HTTPAccessFallbackBoundary notFound={<NotAllowedRootHTTPFallbackError>}>
+            <HTTPAccessFallbackErrorBoundary pathname="/platform/..." notFound={<NotAllowedRootHTTPFallbackError>} ...>
+              <RedirectBoundary>
+                <RedirectErrorBoundary router={{...}}>
+                  <Head>
+                  <__next_root_layout_boundary__>
+                    <LoadingBoundaryProvider loading={[...]}>
+                      <SegmentViewNode type="layout" pagePath="layout.tsx">
+                        <SegmentTrieNode>
+                        <link>
+                        <script>
+                        <RootLayout>
+                          <html lang="id" className="jost_e9454...">
+>                           <body className="min-h-full flex flex-col bg-cream-100 text-ink-900">
+                              <Suspense>
+                              ...
+                                <ErrorBoundary errorComponent={function GlobalError} errorStyles={{...}} ...>
+                                  <ErrorBoundaryHandler pathname="/platform/..." errorComponent={function GlobalError} ...>
+                                    <SegmentViewNode>
+                                    <script>
+                                    <GlobalError error={Error} reset={function} retry={function}>
+>                                     <html lang="id">
+                  ...
+ 
+    at Set.forEach (<anonymous>) (<anonymous>)
+[browser] <body> cannot contain a nested <html>.
+See this log for the ancestor stack trace. 
+    at Set.forEach (<anonymous>) (<anonymous>)
+[browser] You are mounting a new html component when a previous one has not first unmounted. It is an error to render more than one html component at a time and attributes and children of these components will likely fail in unpredictable ways. Please only render a single instance of <html> and if you need to mount a new one, ensure any previous ones have unmounted first. 
+[browser] You are mounting a new body component when a previous one has not first unmounted. It is an error to render more than one body component at a time and attributes and children of these components will likely fail in unpredictable ways. Please only render a single instance of <body> and if you need to mount a new one, ensure any previous ones have unmounted first. 
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+
+⨯ ./src/app/platform/(dashboard)/themes/[id]/builder/page.tsx:4:1
+Error: Module not found: Can't resolve '@/components/platform/ThemeBuilder'
+  [90m2 |[0m [36mimport[0m { prisma } [36mfrom[0m [32m"@/lib/prisma"[0m;
+  [90m3 |[0m [36mimport[0m { requirePlatformAdmin } [36mfrom[0m [32m"@/lib/platformSession"[0m;
+[31m[1m>[0m [90m4 |[0m [36mimport[0m { [33mThemeBuilder[0m } [36mfrom[0m [32m"@/components/platform/ThemeBuilder"[0m;
+  [90m  |[0m [31m[1m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[0m
+  [90m5 |[0m [36mimport[0m { parseThemeBlocks } [36mfrom[0m [32m"@/lib/brandBlocks"[0m;
+  [90m6 |[0m
+  [90m7 |[0m [36mexport[0m [36mconst[0m metadata = { title: [32m"Kelola Konten Tema — Platform Admin"[0m };
+
+Import map: aliased to relative './src/components/platform/ThemeBuilder' inside of [project]/
+
+
+https://nextjs.org/docs/messages/module-not-found
+
+

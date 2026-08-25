@@ -23,11 +23,11 @@ import { getProductFormOptionsAction, type ProductFormOptions } from "@/app/plat
 type ModalState = { mode: "create" } | { mode: "edit"; product: CrossTenantProductListItem } | null;
 
 export function CrossTenantProductsManager({
-  products,
   organizations,
+  organizationId,
 }: {
-  products: CrossTenantProductListItem[];
   organizations: { id: string; name: string }[];
+  organizationId?: string;
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalState>(null);
@@ -71,10 +71,10 @@ export function CrossTenantProductsManager({
         </Button>
       </div>
 
-      <CrossTenantFilterBar organizations={organizations} searchPlaceholder="Cari produk..." />
+      <CrossTenantFilterBar organizations={organizations} />
 
       <CrossTenantProductTable
-        products={products}
+        organizationId={organizationId}
         onEdit={(product) => setModal({ mode: "edit", product })}
         onReviews={(product) => setReviewsProduct(product)}
       />
@@ -112,12 +112,12 @@ export function CrossTenantProductsManager({
             submitVariant="platform"
             categories={options.categories}
             platforms={options.platforms}
-            brands={options.brands}
+            pages={options.pages}
             defaultValues={{
               id: modal.product.id,
               name: modal.product.name,
               categoryName: modal.product.category.name,
-              brandId: modal.product.brandId,
+              pageId: modal.product.pageId,
               price: modal.product.price,
               compareAtPrice: modal.product.compareAtPrice,
               badge: modal.product.badge,
@@ -144,7 +144,7 @@ export function CrossTenantProductsManager({
             submitVariant="platform"
             categories={options.categories}
             platforms={options.platforms}
-            brands={options.brands}
+            pages={options.pages}
             onSuccess={handleSuccess}
             onCancel={closeModal}
           />

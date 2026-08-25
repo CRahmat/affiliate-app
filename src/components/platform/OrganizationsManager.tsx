@@ -1,29 +1,21 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Plus, Search } from "lucide-react";
-import { OrganizationTable, type OrganizationListItem } from "@/components/platform/OrganizationTable";
+import { Plus } from "lucide-react";
+import { OrganizationTable } from "@/components/platform/OrganizationTable";
 import { OrganizationForm } from "@/components/platform/OrganizationForm";
 import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Input";
 
-export function OrganizationsManager({ organizations }: { organizations: OrganizationListItem[] }) {
+export function OrganizationsManager() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
 
   function handleSuccess() {
     setOpen(false);
     router.refresh();
   }
-
-  const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    if (!q) return organizations;
-    return organizations.filter((org) => org.name.toLowerCase().includes(q));
-  }, [organizations, search]);
 
   return (
     <div>
@@ -37,17 +29,7 @@ export function OrganizationsManager({ organizations }: { organizations: Organiz
         </Button>
       </div>
 
-      <div className="relative mb-4 max-w-sm">
-        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-400" />
-        <Input
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari organisasi..."
-          className="pl-9"
-        />
-      </div>
-
-      <OrganizationTable organizations={filtered} />
+      <OrganizationTable />
 
       <Modal open={open} onClose={() => setOpen(false)} title="Tambah Organisasi">
         <OrganizationForm onSuccess={handleSuccess} onCancel={() => setOpen(false)} />

@@ -17,7 +17,7 @@ import { SESSION_COOKIE_NAME, PLATFORM_SESSION_COOKIE_NAME, verifySessionToken }
 const AUTO_SCOPED_MODELS = new Set([
   "Category",
   "Platform",
-  "Brand",
+  "Page",
   "Product",
   "SiteSetting",
   "PageView",
@@ -35,9 +35,9 @@ const AUTO_SCOPED_MODELS = new Set([
 // (update IsDeleted:true). Semua panggilan `.delete()` yang sudah ada di action file
 // TIDAK perlu diubah — otomatis jadi soft-delete lewat extension ini.
 //
-// Catatan: relasi `onDelete: Restrict` (mis. Category -> Brand, Product -> Brand) cuma
+// Catatan: relasi `onDelete: Restrict` (mis. Category -> Page, Product -> Page) cuma
 // berlaku untuk DELETE SQL asli. Karena delete di sini dikonversi jadi UPDATE, proteksi
-// "tidak bisa hapus Brand yang masih punya Category aktif" itu TIDAK lagi otomatis
+// "tidak bisa hapus Page yang masih punya Category aktif" itu TIDAK lagi otomatis
 // dicegah DB — perlu dicek manual di action kalau proteksi itu masih diinginkan.
 const SOFT_DELETE_MODELS = new Set([
   "Theme",
@@ -51,7 +51,7 @@ const SOFT_DELETE_MODELS = new Set([
   "Category",
   "Platform",
   "Product",
-  "Brand",
+  "Page",
   "ProductReview",
   "SiteSetting",
   "StaffMember",
@@ -167,7 +167,7 @@ export const prisma = globalForPrisma.prisma ?? withTenantScope(basePrisma);
 
 /**
  * Client TANPA auto-scope tenant — dipakai khusus oleh halaman lintas-tenant Platform
- * Admin (mis. tabel Produk/Merek/Platform/Pengguna gabungan semua tenant) yang memang
+ * Admin (mis. tabel Produk/Page/Platform/Pengguna gabungan semua tenant) yang memang
  * butuh baca lintas organisasi sekaligus. Jangan dipakai di kode tenant biasa.
  */
 export const rawPrisma = basePrisma;

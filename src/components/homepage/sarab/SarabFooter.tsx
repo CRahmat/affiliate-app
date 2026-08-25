@@ -41,7 +41,7 @@ export function SarabFooter({
               </Link>
             </li>
             <li>
-              <Link href="/merk" className="flex items-center gap-1.5 transition hover:text-white">
+              <Link href="/halaman" className="flex items-center gap-1.5 transition hover:text-white">
                 <ChevronRight size={12} /> Merek
               </Link>
             </li>

@@ -1,20 +1,26 @@
 "use client";
 
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useState } from "react";
 import type { ComponentFormState } from "@/app/platform/(dashboard)/components/actions";
 import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 import { Button } from "@/components/ui/Button";
+import {
+  ComponentCategoryCombobox,
+  type ComponentCategoryOption,
+} from "@/components/platform/ComponentCategoryCombobox";
 
 type ComponentFormProps = {
   action: (prevState: ComponentFormState, formData: FormData) => Promise<ComponentFormState>;
   submitLabel: string;
+  categories: ComponentCategoryOption[];
+  onCategoryCreated: (category: ComponentCategoryOption) => void;
   defaultValues?: {
     id?: string;
     name: string;
-    category: string;
+    categoryId: string;
     placement: "FLEXIBLE" | "HEADER" | "FOOTER";
     description: string;
     thumbnailUrl: string;
@@ -26,9 +32,18 @@ type ComponentFormProps = {
 
 const initialState: ComponentFormState = {};
 
-export function ComponentForm({ action, submitLabel, defaultValues, onSuccess, onCancel }: ComponentFormProps) {
+export function ComponentForm({
+  action,
+  submitLabel,
+  categories,
+  onCategoryCreated,
+  defaultValues,
+  onSuccess,
+  onCancel,
+}: ComponentFormProps) {
   const [state, formAction, pending] = useActionState(action, initialState);
   const errors = state.fieldErrors ?? {};
+  const [categoryId, setCategoryId] = useState(defaultValues?.categoryId ?? "");
 
   useEffect(() => {
     if (state.success) onSuccess?.();
@@ -50,12 +65,14 @@ export function ComponentForm({ action, submitLabel, defaultValues, onSuccess, o
       </FormField>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <FormField
-          label="Kategori"
-          hint="Bebas, mis. hero, testimonial, cta"
-          error={errors.category}
-        >
-          <Input name="category" defaultValue={defaultValues?.category} required placeholder="mis. hero" />
+        <FormField label="Kategori" error={errors.categoryId}>
+          <ComponentCategoryCombobox
+            name="categoryId"
+            categories={categories}
+            value={categoryId}
+            onChange={setCategoryId}
+            onCategoryCreated={onCategoryCreated}
+          />
         </FormField>
 
         <FormField

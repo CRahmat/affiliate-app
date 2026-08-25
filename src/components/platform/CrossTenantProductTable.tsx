@@ -13,22 +13,14 @@ import { AdminDataTable, type DataTableSlot } from "@/components/ui/DataTable";
 export type CrossTenantProductListItem = ProductListItem & { organization: { id: string; name: string } };
 
 export function CrossTenantProductTable({
-  products,
+  organizationId,
   onEdit,
   onReviews,
 }: {
-  products: CrossTenantProductListItem[];
+  organizationId?: string;
   onEdit: (product: CrossTenantProductListItem) => void;
   onReviews: (product: CrossTenantProductListItem) => void;
 }) {
-  if (products.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Tidak ada produk yang cocok.
-      </div>
-    );
-  }
-
   const renderProduct: DataTableSlot<CrossTenantProductListItem> = (_data, row) => (
     <div className="flex items-center gap-3">
       <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-ink-900/5">
@@ -81,8 +73,8 @@ export function CrossTenantProductTable({
   );
 
   return (
-    <AdminDataTable
-      data={products}
+    <AdminDataTable<CrossTenantProductListItem>
+      ajaxUrl={`/api/platform/products/list?organizationId=${organizationId ?? ""}`}
       emptyMessage="Tidak ada produk yang cocok."
       columns={[
         { title: "Produk", data: "name" },

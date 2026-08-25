@@ -50,11 +50,11 @@ export async function getAnalyticsSummary(days: number): Promise<AnalyticsSummar
   const since = startOfRange(days);
 
   const [pageViews, productViews, affiliateClicks, distinctVisitors] = await Promise.all([
-    prisma.pageView.count({ where: { createdAt: { gte: since } } }),
-    prisma.pageView.count({ where: { createdAt: { gte: since }, pageType: "product" } }),
+    prisma.pageView.count({ where: { createdAt: { gte: since }, source: "PUBLIC" } }),
+    prisma.pageView.count({ where: { createdAt: { gte: since }, source: "PUBLIC", pageType: "product" } }),
     prisma.affiliateClick.count({ where: { createdAt: { gte: since } } }),
     prisma.pageView.findMany({
-      where: { createdAt: { gte: since } },
+      where: { createdAt: { gte: since }, source: "PUBLIC" },
       distinct: ["visitorHash"],
       select: { visitorHash: true },
     }),
@@ -73,7 +73,7 @@ export async function getDailyTrend(days: number): Promise<DailyPoint[]> {
   const since = startOfRange(days);
 
   const rows = await prisma.pageView.findMany({
-    where: { createdAt: { gte: since } },
+    where: { createdAt: { gte: since }, source: "PUBLIC" },
     select: { createdAt: true, visitorHash: true },
   });
 
@@ -104,7 +104,7 @@ export async function getTopProducts(days: number, limit = 10): Promise<TopProdu
   const [viewGroups, clickGroups] = await Promise.all([
     prisma.pageView.groupBy({
       by: ["productId"],
-      where: { createdAt: { gte: since }, productId: { not: null } },
+      where: { createdAt: { gte: since }, source: "PUBLIC", productId: { not: null } },
       _count: { _all: true },
     }),
     prisma.affiliateClick.groupBy({
@@ -150,12 +150,29 @@ async function groupPageViewsBy(
   const since = startOfRange(days);
   const groups = await prisma.pageView.groupBy({
     by: [field],
-    where: { createdAt: { gte: since } },
+    where: { createdAt: { gte: since }, source: "PUBLIC" },
     _count: { _all: true },
   });
 
   return groups
     .map((g) => ({ label: (g[field] as string | null) ?? "Tidak diketahui", count: g._count._all }))
+    .sort((a, b) => b.count - a.count);
+}
+
+const SOURCE_BREAKDOWN_LABEL: Record<string, string> = { PUBLIC: "Publik", ADMIN: "Admin" };
+
+/** Perbandingan trafik pengunjung storefront (Publik) vs navigasi admin di panel CMS-nya
+ * sendiri (Admin) — lihat komentar kolom `source` di model PageView. */
+export async function getSourceBreakdown(days: number): Promise<BreakdownRow[]> {
+  const since = startOfRange(days);
+  const groups = await prisma.pageView.groupBy({
+    by: ["source"],
+    where: { createdAt: { gte: since } },
+    _count: { _all: true },
+  });
+
+  return groups
+    .map((g) => ({ label: SOURCE_BREAKDOWN_LABEL[g.source] ?? g.source, count: g._count._all }))
     .sort((a, b) => b.count - a.count);
 }
 
@@ -175,7 +192,7 @@ export async function getTopSearches(days: number, limit = 10): Promise<SearchRo
   const since = startOfRange(days);
   const groups = await prisma.pageView.groupBy({
     by: ["searchTerm"],
-    where: { createdAt: { gte: since }, searchTerm: { not: null } },
+    where: { createdAt: { gte: since }, source: "PUBLIC", searchTerm: { not: null } },
     _count: { _all: true },
     _min: { searchResultCount: true },
   });
@@ -199,7 +216,7 @@ export async function getZeroResultSearches(days: number, limit = 10): Promise<S
 export async function getTimeBucketedTraffic(range: RangeKey): Promise<TimeBucket[]> {
   const { start } = getRangeWindow(range);
   const rows = await prisma.pageView.findMany({
-    where: { createdAt: { gte: start } },
+    where: { createdAt: { gte: start }, source: "PUBLIC" },
     select: { createdAt: true },
   });
   return bucketTimestamps(rows.map((r) => r.createdAt), range);

@@ -86,7 +86,7 @@ export function geoFromHeaders(headers: Headers): { country: string | null; city
   return { country, city };
 }
 
-export type PageType = "product" | "brand" | "other";
+export type PageType = "product" | "page" | "other";
 
 export function parsePath(path: string): { pageType: PageType; slug: string | null; searchTerm: string | null } {
   const [pathname] = path.split("?");
@@ -94,8 +94,8 @@ export function parsePath(path: string): { pageType: PageType; slug: string | nu
   if (pathname.startsWith("/produk/")) {
     return { pageType: "product", slug: pathname.slice("/produk/".length) || null, searchTerm: null };
   }
-  if (pathname === "/merk" || pathname.startsWith("/merk/")) {
-    return { pageType: "brand", slug: null, searchTerm: null };
+  if (pathname === "/halaman" || pathname.startsWith("/halaman/")) {
+    return { pageType: "page", slug: null, searchTerm: null };
   }
   return { pageType: "other", slug: null, searchTerm: null };
 }
@@ -120,4 +120,28 @@ export function isRateLimited(key: string): boolean {
 
   entry.count += 1;
   return entry.count > RATE_LIMIT_MAX;
+}
+
+// ---------- Dedupe pageview (in-memory, per proses) ----------
+//
+// React (StrictMode di dev, atau Suspense saat hydration) bisa memicu efek
+// PageViewTracker lebih dari sekali untuk navigasi yang sama, sehingga satu
+// kunjungan tercatat beberapa kali. Kunjungan yang sama (visitor + path) dalam
+// jendela waktu singkat dianggap satu event saja.
+const DEDUPE_WINDOW_MS = 5_000;
+const recentPageviews = new Map<string, number>();
+
+export function isDuplicatePageview(key: string): boolean {
+  const now = Date.now();
+  const lastSeenAt = recentPageviews.get(key);
+
+  if (lastSeenAt !== undefined && now - lastSeenAt < DEDUPE_WINDOW_MS) {
+    return true;
+  }
+
+  recentPageviews.set(key, now);
+  if (recentPageviews.size > 5000) {
+    for (const [k, t] of recentPageviews) if (now - t >= DEDUPE_WINDOW_MS) recentPageviews.delete(k);
+  }
+  return false;
 }

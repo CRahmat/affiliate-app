@@ -7,14 +7,14 @@ import { SearchToggle } from "@/components/catalog/SearchToggle";
 
 const NAV_ITEMS = [
   { href: "/produk", label: "Semua Produk", shortLabel: "Produk" },
-  { href: "/merk", label: "Merek", shortLabel: "Merek" },
+  { href: "/halaman", label: "Merek", shortLabel: "Merek" },
 ];
 
 export function HeroSection({
   siteName,
   heading,
   description,
-  ctaHref = "/merk",
+  ctaHref = "/halaman",
   ctaLabel = "Jelajahi Koleksi",
   spotlight,
 }: {

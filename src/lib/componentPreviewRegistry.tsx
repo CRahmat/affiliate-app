@@ -1,33 +1,36 @@
 import type { ReactNode } from "react";
+import { CustomComponentRenderer } from "@/components/platform/CustomComponentRenderer";
+import { substituteFieldPlaceholders } from "@/lib/componentUpload/renderCustomComponent";
+import { parseFieldSchema, defaultsFromFieldSchema } from "@/lib/customComponentFields";
 import { renderHeaderVariant } from "@/components/catalog/headers";
 import { SarabHeader } from "@/components/homepage/sarab/SarabHeader";
-import { FooterBlockDefault } from "@/components/brand/blocks/FooterBlockDefault";
-import { FooterBlockMinimal } from "@/components/brand/blocks/FooterBlockMinimal";
+import { FooterBlockDefault } from "@/components/page/blocks/FooterBlockDefault";
+import { FooterBlockMinimal } from "@/components/page/blocks/FooterBlockMinimal";
 import { SarabFooter } from "@/components/homepage/sarab/SarabFooter";
-import { HeroBlock } from "@/components/brand/blocks/HeroBlock";
-import { HeroBlockCentered } from "@/components/brand/blocks/HeroBlockCentered";
+import { HeroBlock } from "@/components/page/blocks/HeroBlock";
+import { HeroBlockCentered } from "@/components/page/blocks/HeroBlockCentered";
 import { SarabHero } from "@/components/homepage/sarab/SarabHero";
-import { StoryBlock } from "@/components/brand/blocks/StoryBlock";
-import { StoryBlockStacked } from "@/components/brand/blocks/StoryBlockStacked";
+import { StoryBlock } from "@/components/page/blocks/StoryBlock";
+import { StoryBlockStacked } from "@/components/page/blocks/StoryBlockStacked";
 import { SarabAbout } from "@/components/homepage/sarab/SarabAbout";
-import { FeaturedProductsBlock } from "@/components/brand/blocks/FeaturedProductsBlock";
-import { FeaturedProductsBlockCarousel } from "@/components/brand/blocks/FeaturedProductsBlockCarousel";
+import { FeaturedProductsBlock } from "@/components/page/blocks/FeaturedProductsBlock";
+import { FeaturedProductsBlockCarousel } from "@/components/page/blocks/FeaturedProductsBlockCarousel";
 import { SarabMenu } from "@/components/homepage/sarab/SarabMenu";
-import { AllProductsBlock } from "@/components/brand/blocks/AllProductsBlock";
-import { AllProductsBlockCompact } from "@/components/brand/blocks/AllProductsBlockCompact";
-import { GalleryBlock } from "@/components/brand/blocks/GalleryBlock";
-import { GalleryBlockMasonry } from "@/components/brand/blocks/GalleryBlockMasonry";
+import { AllProductsBlock } from "@/components/page/blocks/AllProductsBlock";
+import { AllProductsBlockCompact } from "@/components/page/blocks/AllProductsBlockCompact";
+import { GalleryBlock } from "@/components/page/blocks/GalleryBlock";
+import { GalleryBlockMasonry } from "@/components/page/blocks/GalleryBlockMasonry";
 import { SarabGallery } from "@/components/homepage/sarab/SarabGallery";
-import { IngredientsBlock } from "@/components/brand/blocks/IngredientsBlock";
-import { IngredientsBlockList } from "@/components/brand/blocks/IngredientsBlockList";
-import { ProfileSpotlightBlock } from "@/components/brand/blocks/ProfileSpotlightBlock";
-import { ProfileSpotlightBlockCentered } from "@/components/brand/blocks/ProfileSpotlightBlockCentered";
+import { IngredientsBlock } from "@/components/page/blocks/IngredientsBlock";
+import { IngredientsBlockList } from "@/components/page/blocks/IngredientsBlockList";
+import { ProfileSpotlightBlock } from "@/components/page/blocks/ProfileSpotlightBlock";
+import { ProfileSpotlightBlockCentered } from "@/components/page/blocks/ProfileSpotlightBlockCentered";
 import { SarabTeam } from "@/components/homepage/sarab/SarabTeam";
-import { TestimonialBlock } from "@/components/brand/blocks/TestimonialBlock";
-import { TestimonialBlockSingle } from "@/components/brand/blocks/TestimonialBlockSingle";
+import { TestimonialBlock } from "@/components/page/blocks/TestimonialBlock";
+import { TestimonialBlockSingle } from "@/components/page/blocks/TestimonialBlockSingle";
 import { SarabTestimonials } from "@/components/homepage/sarab/SarabTestimonials";
-import { CtaBlock } from "@/components/brand/blocks/CtaBlock";
-import { CtaBlockSplit } from "@/components/brand/blocks/CtaBlockSplit";
+import { CtaBlock } from "@/components/page/blocks/CtaBlock";
+import { CtaBlockSplit } from "@/components/page/blocks/CtaBlockSplit";
 import { SarabSpecialOffer } from "@/components/homepage/sarab/SarabSpecialOffer";
 import { SarabNewsletter } from "@/components/homepage/sarab/SarabNewsletter";
 import { SarabHistory } from "@/components/homepage/sarab/SarabHistory";
@@ -201,7 +204,7 @@ const PREVIEW_PROFILE_DATA = {
   imageUrl: "https://images.unsplash.com/photo-1556228720-195a672e8a03?w=500&q=80",
   badgeLabel: "8+ Tahun",
   ctaLabel: "Kenali Lebih Jauh",
-  ctaHref: "/merk",
+  ctaHref: "/halaman",
   imagePosition: "left" as const,
 };
 
@@ -287,7 +290,7 @@ const PREVIEW_PRODUCT_DETAIL: ProductDetailData = {
     { id: "img-3", url: "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?w=700&q=80" },
   ],
   category: { name: "Skincare", slug: "skincare", themeKey: "fresh-green", detailTemplate: "standard", accent: "#558b2f" },
-  brand: { name: "Glow Naturals", slug: "glow-naturals" },
+  page: { name: "Glow Naturals", slug: "glow-naturals" },
   platforms: [
     { platformId: "shopee", affiliateUrl: "#", name: "Shopee", slug: "shopee", color: "orange" },
     { platformId: "tiktok-shop", affiliateUrl: "#", name: "TikTok Shop", slug: "tiktok-shop", color: "black" },
@@ -413,7 +416,7 @@ export function renderComponentPreview(slug: string): ReactNode | null {
         <AllProductsBlock
           data={PREVIEW_HERO_DATA}
           theme={PREVIEW_THEME}
-          brandSlug="preview"
+          pageSlug="preview"
           page={PREVIEW_PAGE}
           categories={PREVIEW_CATEGORIES}
         />
@@ -424,7 +427,7 @@ export function renderComponentPreview(slug: string): ReactNode | null {
         <AllProductsBlockCompact
           data={PREVIEW_HERO_DATA}
           theme={PREVIEW_THEME}
-          brandSlug="preview"
+          pageSlug="preview"
           page={PREVIEW_PAGE}
           categories={PREVIEW_CATEGORIES}
         />
@@ -533,4 +536,19 @@ export function renderComponentPreview(slug: string): ReactNode | null {
 
 export function hasComponentPreview(slug: string): boolean {
   return renderComponentPreview(slug) !== null;
+}
+
+/** Preview komponen "custom" (hasil upload template) — beda dari `renderComponentPreview`
+ * karena butuh data baris `Component` sesungguhnya (htmlTemplate/cssSource/fieldSchema), bukan
+ * cuma slug string, dan tidak bisa dimasukkan ke switch statis di atas. Field diisi nilai
+ * `defaultValue` dari `fieldSchema`, mirip cara `PREVIEW_*` dipakai untuk block bawaan. */
+export function renderCustomComponentPreview(component: {
+  htmlTemplate: string | null;
+  cssSource: string | null;
+  fieldSchema: unknown;
+}): ReactNode {
+  const fields = parseFieldSchema(component.fieldSchema);
+  const data = defaultsFromFieldSchema(fields);
+  const html = substituteFieldPlaceholders(component.htmlTemplate ?? "", data, fields);
+  return <CustomComponentRenderer html={html} css={component.cssSource ?? ""} />;
 }

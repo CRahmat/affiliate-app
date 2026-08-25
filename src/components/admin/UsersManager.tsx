@@ -18,19 +18,20 @@ type ModalState = { mode: "create" } | { mode: "edit"; user: UserListItem } | nu
 type UserAction = (prevState: UserFormState, formData: FormData) => Promise<UserFormState>;
 
 export function UsersManager({
-  users,
   roles,
   currentUserId,
   basePath = "/admin/users",
+  organizationId,
   createAction = createUserAction,
   updateAction = updateUserAction,
   deleteAction = deleteUserAction,
   theme = "tenant",
 }: {
-  users: UserListItem[];
   roles: { id: string; name: string }[];
   currentUserId: string;
   basePath?: string;
+  /** Diisi hanya saat dibuka Platform Admin lewat mode override (lihat organizationOverride.ts). */
+  organizationId?: string;
   createAction?: UserAction;
   updateAction?: UserAction;
   deleteAction?: (formData: FormData) => Promise<{ error?: string } | void>;
@@ -64,8 +65,8 @@ export function UsersManager({
       </div>
 
       <UserTable
-        users={users}
         currentUserId={currentUserId}
+        organizationId={organizationId}
         onEdit={(user) => setModal({ mode: "edit", user })}
         deleteAction={deleteAction}
       />

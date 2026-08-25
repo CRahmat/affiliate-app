@@ -21,11 +21,11 @@ import {
 type ModalState = { mode: "create" } | { mode: "edit"; platform: CrossTenantPlatformListItem } | null;
 
 export function CrossTenantPlatformsManager({
-  platforms,
   organizations,
+  organizationId,
 }: {
-  platforms: CrossTenantPlatformListItem[];
   organizations: { id: string; name: string }[];
+  organizationId?: string;
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalState>(null);
@@ -53,9 +53,12 @@ export function CrossTenantPlatformsManager({
         </Button>
       </div>
 
-      <CrossTenantFilterBar organizations={organizations} searchPlaceholder="Cari platform..." />
+      <CrossTenantFilterBar organizations={organizations} />
 
-      <CrossTenantPlatformTable platforms={platforms} onEdit={(platform) => setModal({ mode: "edit", platform })} />
+      <CrossTenantPlatformTable
+        organizationId={organizationId}
+        onEdit={(platform) => setModal({ mode: "edit", platform })}
+      />
 
       <Modal
         open={modal !== null}

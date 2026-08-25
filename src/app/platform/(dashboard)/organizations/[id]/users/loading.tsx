@@ -1,10 +1,7 @@
-import { PlatformSkeletonShell } from "@/components/platform/PlatformSkeletonShell";
-import { TableContentSkeleton } from "@/components/admin/AdminContentSkeletons";
+﻿import { TableContentSkeleton } from "@/components/admin/AdminContentSkeletons";
 
 export default function Loading() {
   return (
-    <PlatformSkeletonShell>
-      <TableContentSkeleton rows={5} />
-    </PlatformSkeletonShell>
+    <TableContentSkeleton rows={5} columns={5} avatar="circle" />
   );
 }

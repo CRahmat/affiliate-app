@@ -3,12 +3,12 @@
 import { requirePlatformAdmin } from "@/lib/platformSession";
 import { runAsPlatformAdmin } from "@/lib/organizationOverride";
 import {
-  createBrandAction,
-  updateBrandAction,
-  deleteBrandAction,
-  reorderBrandsAction,
-  saveBrandBlocksAction,
-  type BrandFormState,
+  createPageAction,
+  updatePageAction,
+  deletePageAction,
+  reorderPagesAction,
+  savePageBlocksAction,
+  type PageFormState,
   type SaveBlocksState,
 } from "@/app/admin/(dashboard)/pages/actions";
 
@@ -20,37 +20,37 @@ async function withOverride<T>(organizationId: string, fn: () => Promise<T>): Pr
   );
 }
 
-export async function platformCreateBrandAction(
+export async function platformCreatePageAction(
   organizationId: string,
-  prevState: BrandFormState,
+  prevState: PageFormState,
   formData: FormData
-): Promise<BrandFormState> {
-  return withOverride(organizationId, () => createBrandAction(prevState, formData));
+): Promise<PageFormState> {
+  return withOverride(organizationId, () => createPageAction(prevState, formData));
 }
 
-export async function platformUpdateBrandAction(
+export async function platformUpdatePageAction(
   organizationId: string,
-  prevState: BrandFormState,
+  prevState: PageFormState,
   formData: FormData
-): Promise<BrandFormState> {
-  return withOverride(organizationId, () => updateBrandAction(prevState, formData));
+): Promise<PageFormState> {
+  return withOverride(organizationId, () => updatePageAction(prevState, formData));
 }
 
-export async function platformDeleteBrandAction(
+export async function platformDeletePageAction(
   organizationId: string,
   formData: FormData
 ): Promise<{ error?: string } | void> {
-  return withOverride(organizationId, () => deleteBrandAction(formData));
+  return withOverride(organizationId, () => deletePageAction(formData));
 }
 
-export async function platformReorderBrandsAction(organizationId: string, orderedIds: string[]): Promise<void> {
-  return withOverride(organizationId, () => reorderBrandsAction(orderedIds));
+export async function platformReorderPagesAction(organizationId: string, orderedIds: string[]): Promise<void> {
+  return withOverride(organizationId, () => reorderPagesAction(orderedIds));
 }
 
-export async function platformSaveBrandBlocksAction(
+export async function platformSavePageBlocksAction(
   organizationId: string,
-  brandId: string,
+  pageId: string,
   blocksJson: string
 ): Promise<SaveBlocksState> {
-  return withOverride(organizationId, () => saveBrandBlocksAction(brandId, blocksJson));
+  return withOverride(organizationId, () => savePageBlocksAction(pageId, blocksJson));
 }

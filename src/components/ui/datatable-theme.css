@@ -37,11 +37,11 @@
 
 .dt-shell table.dataTable {
   width: 100% !important;
-  font-size: 0.8rem;
+  font-size: 0.95rem;
 }
 
 .dt-shell table.dataTable thead th {
-  font-size: 0.68rem;
+  font-size: 0.80rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.03em;
@@ -75,14 +75,87 @@
   border-top: 1px solid color-mix(in srgb, var(--color-ink-900) 8%, transparent);
 }
 
-.dt-shell .dt-search input,
 .dt-shell .dt-length select {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
+}
+
+/*
+ * DataTables.net-dt renders its built-in search box as
+ * `<div class="dt-search"><label>Search:<input type="search" ...></label></div>`
+ * inside its own `div.dt-container` (which `.dt-shell` wraps). React only controls
+ * what's inside AdminDataTable's own markup, not this generated DOM, so the only way
+ * to restyle it (rounded pill, left search icon, hide the "Search:" label) is pure
+ * CSS. The placeholder text is set via `language.searchPlaceholder` in
+ * DataTableInner.tsx ("Cari...").
+ *
+ * IMPORTANT: `dataTables.dataTables.css` (imported before this file) already targets
+ * this input via `div.dt-container .dt-search input` — that selector has HIGHER
+ * specificity than a plain `.dt-search input` rule (two classes + one element beats
+ * two classes alone), so it silently wins the cascade for any property both rules
+ * set (border, border-radius, padding, background-color, color, margin-left) even
+ * though this file loads later. Every selector below is written to match or exceed
+ * that specificity (`.dt-shell div.dt-container .dt-search input`) so our padding/
+ * background-image actually take effect instead of being overridden.
+ */
+.dt-shell div.dt-container .dt-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+}
+
+.dt-shell div.dt-container .dt-search label {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  font-size: 0;
+}
+
+.dt-shell div.dt-container .dt-search input {
+  width: 15rem;
+  max-width: 100%;
+  margin-left: 0 !important;
+  font-size: 0.9125rem;
+  line-height: 1.4;
+  color: var(--color-ink-900);
+  background-color: var(--color-canvas-50);
+  border: 1px solid color-mix(in srgb, var(--color-ink-900) 10%, transparent);
+  border-radius: 9999px;
+  padding: 0.55rem 0.9rem 0.55rem 2.4rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none' stroke='%239a9a94' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: 0.85rem center;
+  background-size: 14px 14px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dt-shell div.dt-container .dt-search input:focus {
+  border-color: var(--color-brand-400);
+  background-color: #fff;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-400) 20%, transparent);
+}
+
+/*
+ * Overlay "Processing..." bawaan DataTables (4 titik memantul) — defaultnya polos
+ * tanpa latar & warna birunya tidak senada dengan tema aplikasi. Dikasih kartu putih
+ * kecil + warna brand supaya terlihat sengaja didesain, bukan cuma bawaan library.
+ */
+.dt-shell div.dt-container .dt-processing {
+  background: #fff;
+  border-radius: 1rem;
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--color-ink-900) 12%, transparent);
+  padding-top: 0.75rem;
+}
+
+.dt-shell div.dt-container .dt-processing > div:last-child > div {
+  background: var(--color-brand-500) !important;
 }
 
 .dt-shell .dt-info,
 .dt-shell .dt-paging {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
 }
 
 .dt-shell .dt-length select {

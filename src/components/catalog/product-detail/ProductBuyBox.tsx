@@ -42,12 +42,12 @@ export function ProductBuyBox({ product, theme }: { product: ProductDetailData; 
       </p>
       <h1 className="text-xl font-bold leading-snug text-ink-900 sm:text-2xl">{product.name}</h1>
 
-      {product.brand && (
+      {product.page && (
         <Link
-          href={`/merk/${product.brand.slug}`}
+          href={`/halaman/${product.page.slug}`}
           className="-mt-2 inline-flex w-fit items-center gap-1 text-xs font-medium text-ink-500 transition hover:text-ink-900"
         >
-          Merek: <span className="underline">{product.brand.name}</span>
+          Page: <span className="underline">{product.page.name}</span>
         </Link>
       )}
 

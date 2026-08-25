@@ -13,21 +13,7 @@ export type PrivilegeListItem = {
   _count: { roles: number };
 };
 
-export function PrivilegeTable({
-  privileges,
-  onEdit,
-}: {
-  privileges: PrivilegeListItem[];
-  onEdit: (privilege: PrivilegeListItem) => void;
-}) {
-  if (privileges.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-ink-900/15 bg-white p-10 text-center text-ink-500">
-        Belum ada privilege. Klik &quot;Tambah Privilege&quot; untuk membuat privilege pertama.
-      </div>
-    );
-  }
-
+export function PrivilegeTable({ onEdit }: { onEdit: (privilege: PrivilegeListItem) => void }) {
   const renderKey: DataTableSlot<PrivilegeListItem> = (_data, row) => (
     <code className="rounded bg-canvas-50 px-1.5 py-0.5 text-[11px]">{row.key}</code>
   );
@@ -51,8 +37,8 @@ export function PrivilegeTable({
   );
 
   return (
-    <AdminDataTable
-      data={privileges}
+    <AdminDataTable<PrivilegeListItem>
+      ajaxUrl="/api/admin/privileges/list"
       emptyMessage="Belum ada privilege."
       columns={[
         { title: "Label", data: "label" },
