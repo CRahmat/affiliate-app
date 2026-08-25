@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { Suspense, use, useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   Package,
@@ -22,6 +22,7 @@ import {
 import { QuickCreateMenu } from "@/components/admin/QuickCreateMenu";
 import { UserMenu } from "@/components/admin/UserMenu";
 import { ProductSearchBox } from "@/components/admin/ProductSearchBox";
+import { AdminSidebarSkeleton, AdminHeaderSkeleton } from "@/components/admin/AdminSkeletonShell";
 import type { CurrentAdmin } from "@/lib/session";
 
 type NavItem = {
@@ -47,7 +48,7 @@ const NAV_GROUPS: NavGroup[] = [
     items: [
       { href: "/admin/products", label: "Produk", icon: Package, privilegeKey: "products" },
       { href: "/admin/platforms", label: "Platform", icon: Store, privilegeKey: "platforms" },
-      { href: "/admin/pages", label: "Page", icon: Sparkles, privilegeKey: "brands" },
+      { href: "/admin/pages", label: "Page", icon: Sparkles, privilegeKey: "pages" },
     ],
   },
   {
@@ -61,17 +62,52 @@ const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
+export type AdminIdentity = { admin: CurrentAdmin; impersonatedOrgId: string | null };
+
+/**
+ * `identityPromise` (sesi admin + status impersonasi) sengaja diteruskan sebagai Promise, bukan
+ * di-`await` di `layout.tsx`, supaya `<main>{children}</main>` (dan `loading.tsx` per-halaman
+ * di bawahnya) tidak ikut nunggu query sesi admin selesai — hanya `AdminSidebar`/`AdminHeader`
+ * yang suspend lewat `use()`. Tanpa ini, tiap navigasi yang membuat layout ini suspend akan
+ * menampilkan `(dashboard)/loading.tsx` (skeleton dashboard index) alih-alih `loading.tsx`
+ * milik halaman tujuan.
+ */
 export function AdminShell({
-  admin,
-  impersonatedOrgId,
+  identityPromise,
   children,
 }: {
-  admin: CurrentAdmin;
-  impersonatedOrgId?: string | null;
+  identityPromise: Promise<AdminIdentity>;
   children: ReactNode;
 }) {
-  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  return (
+    <div className="min-h-dvh bg-gradient-to-br from-white via-brand-50/70 to-brand-100/50 selection:bg-brand-100 selection:text-brand-700 accent-brand-600">
+      <Suspense fallback={<AdminSidebarSkeleton />}>
+        <AdminSidebar identityPromise={identityPromise} mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
+      </Suspense>
+
+      <div className="flex min-h-dvh flex-col lg:pl-64">
+        <Suspense fallback={<AdminHeaderSkeleton />}>
+          <AdminHeader identityPromise={identityPromise} onOpenMobile={() => setMobileOpen(true)} />
+        </Suspense>
+        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+      </div>
+    </div>
+  );
+}
+
+function AdminSidebar({
+  identityPromise,
+  mobileOpen,
+  onClose,
+}: {
+  identityPromise: Promise<AdminIdentity>;
+  mobileOpen: boolean;
+  onClose: () => void;
+}) {
+  const { admin } = use(identityPromise);
+  const pathname = usePathname();
 
   const nav = (
     <nav className="flex flex-1 flex-col gap-5 px-3 py-5">
@@ -91,7 +127,8 @@ export function AdminShell({
                   <Link
                     key={item.href}
                     href={item.href}
-                    onClick={() => setMobileOpen(false)}
+                    prefetch={false}
+                    onClick={onClose}
                     className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                       active
                         ? "bg-brand-50 text-brand-700 shadow-sm shadow-brand-600/10"
@@ -114,7 +151,7 @@ export function AdminShell({
   );
 
   return (
-    <div className="min-h-dvh bg-gradient-to-br from-white via-brand-50/70 to-brand-100/50 selection:bg-brand-100 selection:text-brand-700 accent-brand-600">
+    <>
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col overflow-hidden border-r border-ink-900/8 bg-white lg:flex">
         <div className="pointer-events-none absolute -left-16 -top-20 h-48 w-48 rounded-full bg-brand-400/15 blur-3xl" />
@@ -128,17 +165,13 @@ export function AdminShell({
       {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div
-            className="absolute inset-0 bg-ink-950/50"
-            onClick={() => setMobileOpen(false)}
-            aria-hidden
-          />
+          <div className="absolute inset-0 bg-ink-950/50" onClick={onClose} aria-hidden />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col bg-white shadow-2xl">
             <div className="flex items-center justify-between px-2 pt-4">
               <SidebarBrand />
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
+                onClick={onClose}
                 className="mr-2 rounded-lg p-1.5 text-ink-500 hover:bg-ink-900/5"
                 aria-label="Tutup menu"
               >
@@ -149,52 +182,62 @@ export function AdminShell({
           </aside>
         </div>
       )}
+    </>
+  );
+}
 
-      <div className="flex min-h-dvh flex-col lg:pl-64">
-        {impersonatedOrgId && (
-          <div className="flex items-center justify-between gap-3 bg-indigo-600 px-4 py-2 text-sm text-white sm:px-6">
-            <span className="flex items-center gap-2 font-medium">
-              <Building2 size={14} /> Anda mengelola data tenant ini sebagai Platform Admin
-            </span>
-            <Link
-              href={`/platform/organizations/${impersonatedOrgId}`}
-              className="shrink-0 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25"
-            >
-              Kembali ke Platform Admin
-            </Link>
-          </div>
-        )}
-        <header className="flex items-center gap-3 border-b border-ink-900/8 bg-white px-4 py-3 shadow-sm shadow-ink-900/[0.03] sm:px-6">
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className="rounded-lg p-2 text-ink-700 hover:bg-ink-900/5 lg:hidden"
-            aria-label="Buka menu"
+function AdminHeader({
+  identityPromise,
+  onOpenMobile,
+}: {
+  identityPromise: Promise<AdminIdentity>;
+  onOpenMobile: () => void;
+}) {
+  const { admin, impersonatedOrgId } = use(identityPromise);
+
+  return (
+    <>
+      {impersonatedOrgId && (
+        <div className="flex items-center justify-between gap-3 bg-indigo-600 px-4 py-2 text-sm text-white sm:px-6">
+          <span className="flex items-center gap-2 font-medium">
+            <Building2 size={14} /> Anda mengelola data tenant ini sebagai Platform Admin
+          </span>
+          <Link
+            href={`/platform/organizations/${impersonatedOrgId}`}
+            className="shrink-0 rounded-lg bg-white/15 px-2.5 py-1 text-xs font-semibold hover:bg-white/25"
           >
-            <Menu size={18} />
-          </button>
+            Kembali ke Platform Admin
+          </Link>
+        </div>
+      )}
+      <header className="flex items-center gap-3 border-b border-ink-900/8 bg-white px-4 py-3 shadow-sm shadow-ink-900/[0.03] sm:px-6">
+        <button
+          type="button"
+          onClick={onOpenMobile}
+          className="rounded-lg p-2 text-ink-700 hover:bg-ink-900/5 lg:hidden"
+          aria-label="Buka menu"
+        >
+          <Menu size={18} />
+        </button>
 
-          <div className="hidden flex-1 sm:block">
-            <ProductSearchBox />
-          </div>
-          <div className="flex-1 sm:hidden" />
+        <div className="hidden flex-1 sm:block">
+          <ProductSearchBox />
+        </div>
+        <div className="flex-1 sm:hidden" />
 
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/"
-              target="_blank"
-              className="hidden items-center gap-1.5 rounded-xl border border-ink-900/10 px-3 py-2 text-sm font-medium text-ink-600 transition hover:bg-ink-900/5 sm:flex"
-            >
-              <ExternalLink size={14} /> Lihat Katalog
-            </Link>
-            <QuickCreateMenu privilegeKeys={admin.privilegeKeys} />
-            <UserMenu admin={admin} />
-          </div>
-        </header>
-
-        <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
-      </div>
-    </div>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/"
+            target="_blank"
+            className="hidden items-center gap-1.5 rounded-xl border border-ink-900/10 px-3 py-2 text-sm font-medium text-ink-600 transition hover:bg-ink-900/5 sm:flex"
+          >
+            <ExternalLink size={14} /> Lihat Katalog
+          </Link>
+          <QuickCreateMenu privilegeKeys={admin.privilegeKeys} />
+          <UserMenu admin={admin} />
+        </div>
+      </header>
+    </>
   );
 }
 

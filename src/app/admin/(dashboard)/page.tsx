@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Suspense } from "react";
 import { Package, Tags, Store, Users, ArrowRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/format";
@@ -7,6 +8,7 @@ import { platformBadgeClass } from "@/lib/platformColors";
 import { getCurrentAdmin, hasPrivilege } from "@/lib/session";
 import { AccessDenied } from "@/components/admin/AccessDenied";
 import { StatCard } from "@/components/admin/StatCard";
+import { DashboardContentSkeleton } from "@/components/admin/AdminContentSkeletons";
 import { ProductsTrendChart, type TrendPoint } from "@/components/admin/charts/ProductsTrendChart";
 import { PlatformDonutChart } from "@/components/admin/charts/PlatformDonutChart";
 
@@ -20,7 +22,22 @@ function daysAgo(days: number): Date {
   return new Date(Date.now() - days * DAY_MS);
 }
 
-export default async function AdminDashboardPage() {
+/**
+ * `<Suspense>` dipasang manual di sini (bukan lewat konvensi file `loading.tsx` di level
+ * segmen `(dashboard)`) supaya `DashboardContentSkeleton` cuma bisa muncul sebagai fallback
+ * dari halaman ini sendiri — tidak mungkin "bocor" jadi fallback untuk route lain di bawah
+ * `(dashboard)` (mis. /admin/products), karena tidak ada lagi boundary ambient di level
+ * segmen yang dipakai bersama oleh semua route saudaranya.
+ */
+export default function AdminDashboardPage() {
+  return (
+    <Suspense fallback={<DashboardContentSkeleton />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
   const admin = await getCurrentAdmin();
   if (!admin) return null;
   if (!hasPrivilege(admin, "dashboard")) return <AccessDenied />;
